@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BookOpen, Download, KeyRound, RefreshCw, Sparkles } from "lucide-react";
 import { BrandHeader } from "@/components/funnel/BrandHeader";
 import { BookViewer } from "./BookViewer";
@@ -96,7 +96,26 @@ export function BuildingScreen({
   onRetry: () => void;
 }) {
   const displayName = state.childName.trim() || "tu pequeño";
-  const storyPct = status.phase === "story" ? 55 : status.phase === "idle" ? 0 : 100;
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    const timer = window.setInterval(() => setElapsed((s) => s + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  // La escritura no informa su avance real: la barra se acerca a 95% en unos 90 segundos.
+  const storyPct =
+    status.phase === "story" ? Math.min(95, 95 * (1 - Math.exp(-elapsed / 35))) : status.phase === "idle" ? 0 : 100;
+  const messages = [
+    `Imaginando el mundo de ${displayName}…`,
+    "Inventando personajes inolvidables…",
+    "Escribiendo el gran problema de la historia…",
+    "Buscando el giro más sorprendente…",
+    "Traduciendo cada página al inglés…",
+    "Puliendo el final feliz…",
+  ];
+  const message =
+    status.phase === "story"
+      ? messages[Math.floor(elapsed / 8) % messages.length]
+      : "Pintando las ilustraciones…";
   const artPct = status.artTotal ? (status.artDone / status.artTotal) * 100 : 0;
 
   return (
@@ -109,8 +128,11 @@ export function BuildingScreen({
         Creando el libro <span className="text-primary">de {displayName}</span>
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Estamos escribiendo una historia única. Tarda cerca de un minuto, no cierres esta pantalla.
+        Estamos escribiendo una historia única. Puede tardar hasta 2 minutos, no cierres esta pantalla.
       </p>
+      {!status.error && (
+        <p className="mt-3 animate-pulse text-sm font-semibold text-primary">{message}</p>
+      )}
       <div className="mt-7 w-full space-y-5 text-left">
         <ProgressBar label="Escribiendo la aventura" pct={storyPct} />
         <ProgressBar label="Ilustrando la portada y las primeras páginas" pct={artPct} />
