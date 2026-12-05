@@ -1,18 +1,36 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import {
+  BuildingScreen,
+  FullBookScreen,
+  PreviewScreen,
+  type BuildStatus,
+} from "@/components/book/BookScreens";
 import { CharacterSteps } from "@/components/funnel/CharacterSteps";
-import { CheckoutScreen } from "@/components/funnel/CheckoutScreen";
+import { ExtraSteps } from "@/components/funnel/ExtraSteps";
 import { IntroScreen } from "@/components/funnel/IntroScreen";
-import { OfferScreen } from "@/components/funnel/OfferScreen";
 import { SocialProofScreen } from "@/components/funnel/SocialProofScreen";
 import { StorySteps } from "@/components/funnel/StorySteps";
 import { UpsellStep } from "@/components/funnel/UpsellStep";
 import {
+  BetaCodeRequiredError,
+  COVER_KEY,
+  fetchImage,
+  fetchStory,
+  pageImageRequest,
+  runLimited,
+} from "@/lib/book-client";
+import { PREVIEW_PAGES, type Book } from "@/lib/book-types";
+import {
   INITIAL_FUNNEL_STATE,
+  SHOW_SOCIAL_PROOF,
   type FunnelScreen,
   type FunnelState,
-  type SavedOrder,
 } from "@/lib/funnel-data";
+
+const IDLE_STATUS: BuildStatus = { phase: "idle", artDone: 0, artTotal: 0, error: "" };
+/** Ilustraciones que se piden al mismo tiempo al completar el libro. */
+const ART_CONCURRENCY = 3;
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -39,7 +57,13 @@ export const Route = createFileRoute("/")({
 function HabiaUnaVezFunnel() {
   const [screen, setScreen] = useState<FunnelScreen>("intro");
   const [state, setState] = useState<FunnelState>(INITIAL_FUNNEL_STATE);
-  const [completedOrder, setCompletedOrder] = useState<SavedOrder | null>(null);
+  const [book, setBook] = useState<Book | null>(null);
+  const [images, setImages] = useState<Record<string, string>>({});
+  const [status, setStatus] = useState<BuildStatus>(IDLE_STATUS);
+  // Copias siempre actuales para los pasos asíncronos de generación.
+  const bookRef = useRef<Book | null>(null);
+  const imagesRef = useRef<Record<string, string>>({});
+  const runningRef = useRef(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -53,16 +77,117 @@ function HabiaUnaVezFunnel() {
     setScreen(next);
   }, []);
 
+  const addImage = useCallback((key: string, image: string) => {
+    imagesRef.current = { ...imagesRef.current, [key]: image };
+    setImages(imagesRef.current);
+    setStatus((prev) => ({ ...prev, artDone: prev.artDone + 1 }));
+  }, []);
+
+  const failWith = useCallback((error: unknown) => {
+    setStatus((prev) => ({
+      ...prev,
+      error: error instanceof BetaCodeRequiredError ? "code" : "failed",
+    }));
+  }, []);
+
+  /** Escribe el cuento e ilustra la portada y las páginas de la vista previa. */
+  const buildPreview = useCallback(async () => {
+    if (runningRef.current) return;
+    runningRef.current = true;
+    try {
+      let current = bookRef.current;
+      if (!current) {
+        setStatus({ phase: "story", artDone: 0, artTotal: 0, error: "" });
+        current = await fetchStory(state);
+        bookRef.current = current;
+        setBook(current);
+      }
+      const story = current;
+      const previewKeys = Array.from({ length: PREVIEW_PAGES }, (_, i) => String(i));
+      const pending = previewKeys.filter((key) => !imagesRef.current[key]);
+      const needsCover = !imagesRef.current[COVER_KEY];
+      setStatus({
+        phase: "preview-art",
+        artDone: PREVIEW_PAGES + 1 - pending.length - (needsCover ? 1 : 0),
+        artTotal: PREVIEW_PAGES + 1,
+        error: "",
+      });
+      if (needsCover) {
+        const cover = await fetchImage({
+          kind: "cover",
+          scene: story.coverScene,
+          characterSheet: story.characterSheet,
+          supportingCast: story.supportingCast,
+        });
+        addImage(COVER_KEY, cover.image);
+      }
+      await runLimited(pending, ART_CONCURRENCY, async (key) => {
+        const result = await fetchImage(
+          pageImageRequest(story, Number(key), imagesRef.current[COVER_KEY]),
+        );
+        addImage(key, result.image);
+      });
+      setStatus((prev) => ({ ...prev, phase: "preview-ready" }));
+      setScreen("result");
+    } catch (error) {
+      failWith(error);
+    } finally {
+      runningRef.current = false;
+    }
+  }, [state, addImage, failWith]);
+
+  /** Ilustra el resto de las páginas y abre el libro completo. */
+  const buildFullBook = useCallback(async () => {
+    const story = bookRef.current;
+    if (!story || runningRef.current) return;
+    runningRef.current = true;
+    try {
+      const pending = story.pages
+        .map((_, i) => String(i))
+        .filter((key) => !imagesRef.current[key]);
+      setStatus({
+        phase: "full-art",
+        artDone: story.pages.length - pending.length,
+        artTotal: story.pages.length,
+        error: "",
+      });
+      await runLimited(pending, ART_CONCURRENCY, async (key) => {
+        const result = await fetchImage(
+          pageImageRequest(story, Number(key), imagesRef.current[COVER_KEY]),
+        );
+        addImage(key, result.image);
+      });
+      setStatus((prev) => ({ ...prev, phase: "done" }));
+      setScreen("book");
+    } catch (error) {
+      failWith(error);
+    } finally {
+      runningRef.current = false;
+    }
+  }, [addImage, failWith]);
+
+  useEffect(() => {
+    if (screen === "loading") void buildPreview();
+    // Solo al entrar a la pantalla de espera; los reintentos usan el botón.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screen]);
+
   const handleStartNew = useCallback(() => {
     setState(INITIAL_FUNNEL_STATE);
-    setCompletedOrder(null);
+    bookRef.current = null;
+    imagesRef.current = {};
+    setBook(null);
+    setImages({});
+    setStatus(IDLE_STATUS);
     setScreen("intro");
   }, []);
 
   return (
     <main className="funnel-bg min-h-screen w-full px-4 py-6 sm:py-10 flex justify-center">
       <div className="w-full max-w-[460px]">
-        {screen === "intro" && <IntroScreen onStart={() => handleNavigate("social")} />}
+        {screen === "intro" && (
+          <IntroScreen onStart={() => handleNavigate(SHOW_SOCIAL_PROOF ? "social" : "step-1")} />
+        )}
         {screen === "social" && <SocialProofScreen onContinue={() => handleNavigate("step-1")} />}
         {(screen === "step-1" ||
           screen === "step-2" ||
@@ -91,7 +216,15 @@ function HabiaUnaVezFunnel() {
             onNavigate={handleNavigate}
           />
         )}
-        {(screen === "step-11" || screen === "loading") && (
+        {(screen === "theme" || screen === "extra-chars") && (
+          <ExtraSteps
+            screen={screen}
+            state={state}
+            onUpdate={handleUpdate}
+            onNavigate={handleNavigate}
+          />
+        )}
+        {screen === "step-11" && (
           <UpsellStep
             screen={screen}
             state={state}
@@ -99,25 +232,20 @@ function HabiaUnaVezFunnel() {
             onNavigate={handleNavigate}
           />
         )}
-        {screen === "result" && (
-          <OfferScreen
+        {screen === "loading" && (
+          <BuildingScreen state={state} status={status} onRetry={() => void buildPreview()} />
+        )}
+        {screen === "result" && book && (
+          <PreviewScreen
             state={state}
-            onProceedToCheckout={() => handleNavigate("checkout")}
+            book={book}
+            images={images}
+            status={status}
+            onUnlock={() => void buildFullBook()}
           />
         )}
-        {(screen === "checkout" || screen === "confirmed") && (
-          <CheckoutScreen
-            mode={screen}
-            state={state}
-            completedOrder={completedOrder}
-            onUpdate={handleUpdate}
-            onOrderComplete={(order) => {
-              setCompletedOrder(order);
-              handleNavigate("confirmed");
-            }}
-            onBackToOffer={() => handleNavigate("result")}
-            onStartNew={handleStartNew}
-          />
+        {screen === "book" && book && (
+          <FullBookScreen book={book} images={images} onStartNew={handleStartNew} />
         )}
       </div>
     </main>

@@ -8,6 +8,7 @@ import {
   getScenarioVisual,
   MORAL_OPTIONS,
   PRICING,
+  SHOW_SOCIAL_PROOF,
   TESTIMONIALS,
   type FunnelState,
 } from "@/lib/funnel-data";
@@ -38,10 +39,12 @@ export function OfferScreen({ state, onProceedToCheckout }: OfferScreenProps) {
     <div className="animate-step-in flex flex-col items-center text-center">
       <BrandHeader compact />
 
-      <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1 text-xs font-bold text-foreground">
-        <CheckCircle2 className="h-3.5 w-3.5 text-cta" />
-        4.238 libros ya fueron creados
-      </div>
+      {SHOW_SOCIAL_PROOF && (
+        <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1 text-xs font-bold text-foreground">
+          <CheckCircle2 className="h-3.5 w-3.5 text-cta" />
+          4.238 libros ya fueron creados
+        </div>
+      )}
 
       <h1 className="mt-3 text-2xl sm:text-3xl font-bold leading-snug text-foreground">
         El libro <span className="text-primary">de {displayName}</span> está casi listo
@@ -141,6 +144,7 @@ export function OfferScreen({ state, onProceedToCheckout }: OfferScreenProps) {
         Serás dirigido al pago seguro en USD
       </p>
 
+      {SHOW_SOCIAL_PROOF && (
       <section className="mt-8 w-full text-left">
         <h2 className="text-xl font-bold text-center text-foreground">
           Mira la reacción de quienes ya lo recibieron
@@ -167,6 +171,7 @@ export function OfferScreen({ state, onProceedToCheckout }: OfferScreenProps) {
           ))}
         </div>
       </section>
+      )}
 
       <div className="mt-6 w-full rounded-2xl border border-warm-border bg-warm-surface/70 p-4 flex items-center gap-3 text-left">
         <ShieldCheck className="h-8 w-8 shrink-0 text-cta" />

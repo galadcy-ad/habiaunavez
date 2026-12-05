@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BookOpen, Camera, Check, Gift, Palette, Users, Zap } from "lucide-react";
+import { BookOpen, Check, Gift, Palette, Users } from "lucide-react";
 import { BrandHeader } from "./BrandHeader";
 import {
   calculateOrderTotals,
@@ -19,9 +19,7 @@ interface UpsellStepProps {
 
 const EXTRA_ICONS = {
   colorir: Palette,
-  express: Zap,
   "extras-chars": Users,
-  "foto-real": Camera,
 } as const;
 
 export function UpsellStep({ screen, state, onUpdate, onNavigate }: UpsellStepProps) {
@@ -103,7 +101,7 @@ export function UpsellStep({ screen, state, onUpdate, onNavigate }: UpsellStepPr
 
   return (
     <div className="animate-step-in flex flex-col items-center">
-      <BrandHeader stepNumber={11} compact />
+      <BrandHeader stepNumber={12} compact />
       <h1 className="mt-4 text-center text-2xl sm:text-3xl font-bold leading-snug text-foreground">
         Haz el regalo <span className="text-primary">de {displayName}</span> aún más completo
       </h1>
@@ -112,13 +110,9 @@ export function UpsellStep({ screen, state, onUpdate, onNavigate }: UpsellStepPr
       </p>
 
       <div className="mt-4 w-full rounded-2xl border border-warm-border bg-warm-surface px-4 py-3 text-center text-xs font-semibold text-foreground">
-        ✓ Ya incluido: 1 Libro Personalizado de 16 Páginas Ilustrado · PDF para leer e imprimir
+        ✓ Ya incluido: 1 Libro Personalizado Ilustrado y Bilingüe (español e inglés) · PDF para leer e imprimir
       </div>
 
-      <p className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-cta">
-        <Users className="h-3.5 w-3.5" />
-        95% de las familias también eligen
-      </p>
 
       <div className="mt-3 w-full space-y-3.5">
         {STEP11_EXTRAS.map((extra) => {
@@ -206,7 +200,7 @@ export function UpsellStep({ screen, state, onUpdate, onNavigate }: UpsellStepPr
             setShowDiscountModal(true);
             return;
           }
-          onNavigate("loading");
+          onNavigate(state.step11Extras.includes("extras-chars") ? "extra-chars" : "loading");
         }}
         className="cta-3d mt-5 w-full rounded-2xl py-4 px-6 text-base font-bold uppercase tracking-wide cursor-pointer"
       >

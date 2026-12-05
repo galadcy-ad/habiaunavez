@@ -1,0 +1,101 @@
+import type { ImageRequest, ImageResponse } from "@/lib/book-types";
+
+const STYLE =
+  "Illustration for a children's picture book in the style of a modern 3D animated family feature film: " +
+  "appealing stylized characters with big expressive eyes and soft rounded shapes, rich detailed textures, " +
+  "cinematic warm lighting with a golden glow, vibrant saturated colors, a lush magical environment with depth, " +
+  "joyful and heartwarming mood. Original characters only. " +
+  "No text, no letters, no numbers, no logos, no watermark anywhere in the image.";
+
+function buildPrompt(req: ImageRequest): string {
+  const parts = [
+    STYLE,
+    `Main character (must look exactly like this on every page): ${req.characterSheet}`,
+  ];
+  if (req.supportingCast.trim()) parts.push(`Recurring characters: ${req.supportingCast}`);
+  if (req.reference) {
+    parts.push(
+      "The attached image is the book's cover. Keep the main character identical to it: same face, hair, skin tone, proportions and outfit, and keep the same rendering style.",
+    );
+  }
+  parts.push(
+    req.kind === "cover"
+      ? `Book cover composition, with calm empty space in the upper third for a title to be added later: ${req.scene}`
+      : `Scene to illustrate: ${req.scene}`,
+  );
+  return parts.join("\n\n");
+}
+
+function parseDataUrl(dataUrl: string): { mimeType: string; data: string } | null {
+  const match = /^data:([^;]+);base64,(.+)$/s.exec(dataUrl);
+  return match?.[1] && match[2] ? { mimeType: match[1], data: match[2] } : null;
+}
+
+/** Busca el último bloque de imagen dentro de la respuesta de la Interactions API. */
+function findImage(node: unknown): { mimeType: string; data: string } | null {
+  let found: { mimeType: string; data: string } | null = null;
+  const visit = (value: unknown) => {
+    if (Array.isArray(value)) {
+      value.forEach(visit);
+      return;
+    }
+    if (!value || typeof value !== "object") return;
+    const obj = value as Record<string, unknown>;
+    const data = obj["data"];
+    const mimeType = obj["mime_type"];
+    if (obj["type"] === "image" && typeof data === "string" && data.length > 100) {
+      found = { mimeType: typeof mimeType === "string" ? mimeType : "image/jpeg", data };
+    }
+    Object.values(obj).forEach(visit);
+  };
+  visit(node);
+  return found;
+}
+
+export async function generateImage(req: ImageRequest): Promise<ImageResponse> {
+  const apiKey = process.env["GEMINI_API_KEY"];
+  if (!apiKey) return { image: mockImage(req), mock: true };
+
+  const input: Array<Record<string, string>> = [{ type: "text", text: buildPrompt(req) }];
+  const reference = req.reference ? parseDataUrl(req.reference) : null;
+  if (reference) {
+    input.push({ type: "image", mime_type: reference.mimeType, data: reference.data });
+  }
+
+  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+    method: "POST",
+    headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: process.env["GEMINI_IMAGE_MODEL"] || "gemini-nano-banana-2.1",
+      input,
+      response_format: {
+        type: "image",
+        mime_type: "image/jpeg",
+        aspect_ratio: req.kind === "cover" ? "3:4" : "4:3",
+        image_size: "1K",
+      },
+    }),
+  });
+
+  if (!response.ok) {
+    const detail = (await response.text()).slice(0, 500);
+    throw new Error(`image_api_${response.status}: ${detail}`);
+  }
+  const image = findImage(await response.json());
+  if (!image) throw new Error("image_missing");
+  return { image: `data:${image.mimeType};base64,${image.data}` };
+}
+
+/** Imagen de relleno para probar el flujo sin clave de imágenes. */
+function mockImage(req: ImageRequest): string {
+  const cover = req.kind === "cover";
+  const [w, h] = cover ? [900, 1200] : [1200, 900];
+  const hue = (req.scene.length * 47) % 360;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue} 70% 62%)"/><stop offset="1" stop-color="hsl(${(hue + 60) % 360} 75% 38%)"/></linearGradient></defs>
+<rect width="100%" height="100%" fill="url(#g)"/>
+<circle cx="${w * 0.75}" cy="${h * 0.22}" r="${w * 0.09}" fill="hsl(48 100% 80%)" opacity="0.9"/>
+<text x="50%" y="52%" text-anchor="middle" font-family="sans-serif" font-size="${w * 0.045}" fill="white" opacity="0.9">Ilustración de demostración</text>
+</svg>`;
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+}

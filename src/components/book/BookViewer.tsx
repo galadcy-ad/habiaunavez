@@ -1,0 +1,79 @@
+import { Lock } from "lucide-react";
+import type { Book } from "@/lib/book-types";
+import { COVER_KEY } from "@/lib/book-client";
+
+interface BookViewerProps {
+  book: Book;
+  images: Record<string, string>;
+  /** Cuántas páginas mostrar; el resto aparece como bloqueado. */
+  visiblePages: number;
+}
+
+function Illustration({ src, alt, ratio }: { src: string | undefined; alt: string; ratio: string }) {
+  if (!src) {
+    return (
+      <div
+        className={`${ratio} w-full animate-pulse bg-gradient-to-br from-warm-surface to-accent flex items-center justify-center text-xs font-semibold text-muted-foreground`}
+      >
+        Ilustrando esta página…
+      </div>
+    );
+  }
+  return <img src={src} alt={alt} className={`${ratio} w-full object-cover`} />;
+}
+
+export function BookViewer({ book, images, visiblePages }: BookViewerProps) {
+  const shown = book.pages.slice(0, visiblePages);
+  const lockedCount = book.pages.length - shown.length;
+
+  return (
+    <div className="book w-full space-y-5">
+      <article className="book-page relative overflow-hidden rounded-3xl border-4 border-card bg-card shadow-xl">
+        <Illustration src={images[COVER_KEY]} alt={`Portada: ${book.titleEs}`} ratio="aspect-[3/4]" />
+        <div className="absolute inset-x-0 top-0 bg-gradient-to-b from-foreground/75 via-foreground/35 to-transparent px-5 pt-6 pb-16 text-center text-scrim-text">
+          <h2 className="text-3xl font-bold leading-tight drop-shadow-md">{book.titleEs}</h2>
+          <p className="mt-1.5 text-sm font-semibold italic text-scrim-text/90 drop-shadow">
+            {book.titleEn}
+          </p>
+        </div>
+      </article>
+
+      <article className="book-page rounded-3xl border border-warm-border bg-warm-surface px-6 py-8 text-center">
+        <p className="text-lg font-semibold leading-relaxed text-foreground">{book.dedicationEs}</p>
+        <p className="mt-3 text-sm italic leading-relaxed text-muted-foreground">{book.dedicationEn}</p>
+      </article>
+
+      {shown.map((page, index) => (
+        <article
+          key={index}
+          className="book-page overflow-hidden rounded-3xl border border-border bg-card shadow-md"
+        >
+          <Illustration
+            src={images[String(index)]}
+            alt={`Ilustración de la página ${index + 1}`}
+            ratio="aspect-[4/3]"
+          />
+          <div className="px-5 py-5 text-left">
+            <p className="text-[17px] font-semibold leading-relaxed text-foreground">{page.textEs}</p>
+            <p className="mt-3 border-t border-border pt-3 text-sm italic leading-relaxed text-muted-foreground">
+              {page.textEn}
+            </p>
+            <p className="mt-3 text-right text-xs font-bold text-muted-foreground">{index + 1}</p>
+          </div>
+        </article>
+      ))}
+
+      {lockedCount > 0 && (
+        <div className="no-print rounded-3xl border-2 border-dashed border-cta/45 bg-card/80 px-6 py-8 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/12 text-primary">
+            <Lock className="h-7 w-7" />
+          </div>
+          <p className="mt-3 text-xl font-bold text-foreground">¿Qué pasará después?</p>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            Quedan {lockedCount} páginas ilustradas por descubrir en esta historia.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}

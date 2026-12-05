@@ -210,7 +210,7 @@ export function StorySteps({ screen, state, onUpdate, onNavigate }: StoryStepsPr
           </p>
           <button
             type="button"
-            onClick={() => onNavigate("step-10")}
+            onClick={() => onNavigate("theme")}
             className="cta-3d mt-2 w-full rounded-2xl py-4 px-5 text-base font-bold cursor-pointer"
           >
             ¡Perfecto, {displayName} está cobrando vida! →
@@ -243,7 +243,7 @@ export function StorySteps({ screen, state, onUpdate, onNavigate }: StoryStepsPr
 
     return (
       <div className="animate-step-in flex flex-col items-center">
-        <BrandHeader stepNumber={10} compact />
+        <BrandHeader stepNumber={11} compact />
         <h1 className="mt-4 text-center text-2xl sm:text-3xl font-bold leading-snug text-foreground">
           ¡Falta poco! ¿Dónde enviamos el libro{" "}
           <span className="text-primary">de {displayName}?</span>
@@ -300,7 +300,7 @@ export function StorySteps({ screen, state, onUpdate, onNavigate }: StoryStepsPr
 
         <button
           type="button"
-          onClick={() => onNavigate("step-9")}
+          onClick={() => onNavigate("theme")}
           className="mt-5 self-start text-sm font-semibold text-foreground/80 hover:text-primary cursor-pointer"
         >
           ← Volver

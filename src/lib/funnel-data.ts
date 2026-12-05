@@ -30,11 +30,14 @@ export type FunnelScreen =
   | "step-8"
   | "fb-adventure"
   | "step-9"
+  | "theme"
   | "step-10"
   | "fb-final"
   | "step-11"
+  | "extra-chars"
   | "loading"
   | "result"
+  | "book"
   | "checkout"
   | "confirmed";
 
@@ -49,12 +52,20 @@ export interface FunnelState {
   moral: string;
   scenario: string;
   customScenario: string;
+  theme: string;
   personality: string;
+  extraCharacters: ExtraCharacter[];
   email: string;
   dedicationFrom: string;
   discountActivated: boolean;
   step11Extras: string[];
   checkoutBumps: string[];
+}
+
+export interface ExtraCharacter {
+  name: string;
+  relation: string;
+  description: string;
 }
 
 export interface SavedOrder {
@@ -82,7 +93,9 @@ export const INITIAL_FUNNEL_STATE: FunnelState = {
   moral: "",
   scenario: "",
   customScenario: "",
+  theme: "",
   personality: "",
+  extraCharacters: [],
   email: "",
   dedicationFrom: "",
   discountActivated: false,
@@ -92,8 +105,8 @@ export const INITIAL_FUNNEL_STATE: FunnelState = {
 
 export const PRICING = {
   regularUsd: 29.9,
-  christmasDiscountUsd: 15.0,
-  promoUsd: 14.9,
+  christmasDiscountUsd: 16.23,
+  promoUsd: 13.67,
 } as const;
 
 export const AGE_OPTIONS = [
@@ -149,6 +162,21 @@ export const SCENARIO_OPTIONS = [
   { id: "fondo-del-mar", label: "Fondo del Mar", image: sceneOcean },
 ] as const;
 
+export const THEME_OPTIONS = [
+  { id: "aventura", emoji: "🗺️", label: "Aventura", desc: "Un gran viaje lleno de retos y descubrimientos" },
+  { id: "humor", emoji: "😂", label: "Divertida", desc: "Enredos, travesuras y muchas risas" },
+  { id: "misterio", emoji: "🔍", label: "Misterio", desc: "Pistas, secretos y un enigma por resolver" },
+  { id: "magia", emoji: "✨", label: "Magia", desc: "Hechizos, criaturas fantásticas y deseos" },
+  { id: "ternura", emoji: "🌙", label: "Tierna para dormir", desc: "Una historia dulce y tranquila para soñar" },
+  { id: "superheroes", emoji: "🦸", label: "Superpoderes", desc: "Descubre un poder especial y salva el día" },
+] as const;
+
+/**
+ * La prueba social (testimonios y cifras) se muestra solo cuando sea real.
+ * Mantener en false hasta tener testimonios reales de familias que recibieron su libro.
+ */
+export const SHOW_SOCIAL_PROOF = false;
+
 export const STEP11_EXTRAS = [
   {
     id: "colorir",
@@ -160,29 +188,12 @@ export const STEP11_EXTRAS = [
     checkLabel: "Quiero la versión para colorear también",
   },
   {
-    id: "express",
-    title: "Prioridad: Entrega Express",
-    desc: "Tu pedido salta la fila y se prepara con prioridad máxima en minutos.",
-    originalUsd: 7.9,
-    priceUsd: 2.9,
-    checkLabel: "Quiero prioridad en la entrega también",
-  },
-  {
     id: "extras-chars",
     title: "Hasta 2 personajes extra",
     desc: "Incluye a personas especiales (hermanos, abuelos o mascotas) en la historia e ilustraciones.",
     originalUsd: 8.9,
     priceUsd: 3.9,
     checkLabel: "Quiero agregar personas a la historia también",
-  },
-  {
-    id: "foto-real",
-    badge: "EXCLUSIVO",
-    title: "Ilustraciones con la Foto Real",
-    desc: "Sustituye la descripción básica por la foto real del niño(a); válido también para personajes extra. Envío de foto tras confirmar el pago.",
-    originalUsd: 14.9,
-    priceUsd: 5.9,
-    checkLabel: "Quiero ilustraciones con la foto real",
   },
 ] as const;
 

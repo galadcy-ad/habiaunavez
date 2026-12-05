@@ -283,3 +283,23 @@
 .marquee-track:hover {
   animation-play-state: paused;
 }
+
+/* Libro: al imprimir o guardar como PDF, una hoja por página del cuento. */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .funnel-bg {
+    background: white !important;
+    padding: 0 !important;
+  }
+  .book-page {
+    break-after: page;
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+  .book img {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

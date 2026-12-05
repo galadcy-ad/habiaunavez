@@ -6,7 +6,7 @@ interface BrandHeaderProps {
   compact?: boolean;
 }
 
-export function BrandHeader({ stepNumber, totalSteps = 11, compact = false }: BrandHeaderProps) {
+export function BrandHeader({ stepNumber, totalSteps = 12, compact = false }: BrandHeaderProps) {
   const progressPct = stepNumber ? Math.min(100, Math.round((stepNumber / totalSteps) * 100)) : 0;
 
   return (

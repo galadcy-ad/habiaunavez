@@ -9,6 +9,7 @@ import {
   getScenarioVisual,
   PRICING,
   saveOrderRecord,
+  SHOW_SOCIAL_PROOF,
   TESTIMONIALS,
   type FunnelState,
   type SavedOrder,
@@ -390,7 +391,7 @@ export function CheckoutScreen({
       </button>
 
       <div className="mt-6 w-full space-y-2.5 text-left">
-        {TESTIMONIALS.map((t) => (
+        {SHOW_SOCIAL_PROOF && TESTIMONIALS.map((t) => (
           <div key={t.name} className="rounded-xl border border-border/70 bg-card/85 p-3.5">
             <div className="flex items-center gap-1 text-gold">
               {Array.from({ length: 5 }).map((_, i) => (
