@@ -320,7 +320,7 @@ export function CharacterSteps({ screen, state, onUpdate, onNavigate }: Characte
         <Feather className="h-11 w-11 text-gold animate-pulse" />
       </div>
       <h1 className="mt-6 text-2xl sm:text-3xl font-bold leading-snug text-foreground">
-        ¡Genial! Ya estamos bocetando el rostito{" "}
+        ¡Genial! Ya estamos bocetando el rostrito{" "}
         <span className="text-primary">de {displayName}</span>
       </h1>
       <p className="mt-2.5 text-sm text-muted-foreground">

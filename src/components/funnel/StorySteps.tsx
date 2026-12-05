@@ -156,7 +156,7 @@ export function StorySteps({ screen, state, onUpdate, onNavigate }: StoryStepsPr
           <Wand2 className="h-11 w-11 text-primary animate-pulse" />
         </div>
         <h1 className="mt-6 text-2xl sm:text-3xl font-bold leading-snug text-foreground">
-          ¡<span className="text-primary">{displayName}</span> ya tiene un mundo mágico esperándolo!
+          ¡<span className="text-primary">{displayName}</span> ya tiene un mundo mágico {state.gender === "nina" ? "esperándola" : "esperándolo"}!
         </h1>
         <p className="mt-2.5 text-sm text-muted-foreground">
           Solo faltan los últimos detalles para que la historia quede completa.
