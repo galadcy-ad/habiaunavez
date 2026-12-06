@@ -13,9 +13,10 @@ export const CHARACTERS_EXTRA_ID = "extras-chars";
  * no tenga código, ese extra no se ofrece en el quiz.
  */
 export const HOTMART_OFFERS: Record<string, string> = {
-  // "colorir": "",
-  // "extras-chars": "",
-  // "colorir+extras-chars": "",
+  "": "m18iuvt1", // solo el libro, US$5,67
+  colorir: "kzx3zkp9", // libro + colorear, US$10,57
+  "extras-chars": "i9343ocw", // libro + personajes extra, US$9,57
+  "colorir+extras-chars": "le7wsmog", // libro + ambos, US$14,47
 };
 
 export function offerKey(extras: readonly string[]): string {
@@ -31,7 +32,7 @@ export function isExtraAvailable(extraId: string): boolean {
 export function extrasForOffer(offerCode: string | undefined): string[] {
   if (!offerCode) return [];
   const match = Object.entries(HOTMART_OFFERS).find(([, code]) => code && code === offerCode);
-  return match ? match[0].split("+") : [];
+  return match ? match[0].split("+").filter(Boolean) : [];
 }
 
 export function buildCheckoutUrl(orderId: string, email: string, extras: readonly string[]): string {
