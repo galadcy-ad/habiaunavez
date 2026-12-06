@@ -11,6 +11,66 @@ import {
   type FunnelScreen,
   type FunnelState,
 } from "@/lib/funnel-data";
+import hairLiso from "@/assets/hair-liso.webp";
+import hairRizado from "@/assets/hair-rizado.webp";
+import hairCrespo from "@/assets/hair-crespo.webp";
+
+const HAIR_TYPE_IMAGES: Record<string, string> = {
+  liso: hairLiso,
+  rizado: hairRizado,
+  crespo: hairCrespo,
+};
+
+/** Ojo ilustrado con el color del iris de cada opción. */
+function EyeArt({ id, iris }: { id: string; iris: string }) {
+  const grad = `iris-${id}`;
+  return (
+    <svg
+      viewBox="0 0 120 80"
+      className="h-20 w-28 transition-transform group-hover:scale-110"
+      aria-hidden="true"
+    >
+      <defs>
+        <radialGradient id={grad} cx="50%" cy="45%" r="55%">
+          <stop offset="0%" stopColor={iris} stopOpacity="0.75" />
+          <stop offset="70%" stopColor={iris} />
+          <stop offset="100%" stopColor="#1a1a1a" />
+        </radialGradient>
+        <clipPath id={`${grad}-clip`}>
+          <path d="M8 42 Q60 0 112 42 Q60 78 8 42 Z" />
+        </clipPath>
+      </defs>
+      <path d="M8 42 Q60 0 112 42 Q60 78 8 42 Z" fill="#fff" />
+      <g clipPath={`url(#${grad}-clip)`}>
+        <circle cx="60" cy="40" r="25" fill={`url(#${grad})`} />
+        <circle cx="60" cy="40" r="11" fill="#111" />
+        <circle cx="68" cy="31" r="6" fill="#fff" />
+        <circle cx="52" cy="48" r="2.5" fill="#fff" opacity="0.8" />
+      </g>
+      <path
+        d="M8 42 Q60 0 112 42"
+        fill="none"
+        stroke="#2b1d16"
+        strokeWidth="5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M8 42 Q60 78 112 42"
+        fill="none"
+        stroke="#2b1d16"
+        strokeWidth="2"
+        strokeLinecap="round"
+        opacity="0.5"
+      />
+      <path
+        d="M100 30 l9 -8 M88 20 l6 -10 M73 14 l3 -11"
+        stroke="#2b1d16"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
 
 interface CharacterStepsProps {
   screen: Extract<
@@ -49,7 +109,10 @@ export function CharacterSteps({ screen, state, onUpdate, onNavigate }: Characte
 
         <div className="mt-6 w-full space-y-5">
           <div>
-            <label htmlFor="child-name" className="block text-xs font-bold tracking-wider uppercase text-foreground">
+            <label
+              htmlFor="child-name"
+              className="block text-xs font-bold tracking-wider uppercase text-foreground"
+            >
               NOMBRE DEL NIÑO O NIÑA
             </label>
             <input
@@ -123,7 +186,11 @@ export function CharacterSteps({ screen, state, onUpdate, onNavigate }: Characte
               }}
               className="tile-card block w-full h-48 text-left cursor-pointer"
             >
-              <img src={opt.image} alt={opt.label} className="h-full w-full object-cover object-top" />
+              <img
+                src={opt.image}
+                alt={opt.label}
+                className="h-full w-full object-cover object-top"
+              />
               <div className="tile-card-scrim absolute inset-0 flex items-end p-4">
                 <span className="text-xl font-bold text-scrim-text">{opt.label}</span>
               </div>
@@ -165,7 +232,11 @@ export function CharacterSteps({ screen, state, onUpdate, onNavigate }: Characte
                 }}
                 className="tile-card block w-full h-44 text-left cursor-pointer"
               >
-                <img src={tone.image} alt={label} className="h-full w-full object-cover object-center" />
+                <img
+                  src={tone.image}
+                  alt={label}
+                  className="h-full w-full object-cover object-center"
+                />
                 <div className="absolute bottom-3 left-3">
                   <span className="inline-block rounded-full bg-foreground px-4 py-1.5 text-xs font-bold tracking-wider uppercase text-primary-foreground shadow-sm">
                     {label}
@@ -209,7 +280,9 @@ export function CharacterSteps({ screen, state, onUpdate, onNavigate }: Characte
             >
               <span
                 className="h-16 w-16 rounded-full shadow-inner ring-4 ring-muted transition-transform group-hover:scale-105"
-                style={{ background: `radial-gradient(circle at 30% 30%, ${hair.swatch}, ${hair.accent})` }}
+                style={{
+                  background: `radial-gradient(circle at 30% 30%, ${hair.swatch}, ${hair.accent})`,
+                }}
               />
               <span className="text-base font-bold text-foreground">{hair.label}</span>
             </button>
@@ -236,7 +309,7 @@ export function CharacterSteps({ screen, state, onUpdate, onNavigate }: Characte
         <p className="mt-2 text-center text-sm text-muted-foreground">
           Elige el tipo más parecido al de {displayName}.
         </p>
-        <div className="mt-6 w-full space-y-3">
+        <div className="mt-6 grid w-full grid-cols-3 gap-2.5">
           {HAIR_TYPE_OPTIONS.map((type) => (
             <button
               key={type.id}
@@ -245,13 +318,21 @@ export function CharacterSteps({ screen, state, onUpdate, onNavigate }: Characte
                 onUpdate({ hairType: type.id });
                 onNavigate("step-6");
               }}
-              className="w-full rounded-2xl border-2 border-border/70 bg-card px-5 py-4 text-left flex items-center justify-between shadow-xs transition-all hover:border-cta hover:-translate-y-0.5 cursor-pointer"
+              className="group overflow-hidden rounded-2xl border-2 border-border/70 bg-card text-center shadow-xs transition-all hover:border-cta hover:-translate-y-0.5 cursor-pointer"
             >
-              <div>
-                <p className="text-lg font-bold text-foreground">{type.label}</p>
-                <p className="text-xs text-muted-foreground">{type.desc}</p>
+              <img
+                src={HAIR_TYPE_IMAGES[type.id]}
+                alt={`Cabello ${type.label}`}
+                className="aspect-[10/11] w-full object-cover transition-transform group-hover:scale-105"
+              />
+              <div className="px-1.5 py-2.5">
+                <p className="text-sm font-bold leading-tight text-foreground sm:text-base">
+                  {type.label}
+                </p>
+                <p className="mt-0.5 text-[11px] leading-tight text-muted-foreground">
+                  {type.desc}
+                </p>
               </div>
-              <Sparkles className="h-5 w-5 text-primary/70" />
             </button>
           ))}
         </div>
@@ -287,16 +368,7 @@ export function CharacterSteps({ screen, state, onUpdate, onNavigate }: Characte
               }}
               className="group rounded-2xl border-2 border-border/70 bg-card p-5 flex flex-col items-center gap-3 shadow-xs transition-all hover:border-cta hover:-translate-y-0.5 cursor-pointer"
             >
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-muted ring-2 ring-border">
-                <span
-                  className="flex h-10 w-10 items-center justify-center rounded-full transition-transform group-hover:scale-110"
-                  style={{ backgroundColor: eye.iris }}
-                >
-                  <span className="h-4 w-4 rounded-full bg-foreground relative">
-                    <span className="absolute top-0.5 left-0.5 h-1.5 w-1.5 rounded-full bg-card" />
-                  </span>
-                </span>
-              </span>
+              <EyeArt id={eye.id} iris={eye.iris} />
               <span className="text-base font-bold text-foreground">{eye.label}</span>
             </button>
           ))}

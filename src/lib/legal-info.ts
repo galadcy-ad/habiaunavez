@@ -5,7 +5,7 @@ export const LEGAL = {
   country: "Ecuador",
   site: "habiaunavez.myri3.com",
   /** Correo de soporte. Vacío: se indica responder el correo de confirmación de Hotmart. */
-  supportEmail: "",
+  supportEmail: "galadcy@gmail.com",
   updatedAt: "6 de diciembre de 2026",
   refundDays: 7,
 } as const;
