@@ -1,0 +1,308 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { BookOpen, Mail } from "lucide-react";
+import { FullBookScreen } from "@/components/book/BookScreens";
+import { BrandHeader } from "@/components/funnel/BrandHeader";
+import {
+  fetchOrderById,
+  fetchOrdersByEmail,
+  fullImageKeys,
+  generateImages,
+  getSavedOrderId,
+} from "@/lib/book-client";
+import type { OrderView } from "@/lib/book-types";
+import { buildCheckoutUrl } from "@/lib/checkout-config";
+
+export const Route = createFileRoute("/mi-libro")({
+  head: () => ({
+    meta: [
+      { title: "Mi libro — Había una vez" },
+      { name: "description", content: "Abre y descarga tu cuento personalizado." },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: MyBook,
+});
+
+/** Cada cuánto se vuelve a consultar si el pago ya fue confirmado. */
+const PAYMENT_POLL_MS = 6000;
+
+type View =
+  | { kind: "loading" }
+  | { kind: "email"; notice: "" | "not-found" | "error" }
+  | { kind: "waiting"; order: OrderView }
+  | { kind: "choose"; orders: OrderView[] }
+  | { kind: "building"; order: OrderView; failed: boolean }
+  | { kind: "ready"; order: OrderView };
+
+function MyBook() {
+  const [view, setView] = useState<View>({ kind: "loading" });
+  const [images, setImages] = useState<Record<string, string>>({});
+  const [email, setEmail] = useState("");
+  const [searching, setSearching] = useState(false);
+  const imagesRef = useRef<Record<string, string>>({});
+  const runningRef = useRef(false);
+
+  /** Termina de ilustrar un libro pagado y lo muestra. */
+  const openBook = useCallback(async (order: OrderView) => {
+    if (runningRef.current) return;
+    runningRef.current = true;
+    imagesRef.current = { ...order.images, ...imagesRef.current };
+    setImages(imagesRef.current);
+    setView({ kind: "building", order, failed: false });
+    try {
+      await generateImages(order.orderId, fullImageKeys(order), imagesRef.current, (key, image) => {
+        imagesRef.current = { ...imagesRef.current, [key]: image };
+        setImages(imagesRef.current);
+      });
+      setView({ kind: "ready", order });
+    } catch {
+      setView({ kind: "building", order, failed: true });
+    } finally {
+      runningRef.current = false;
+    }
+  }, []);
+
+  // Al entrar: si este navegador hizo el quiz, se busca ese pedido directamente.
+  useEffect(() => {
+    const savedId = getSavedOrderId();
+    if (!savedId) {
+      setView({ kind: "email", notice: "" });
+      return;
+    }
+    fetchOrderById(savedId)
+      .then((order) => {
+        if (!order) setView({ kind: "email", notice: "" });
+        else if (order.paid) void openBook(order);
+        else setView({ kind: "waiting", order });
+      })
+      .catch(() => setView({ kind: "email", notice: "error" }));
+  }, [openBook]);
+
+  // Mientras se espera el pago, se consulta cada pocos segundos.
+  useEffect(() => {
+    if (view.kind !== "waiting") return;
+    const orderId = view.order.orderId;
+    const timer = window.setInterval(() => {
+      fetchOrderById(orderId)
+        .then((order) => {
+          if (order?.paid) void openBook(order);
+        })
+        .catch(() => undefined);
+    }, PAYMENT_POLL_MS);
+    return () => window.clearInterval(timer);
+  }, [view, openBook]);
+
+  async function searchByEmail(e: React.FormEvent) {
+    e.preventDefault();
+    setSearching(true);
+    try {
+      const orders = await fetchOrdersByEmail(email.trim());
+      const [first] = orders;
+      if (!first) setView({ kind: "email", notice: "not-found" });
+      else if (orders.length === 1) void openBook(first);
+      else setView({ kind: "choose", orders });
+    } catch {
+      setView({ kind: "email", notice: "error" });
+    } finally {
+      setSearching(false);
+    }
+  }
+
+  if (view.kind === "ready") {
+    return (
+      <Shell>
+        <FullBookScreen
+          book={view.order.book}
+          images={images}
+          coloring={view.order.coloring}
+          onStartNew={() => window.location.assign("/")}
+        />
+      </Shell>
+    );
+  }
+
+  return (
+    <Shell>
+      <div className="animate-step-in flex flex-col items-center text-center">
+        <BrandHeader compact />
+
+        {view.kind === "loading" && (
+          <p className="mt-8 animate-pulse text-sm font-semibold text-muted-foreground">
+            Buscando tu libro…
+          </p>
+        )}
+
+        {view.kind === "email" && (
+          <>
+            <h1 className="mt-5 text-2xl font-bold leading-snug text-foreground sm:text-3xl">
+              Abre tu libro
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Escribe el correo con el que hiciste la compra.
+            </p>
+            <form onSubmit={searchByEmail} className="mt-5 w-full text-left">
+              <label htmlFor="email" className="block text-xs font-bold tracking-wider uppercase text-foreground">
+                Tu correo
+              </label>
+              <div className="relative mt-2">
+                <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  id="email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="nombre@correo.com"
+                  autoComplete="email"
+                  className="w-full rounded-2xl border border-input bg-muted/45 py-3.5 pl-11 pr-4 text-base text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={searching}
+                className="cta-3d mt-4 w-full rounded-2xl py-4 text-base font-bold uppercase tracking-wide cursor-pointer disabled:opacity-60"
+              >
+                {searching ? "Buscando…" : "Ver mi libro"}
+              </button>
+            </form>
+            {view.notice === "not-found" && (
+              <p className="mt-4 w-full rounded-2xl border border-border bg-card p-4 text-sm text-foreground">
+                No encontramos una compra con ese correo. Si acabas de pagar, espera un minuto y vuelve
+                a intentar. Revisa también que sea el mismo correo que usaste en el pago.
+              </p>
+            )}
+            {view.notice === "error" && (
+              <p className="mt-4 w-full rounded-2xl border border-border bg-card p-4 text-sm text-foreground">
+                No pudimos hacer la búsqueda. Intenta de nuevo en un momento.
+              </p>
+            )}
+            <a
+              href="/"
+              className="mt-6 text-sm font-semibold text-foreground/80 underline underline-offset-4 hover:text-primary"
+            >
+              Crear un libro nuevo
+            </a>
+          </>
+        )}
+
+        {view.kind === "choose" && (
+          <>
+            <h1 className="mt-5 text-2xl font-bold leading-snug text-foreground">Tus libros</h1>
+            <div className="mt-4 w-full space-y-3">
+              {view.orders.map((order) => (
+                <button
+                  key={order.orderId}
+                  type="button"
+                  onClick={() => void openBook(order)}
+                  className="flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-4 text-left shadow-xs cursor-pointer hover:border-cta/50"
+                >
+                  <BookOpen className="h-6 w-6 shrink-0 text-primary" />
+                  <span className="text-sm font-bold text-foreground">{order.book.titleEs}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {view.kind === "waiting" && (
+          <>
+            <h1 className="mt-5 text-2xl font-bold leading-snug text-foreground sm:text-3xl">
+              Esperando la confirmación de tu pago
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              &ldquo;{view.order.book.titleEs}&rdquo; se abrirá aquí solo apenas Hotmart confirme el
+              pago. Suele tardar menos de un minuto.
+            </p>
+            <p className="mt-5 animate-pulse text-sm font-semibold text-primary">Consultando…</p>
+            <a
+              href={buildCheckoutUrl(view.order.orderId, view.order.email, view.order.extras)}
+              className="cta-3d mt-6 w-full rounded-2xl px-6 py-4 text-base font-bold uppercase tracking-wide"
+            >
+              Aún no pagué: ir al pago
+            </a>
+            <button
+              type="button"
+              onClick={() => setView({ kind: "email", notice: "" })}
+              className="mt-4 text-sm font-semibold text-foreground/80 underline underline-offset-4 hover:text-primary cursor-pointer"
+            >
+              Pagué con otro correo
+            </button>
+          </>
+        )}
+
+        {view.kind === "building" && (
+          <BuildingBook
+            order={view.order}
+            done={fullImageKeys(view.order).filter((key) => images[key]).length}
+            failed={view.failed}
+            onRetry={() => void openBook(view.order)}
+          />
+        )}
+      </div>
+    </Shell>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="funnel-bg min-h-screen w-full px-4 py-6 sm:py-10 flex justify-center">
+      <div className="w-full max-w-[460px]">{children}</div>
+    </main>
+  );
+}
+
+function BuildingBook({
+  order,
+  done,
+  failed,
+  onRetry,
+}: {
+  order: OrderView;
+  done: number;
+  failed: boolean;
+  onRetry: () => void;
+}) {
+  const total = fullImageKeys(order).length;
+  const pct = Math.round((done / total) * 100);
+  return (
+    <>
+      <h1 className="mt-5 text-2xl font-bold leading-snug text-foreground sm:text-3xl">
+        ¡Pago confirmado! Terminando tu libro
+      </h1>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Estamos ilustrando &ldquo;{order.book.titleEs}&rdquo;
+        {order.coloring ? " y su versión para colorear" : ""}. Tarda unos minutos, no cierres esta
+        página.
+      </p>
+      <div className="mt-6 w-full text-left">
+        <div className="flex items-center justify-between text-sm font-semibold text-foreground">
+          <span>
+            Ilustraciones listas: {done} de {total}
+          </span>
+          <span className="text-primary">{pct}%</span>
+        </div>
+        <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-track">
+          <div
+            className="h-full rounded-full bg-cta transition-all duration-500 ease-out"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+      </div>
+      {failed && (
+        <div className="mt-6 w-full rounded-2xl border border-border bg-card p-5">
+          <p className="text-sm font-semibold text-foreground">
+            Algunas ilustraciones no se pudieron terminar. Lo que ya está listo quedó guardado.
+          </p>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="cta-3d mt-3 w-full rounded-2xl py-3 text-sm font-bold uppercase cursor-pointer"
+          >
+            Continuar
+          </button>
+        </div>
+      )}
+    </>
+  );
+}

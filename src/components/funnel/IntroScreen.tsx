@@ -77,13 +77,10 @@ export function IntroScreen({ onStart }: IntroScreenProps) {
 
       <button
         type="button"
-        onClick={() => {
-          setOrdersOpen((prev) => !prev);
-          setSearched(false);
-        }}
+        onClick={() => window.location.assign("/mi-libro")}
         className="mt-6 text-sm font-semibold underline underline-offset-4 text-foreground/85 hover:text-primary transition-colors cursor-pointer"
       >
-        Mis pedidos
+        Ya compré: abrir mi libro
       </button>
 
       {ordersOpen && (

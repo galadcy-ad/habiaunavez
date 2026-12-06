@@ -9,6 +9,8 @@ import {
   type FunnelScreen,
   type FunnelState,
 } from "@/lib/funnel-data";
+import { getBetaCode } from "@/lib/book-client";
+import { isExtraAvailable } from "@/lib/checkout-config";
 
 interface UpsellStepProps {
   screen: Extract<FunnelScreen, "step-11" | "loading">;
@@ -26,6 +28,10 @@ export function UpsellStep({ screen, state, onUpdate, onNavigate }: UpsellStepPr
   const [showDiscountModal, setShowDiscountModal] = useState(false);
   const [progress, setProgress] = useState<[number, number, number]>([0, 0, 0]);
   const displayName = state.childName.trim() || "tu pequeño";
+  // Solo se ofrecen los extras que ya tienen oferta en Hotmart (en beta, todos).
+  const [beta, setBeta] = useState(false);
+  useEffect(() => setBeta(getBetaCode().length > 0), []);
+  const extras = STEP11_EXTRAS.filter((extra) => beta || isExtraAvailable(extra.id));
 
   useEffect(() => {
     if (screen !== "step-11" || state.discountActivated) return;
@@ -106,7 +112,9 @@ export function UpsellStep({ screen, state, onUpdate, onNavigate }: UpsellStepPr
         Haz el regalo <span className="text-primary">de {displayName}</span> aún más completo
       </h1>
       <p className="mt-2 text-center text-sm text-muted-foreground">
-        Aprovecha el descuento especial de Navidad y añade estos extras a tu cuento:
+        {extras.length > 0
+          ? "Aprovecha el descuento especial de Navidad y añade estos extras a tu cuento:"
+          : "Aprovecha el descuento especial de Navidad en tu cuento:"}
       </p>
 
       <div className="mt-4 w-full rounded-2xl border border-warm-border bg-warm-surface px-4 py-3 text-center text-xs font-semibold text-foreground">
@@ -115,7 +123,7 @@ export function UpsellStep({ screen, state, onUpdate, onNavigate }: UpsellStepPr
 
 
       <div className="mt-3 w-full space-y-3.5">
-        {STEP11_EXTRAS.map((extra) => {
+        {extras.map((extra) => {
           const checked = state.step11Extras.includes(extra.id);
           const IconComp = EXTRA_ICONS[extra.id];
           return (

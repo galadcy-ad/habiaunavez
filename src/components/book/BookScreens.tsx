@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { BookOpen, Download, KeyRound, RefreshCw, Sparkles } from "lucide-react";
+import { BookOpen, Download, KeyRound, Lock, RefreshCw, Sparkles } from "lucide-react";
 import { BrandHeader } from "@/components/funnel/BrandHeader";
 import { BookViewer } from "./BookViewer";
-import { PREVIEW_PAGES, type Book } from "@/lib/book-types";
-import { setBetaCode } from "@/lib/book-client";
+import { PREVIEW_PAGES, type Book, type OrderView } from "@/lib/book-types";
+import { getBetaCode, setBetaCode } from "@/lib/book-client";
+import { buildCheckoutUrl } from "@/lib/checkout-config";
 import {
   calculateOrderTotals,
   formatUsd,
@@ -18,7 +19,7 @@ export interface BuildStatus {
   /** Ilustraciones terminadas y total de la etapa actual. */
   artDone: number;
   artTotal: number;
-  error: "" | "failed" | "code";
+  error: "" | "failed" | "code" | "limit";
 }
 
 function ProgressBar({ label, pct }: { label: string; pct: number }) {
@@ -67,6 +68,16 @@ function BuildError({ status, onRetry }: { status: BuildStatus; onRetry: () => v
           Continuar
         </button>
       </form>
+    );
+  }
+  if (status.error === "limit") {
+    return (
+      <div className="mt-6 w-full rounded-2xl border border-border bg-card p-5 text-center">
+        <p className="text-sm font-semibold text-foreground">
+          Hoy ya creaste varios libros desde esta conexión. Vuelve mañana para crear otro, o entra a
+          &ldquo;Mi libro&rdquo; para ver los que ya hiciste.
+        </p>
+      </div>
     );
   }
   return (
@@ -142,24 +153,21 @@ export function BuildingScreen({
   );
 }
 
-/** Vista previa gratuita: portada y primeras páginas, con la oferta debajo. */
+/** Vista previa gratuita: portada y primeras páginas, con el botón de compra. */
 export function PreviewScreen({
   state,
-  book,
+  order,
   images,
-  status,
-  onUnlock,
 }: {
   state: FunnelState;
-  book: Book;
+  order: OrderView;
   images: Record<string, string>;
-  status: BuildStatus;
-  onUnlock: () => void;
 }) {
   const displayName = state.childName.trim() || "tu pequeño";
-  const totals = calculateOrderTotals(true, state.step11Extras, []);
-  const unlocking = status.phase === "full-art";
-  const artPct = status.artTotal ? (status.artDone / status.artTotal) * 100 : 0;
+  const totals = calculateOrderTotals(true, order.extras, []);
+  const checkoutUrl = buildCheckoutUrl(order.orderId, order.email, order.extras);
+  const [hasBetaCode, setHasBetaCode] = useState(false);
+  useEffect(() => setHasBetaCode(getBetaCode().length > 0), []);
 
   return (
     <div className="animate-step-in flex flex-col items-center text-center">
@@ -170,14 +178,14 @@ export function PreviewScreen({
       <p className="mt-2 text-sm text-muted-foreground">
         Lee las primeras páginas. El resto de la historia te espera al final.
       </p>
-      {book.mock && (
+      {order.book.mock && (
         <p className="mt-3 w-full rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-foreground">
           Modo demostración: faltan las claves de IA, por eso el texto y las imágenes son de relleno.
         </p>
       )}
 
       <div className="mt-5 w-full">
-        <BookViewer book={book} images={images} visiblePages={PREVIEW_PAGES} />
+        <BookViewer book={order.book} images={images} visiblePages={PREVIEW_PAGES} />
       </div>
 
       <div className="mt-5 w-full rounded-2xl border-2 border-cta/35 bg-card p-5 shadow-sm">
@@ -186,34 +194,29 @@ export function PreviewScreen({
           <span className="line-through">{formatUsd(PRICING.regularUsd)}</span> por solo
         </p>
         <p className="mt-1 text-4xl font-bold text-cta">{formatUsd(totals.totalUsd)}</p>
-        {state.step11Extras.length > 0 && (
+        {order.extras.length > 0 && (
           <p className="mt-1 text-[11px] text-muted-foreground">
-            Incluye {state.step11Extras.length} extra(s) que elegiste
+            Incluye {order.extras.length} extra(s) que elegiste
           </p>
         )}
       </div>
 
-      {unlocking ? (
-        <div className="mt-5 w-full text-left">
-          <ProgressBar label={
-              state.step11Extras.includes("colorir")
-                ? "Ilustrando el resto del libro y la versión para colorear"
-                : "Ilustrando el resto del libro"
-            } pct={artPct} />
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={onUnlock}
-          className="cta-3d mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-4 text-base font-bold uppercase tracking-wide cursor-pointer"
-        >
-          <Sparkles className="h-5 w-5" /> Ver el libro completo
-        </button>
-      )}
-      <p className="mt-2 text-xs text-muted-foreground">
-        Versión beta: por ahora el libro completo se genera sin pago, para revisar cómo queda.
+      <a
+        href={checkoutUrl}
+        className="cta-3d mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-4 text-base font-bold uppercase tracking-wide cursor-pointer"
+      >
+        <Sparkles className="h-5 w-5" /> Quiero el libro completo
+      </a>
+      <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+        <Lock className="h-3.5 w-3.5 text-cta" /> Pago seguro con Hotmart. Al pagar se abre tu libro
+        completo.
       </p>
-      {status.error && <BuildError status={status} onRetry={onUnlock} />}
+      <a
+        href="/mi-libro"
+        className="mt-4 text-sm font-semibold text-foreground/80 underline underline-offset-4 hover:text-primary"
+      >
+        {hasBetaCode ? "Modo beta: ver el libro completo sin pagar" : "Ya pagué, quiero ver mi libro"}
+      </a>
     </div>
   );
 }

@@ -1,4 +1,12 @@
-import type { Book, ImageRequest, ImageResponse, StoryRequest } from "./book-types";
+import {
+  PREVIEW_PAGES,
+  type CreateOrderRequest,
+  type ImageRequest,
+  type ImageResponse,
+  type OrderView,
+  type StoryRequest,
+} from "./book-types";
+import { COLORING_EXTRA_ID } from "./checkout-config";
 import type { FunnelState } from "./funnel-data";
 
 const BETA_CODE_KEY = "habia_una_vez_beta_code";
@@ -6,6 +14,18 @@ const BETA_CODE_KEY = "habia_una_vez_beta_code";
 export class BetaCodeRequiredError extends Error {
   constructor() {
     super("beta_code_required");
+  }
+}
+
+export class PaymentRequiredError extends Error {
+  constructor() {
+    super("payment_required");
+  }
+}
+
+export class DailyLimitError extends Error {
+  constructor() {
+    super("daily_limit");
   }
 }
 
@@ -25,6 +45,8 @@ async function postJson<T>(url: string, body: unknown): Promise<T> {
     body: JSON.stringify(body),
   });
   if (response.status === 401) throw new BetaCodeRequiredError();
+  if (response.status === 402) throw new PaymentRequiredError();
+  if (response.status === 429) throw new DailyLimitError();
   if (!response.ok) throw new Error(`request_failed_${response.status}`);
   return (await response.json()) as T;
 }
@@ -48,39 +70,100 @@ export function toStoryRequest(state: FunnelState): StoryRequest {
   };
 }
 
-export function fetchStory(state: FunnelState): Promise<Book> {
-  return postJson<Book>("/api/story", toStoryRequest(state));
+const ORDER_ID_KEY = "habia_una_vez_order_id";
+
+export function getSavedOrderId(): string {
+  if (typeof window === "undefined") return "";
+  return window.localStorage.getItem(ORDER_ID_KEY) ?? "";
 }
 
-/** Pide una ilustración y reintenta una vez si falla. */
-export async function fetchImage(request: ImageRequest): Promise<ImageResponse> {
+/** Escribe el cuento, abre el pedido y recuerda su id en este navegador. */
+export async function createOrder(state: FunnelState): Promise<OrderView> {
+  const body: CreateOrderRequest = {
+    email: state.email,
+    extras: state.step11Extras,
+    story: toStoryRequest(state),
+  };
+  const order = await postJson<OrderView>("/api/story", body);
+  window.localStorage.setItem(ORDER_ID_KEY, order.orderId);
+  return order;
+}
+
+export async function fetchOrderById(orderId: string): Promise<OrderView | null> {
+  const result = await postJson<{ orders: OrderView[] }>("/api/my-book", { orderId });
+  return result.orders[0] ?? null;
+}
+
+export async function fetchOrdersByEmail(email: string): Promise<OrderView[]> {
+  const result = await postJson<{ orders: OrderView[] }>("/api/my-book", { email });
+  return result.orders;
+}
+
+/** Pide una ilustración del libro y reintenta una vez si falla. */
+export async function fetchBookImage(orderId: string, key: string): Promise<string> {
+  const request = () => postJson<{ image: string }>("/api/book-image", { orderId, key });
   try {
-    return await postJson<ImageResponse>("/api/image", request);
+    return (await request()).image;
   } catch (error) {
-    if (error instanceof BetaCodeRequiredError) throw error;
-    return postJson<ImageResponse>("/api/image", request);
+    if (error instanceof BetaCodeRequiredError || error instanceof PaymentRequiredError) throw error;
+    return (await request()).image;
   }
+}
+
+/** Ilustración suelta para la interfaz (página interna /estudio). */
+export function fetchImage(request: ImageRequest): Promise<ImageResponse> {
+  return postJson<ImageResponse>("/api/image", request);
 }
 
 /** Clave de la portada dentro del mapa de imágenes; las páginas usan su índice. */
 export const COVER_KEY = "cover";
-
-export function pageImageRequest(book: Book, pageIndex: number, cover?: string): ImageRequest {
-  return {
-    kind: "page",
-    scene: book.pages[pageIndex]?.scene ?? "",
-    characterSheet: book.characterSheet,
-    supportingCast: book.supportingCast,
-    ...(cover ? { reference: cover } : {}),
-  };
-}
 
 /** Clave de la versión para colorear de una página dentro del mapa de imágenes. */
 export function coloringKey(pageIndex: number): string {
   return `c${pageIndex}`;
 }
 
-export const COLORING_EXTRA_ID = "colorir";
+export { COLORING_EXTRA_ID };
+
+/** Portada y páginas de muestra, en el orden en que deben ilustrarse. */
+export function previewImageKeys(): string[] {
+  return [COVER_KEY, ...Array.from({ length: PREVIEW_PAGES }, (_, i) => String(i))];
+}
+
+/** Todas las imágenes de un libro pagado: portada, páginas y luego las de colorear. */
+export function fullImageKeys(order: OrderView): string[] {
+  const pages = order.book.pages.map((_, i) => String(i));
+  const coloring = order.coloring ? order.book.pages.map((_, i) => coloringKey(i)) : [];
+  return [COVER_KEY, ...pages, ...coloring];
+}
+
+/** Ilustraciones que se piden al mismo tiempo. */
+const ART_CONCURRENCY = 3;
+
+/**
+ * Genera las imágenes que falten. La portada va primero porque sirve de referencia
+ * del personaje, y los dibujos para colorear al final porque parten de cada página.
+ */
+export async function generateImages(
+  orderId: string,
+  keys: readonly string[],
+  existing: Record<string, string>,
+  onImage: (key: string, image: string) => void,
+): Promise<void> {
+  const missing = keys.filter((key) => !existing[key]);
+  const run = async (key: string) => onImage(key, await fetchBookImage(orderId, key));
+  if (missing.includes(COVER_KEY)) await run(COVER_KEY);
+  await runLimited(
+    missing.filter((key) => /^\d+$/.test(key)),
+    ART_CONCURRENCY,
+    run,
+  );
+  await runLimited(
+    missing.filter((key) => key.startsWith("c") && key !== COVER_KEY),
+    ART_CONCURRENCY,
+    run,
+  );
+}
 
 /** Ejecuta tareas con un máximo de trabajos simultáneos. */
 export async function runLimited<T>(

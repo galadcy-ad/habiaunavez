@@ -66,3 +66,21 @@ export function pageCountForAge(ageRange: string): number {
   if (ageRange === "6-7") return 14;
   return 12;
 }
+
+/** Pedido tal como lo recibe el navegador. */
+export interface OrderView {
+  orderId: string;
+  email: string;
+  extras: string[];
+  paid: boolean;
+  /** true si la versión para colorear está pagada. */
+  coloring: boolean;
+  book: Book;
+  images: Record<string, string>;
+}
+
+export interface CreateOrderRequest {
+  email: string;
+  extras: string[];
+  story: StoryRequest;
+}

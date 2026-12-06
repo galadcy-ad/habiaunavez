@@ -1,0 +1,79 @@
+import { timingSafeEqual } from "node:crypto";
+import { createFileRoute } from "@tanstack/react-router";
+import { extrasForOffer } from "@/lib/checkout-config";
+import { recordPayment, revokePayment } from "@/server/orders";
+
+const APPROVED_EVENTS = new Set(["PURCHASE_APPROVED", "PURCHASE_COMPLETE"]);
+const REVOKED_EVENTS = new Set(["PURCHASE_REFUNDED", "PURCHASE_CHARGEBACK"]);
+
+type Json = Record<string, unknown>;
+
+function asObject(value: unknown): Json {
+  return value && typeof value === "object" ? (value as Json) : {};
+}
+
+function asString(value: unknown): string {
+  return typeof value === "string" || typeof value === "number" ? String(value) : "";
+}
+
+function sameToken(received: string, expected: string): boolean {
+  const a = Buffer.from(received);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/** Recibe los avisos de compra de Hotmart y libera (o retira) el libro del pedido. */
+export const Route = createFileRoute("/api/hotmart/webhook")({
+  server: {
+    handlers: {
+      POST: async ({ request }) => {
+        const expected = process.env["HOTMART_HOTTOK"];
+        if (!expected) return Response.json({ error: "not_configured" }, { status: 503 });
+
+        let payload: Json;
+        try {
+          payload = asObject(await request.json());
+        } catch {
+          return Response.json({ error: "bad_json" }, { status: 400 });
+        }
+        const token = request.headers.get("x-hotmart-hottok") ?? asString(payload["hottok"]);
+        if (!sameToken(token, expected)) {
+          return Response.json({ error: "invalid_token" }, { status: 401 });
+        }
+
+        const event = asString(payload["event"]);
+        const data = asObject(payload["data"]);
+        const purchase = asObject(data["purchase"]);
+        const buyerEmail = asString(asObject(data["buyer"])["email"]);
+        const transaction = asString(purchase["transaction"]);
+        const productId = asString(asObject(data["product"])["id"]);
+
+        const expectedProduct = process.env["HOTMART_PRODUCT_ID"];
+        if (expectedProduct && productId && productId !== expectedProduct) {
+          return Response.json({ ok: true, ignored: "other_product" });
+        }
+
+        try {
+          if (APPROVED_EVENTS.has(event)) {
+            const orderId = asString(asObject(purchase["origin"])["sck"]) || undefined;
+            const offerCode = asString(asObject(purchase["offer"])["code"]) || undefined;
+            const result = await recordPayment(orderId, buyerEmail, {
+              transaction,
+              paidExtras: extrasForOffer(offerCode),
+            });
+            return Response.json({ ok: true, result });
+          }
+          if (REVOKED_EVENTS.has(event)) {
+            await revokePayment(transaction, buyerEmail);
+            return Response.json({ ok: true, result: "revoked" });
+          }
+          return Response.json({ ok: true, ignored: event });
+        } catch (error) {
+          console.error("hotmart webhook failed", error);
+          // Un error 500 hace que Hotmart reintente el aviso más tarde.
+          return Response.json({ error: "processing_failed" }, { status: 500 });
+        }
+      },
+    },
+  },
+});

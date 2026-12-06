@@ -11,8 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as EstudioRouteImport } from './routes/estudio'
+import { Route as MiLibroRouteImport } from './routes/mi-libro'
+import { Route as ApiBookImageRouteImport } from './routes/api/book-image'
 import { Route as ApiImageRouteImport } from './routes/api/image'
+import { Route as ApiMyBookRouteImport } from './routes/api/my-book'
 import { Route as ApiStoryRouteImport } from './routes/api/story'
+import { Route as ApiHotmartWebhookRouteImport } from './routes/api/hotmart/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -24,9 +28,24 @@ const EstudioRoute = EstudioRouteImport.update({
   path: '/estudio',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MiLibroRoute = MiLibroRouteImport.update({
+  id: '/mi-libro',
+  path: '/mi-libro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBookImageRoute = ApiBookImageRouteImport.update({
+  id: '/api/book-image',
+  path: '/api/book-image',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiImageRoute = ApiImageRouteImport.update({
   id: '/api/image',
   path: '/api/image',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMyBookRoute = ApiMyBookRouteImport.update({
+  id: '/api/my-book',
+  path: '/api/my-book',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiStoryRoute = ApiStoryRouteImport.update({
@@ -34,39 +53,85 @@ const ApiStoryRoute = ApiStoryRouteImport.update({
   path: '/api/story',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiHotmartWebhookRoute = ApiHotmartWebhookRouteImport.update({
+  id: '/api/hotmart/webhook',
+  path: '/api/hotmart/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/estudio': typeof EstudioRoute
+  '/mi-libro': typeof MiLibroRoute
+  '/api/book-image': typeof ApiBookImageRoute
   '/api/image': typeof ApiImageRoute
+  '/api/my-book': typeof ApiMyBookRoute
   '/api/story': typeof ApiStoryRoute
+  '/api/hotmart/webhook': typeof ApiHotmartWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/estudio': typeof EstudioRoute
+  '/mi-libro': typeof MiLibroRoute
+  '/api/book-image': typeof ApiBookImageRoute
   '/api/image': typeof ApiImageRoute
+  '/api/my-book': typeof ApiMyBookRoute
   '/api/story': typeof ApiStoryRoute
+  '/api/hotmart/webhook': typeof ApiHotmartWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/estudio': typeof EstudioRoute
+  '/mi-libro': typeof MiLibroRoute
+  '/api/book-image': typeof ApiBookImageRoute
   '/api/image': typeof ApiImageRoute
+  '/api/my-book': typeof ApiMyBookRoute
   '/api/story': typeof ApiStoryRoute
+  '/api/hotmart/webhook': typeof ApiHotmartWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/estudio' | '/api/image' | '/api/story'
+  fullPaths:
+    | '/'
+    | '/estudio'
+    | '/mi-libro'
+    | '/api/book-image'
+    | '/api/image'
+    | '/api/my-book'
+    | '/api/story'
+    | '/api/hotmart/webhook'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/estudio' | '/api/image' | '/api/story'
-  id: '__root__' | '/' | '/estudio' | '/api/image' | '/api/story'
+  to:
+    | '/'
+    | '/estudio'
+    | '/mi-libro'
+    | '/api/book-image'
+    | '/api/image'
+    | '/api/my-book'
+    | '/api/story'
+    | '/api/hotmart/webhook'
+  id:
+    | '__root__'
+    | '/'
+    | '/estudio'
+    | '/mi-libro'
+    | '/api/book-image'
+    | '/api/image'
+    | '/api/my-book'
+    | '/api/story'
+    | '/api/hotmart/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   EstudioRoute: typeof EstudioRoute
+  MiLibroRoute: typeof MiLibroRoute
+  ApiBookImageRoute: typeof ApiBookImageRoute
   ApiImageRoute: typeof ApiImageRoute
+  ApiMyBookRoute: typeof ApiMyBookRoute
   ApiStoryRoute: typeof ApiStoryRoute
+  ApiHotmartWebhookRoute: typeof ApiHotmartWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -85,11 +150,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EstudioRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mi-libro': {
+      id: '/mi-libro'
+      path: '/mi-libro'
+      fullPath: '/mi-libro'
+      preLoaderRoute: typeof MiLibroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/book-image': {
+      id: '/api/book-image'
+      path: '/api/book-image'
+      fullPath: '/api/book-image'
+      preLoaderRoute: typeof ApiBookImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/image': {
       id: '/api/image'
       path: '/api/image'
       fullPath: '/api/image'
       preLoaderRoute: typeof ApiImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/my-book': {
+      id: '/api/my-book'
+      path: '/api/my-book'
+      fullPath: '/api/my-book'
+      preLoaderRoute: typeof ApiMyBookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/story': {
@@ -99,14 +185,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiStoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/hotmart/webhook': {
+      id: '/api/hotmart/webhook'
+      path: '/api/hotmart/webhook'
+      fullPath: '/api/hotmart/webhook'
+      preLoaderRoute: typeof ApiHotmartWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   EstudioRoute: EstudioRoute,
+  MiLibroRoute: MiLibroRoute,
+  ApiBookImageRoute: ApiBookImageRoute,
   ApiImageRoute: ApiImageRoute,
+  ApiMyBookRoute: ApiMyBookRoute,
   ApiStoryRoute: ApiStoryRoute,
+  ApiHotmartWebhookRoute: ApiHotmartWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
