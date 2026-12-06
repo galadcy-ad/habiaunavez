@@ -1,4 +1,4 @@
-import brandEmblem from "@/assets/brand-emblem.png";
+import brandLogo from "@/assets/brand-logo.webp";
 
 interface BrandHeaderProps {
   stepNumber?: number;
@@ -11,20 +11,11 @@ export function BrandHeader({ stepNumber, totalSteps = 12, compact = false }: Br
 
   return (
     <header className="w-full flex flex-col items-center">
-      <div className={compact ? "flex flex-col items-center gap-0.5" : "flex flex-col items-center gap-1"}>
-        <img
-          src={brandEmblem}
-          alt="Había una vez — Cuentos personalizados"
-          className={
-            compact
-              ? "h-16 w-16 object-contain mix-blend-multiply"
-              : "h-20 w-20 object-contain mix-blend-multiply"
-          }
-        />
-        <span className="text-xl font-bold tracking-tight leading-none text-foreground">
-          Había <span className="text-primary">una vez</span>
-        </span>
-      </div>
+      <img
+        src={brandLogo}
+        alt="Había una vez — Cuentos mágicos"
+        className={`${compact ? "h-16" : "h-20"} w-auto object-contain mix-blend-multiply`}
+      />
 
       {stepNumber !== undefined && (
         <div className="w-full mt-5 mb-2">
