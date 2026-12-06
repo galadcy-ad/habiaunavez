@@ -44,3 +44,15 @@ export function buildCheckoutUrl(orderId: string, email: string, extras: readonl
   if (email) url.searchParams.set("email", email);
   return url.toString();
 }
+
+/** Precio en dólares de cada oferta de Hotmart, para medir la compra en el píxel. */
+const OFFER_PRICE_USD: Record<string, number> = {
+  "": 5.67,
+  colorir: 10.57,
+  "extras-chars": 9.57,
+  "colorir+extras-chars": 14.47,
+};
+
+export function orderPriceUsd(extras: readonly string[]): number {
+  return OFFER_PRICE_USD[offerKey(extras)] ?? 5.67;
+}

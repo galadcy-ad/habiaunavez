@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Clock, Gift, ShieldCheck, BookOpen, X } from "lucide-react";
 import heroShowcase from "@/assets/hero-book-showcase.png";
+import { LegalFooter } from "@/components/legal/LegalPage";
 import { BrandHeader } from "./BrandHeader";
 import { formatUsd, loadSavedOrders, type SavedOrder } from "@/lib/funnel-data";
 
@@ -13,7 +14,6 @@ export function IntroScreen({ onStart }: IntroScreenProps) {
   const [lookupEmail, setLookupEmail] = useState("");
   const [searched, setSearched] = useState(false);
   const [matchedOrders, setMatchedOrders] = useState<SavedOrder[]>([]);
-  const [legalModal, setLegalModal] = useState<"ayuda" | "terminos" | "privacidad" | null>(null);
 
   function handleLookup(e: React.FormEvent) {
     e.preventDefault();
@@ -141,61 +141,9 @@ export function IntroScreen({ onStart }: IntroScreenProps) {
         </div>
       )}
 
-      <footer className="mt-8 pt-4 border-t border-border/60 w-full text-[11px] text-muted-foreground space-y-1">
-        <p className="font-semibold text-foreground/80">Había una vez · Ediciones Digitales</p>
-        <div className="flex items-center justify-center gap-2 flex-wrap">
-          <span>Atención:</span>
-          <button type="button" onClick={() => setLegalModal("ayuda")} className="underline hover:text-foreground cursor-pointer">
-            Centro de Ayuda
-          </button>
-          <span>·</span>
-          <button type="button" onClick={() => setLegalModal("terminos")} className="underline hover:text-foreground cursor-pointer">
-            Términos
-          </button>
-          <span>·</span>
-          <button type="button" onClick={() => setLegalModal("privacidad")} className="underline hover:text-foreground cursor-pointer">
-            Privacidad
-          </button>
-        </div>
-      </footer>
-
-      {legalModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-2xl bg-card p-6 text-left shadow-xl border border-border">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-foreground">
-                {legalModal === "ayuda"
-                  ? "Centro de Ayuda"
-                  : legalModal === "terminos"
-                    ? "Términos de Compra"
-                    : "Política de Privacidad"}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setLegalModal(null)}
-                className="rounded-lg p-1 text-muted-foreground hover:bg-muted cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              {legalModal === "ayuda" &&
-                "¿Necesitas ajustar el nombre, la dedicatoria o algún detalle de tu cuento? Escríbenos a soporte@habiaunavez.com y te ayudamos sin costo adicional."}
-              {legalModal === "terminos" &&
-                "Todos los cuentos de Había una vez se entregan en formato digital PDF de alta resolución listo para leer en cualquier dispositivo o imprimir en casa, con garantía de ajustes."}
-              {legalModal === "privacidad" &&
-                "Los datos del niño(a) y tu correo electrónico se utilizan únicamente para personalizar y entregar tu cuento digital. Nunca compartimos tu información con terceros."}
-            </p>
-            <button
-              type="button"
-              onClick={() => setLegalModal(null)}
-              className="mt-5 w-full rounded-xl bg-foreground py-2.5 text-sm font-semibold text-primary-foreground cursor-pointer"
-            >
-              Entendido
-            </button>
-          </div>
-        </div>
-      )}
+      <div className="mt-8 w-full border-t border-border/60 pt-2">
+        <LegalFooter />
+      </div>
     </div>
   );
 }

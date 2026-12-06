@@ -7,11 +7,13 @@ import {
   fetchOrderById,
   fetchOrdersByEmail,
   fullImageKeys,
+  getBetaCode,
   generateImages,
   getSavedOrderId,
 } from "@/lib/book-client";
 import type { OrderView } from "@/lib/book-types";
-import { buildCheckoutUrl } from "@/lib/checkout-config";
+import { buildCheckoutUrl, orderPriceUsd } from "@/lib/checkout-config";
+import { trackPixelOnce } from "@/lib/pixel";
 
 export const Route = createFileRoute("/mi-libro")({
   head: () => ({
@@ -47,6 +49,13 @@ function MyBook() {
   const openBook = useCallback(async (order: OrderView) => {
     if (runningRef.current) return;
     runningRef.current = true;
+    // Compra real (no acceso beta): se mide una sola vez por pedido.
+    if (order.paid && getBetaCode().length === 0) {
+      trackPixelOnce(`purchase_${order.orderId}`, "Purchase", {
+        value: orderPriceUsd(order.extras),
+        currency: "USD",
+      });
+    }
     imagesRef.current = { ...order.images, ...imagesRef.current };
     setImages(imagesRef.current);
     setView({ kind: "building", order, failed: false });

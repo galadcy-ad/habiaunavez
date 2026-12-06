@@ -5,6 +5,8 @@ import { BookViewer } from "./BookViewer";
 import { PREVIEW_PAGES, type Book, type OrderView } from "@/lib/book-types";
 import { getBetaCode, setBetaCode } from "@/lib/book-client";
 import { buildCheckoutUrl } from "@/lib/checkout-config";
+import { trackPixel, trackPixelOnce } from "@/lib/pixel";
+import { LegalFooter } from "@/components/legal/LegalPage";
 import {
   calculateOrderTotals,
   formatUsd,
@@ -168,6 +170,13 @@ export function PreviewScreen({
   const checkoutUrl = buildCheckoutUrl(order.orderId, order.email, order.extras);
   const [hasBetaCode, setHasBetaCode] = useState(false);
   useEffect(() => setHasBetaCode(getBetaCode().length > 0), []);
+  useEffect(() => {
+    trackPixelOnce(`view_${order.orderId}`, "ViewContent", {
+      content_name: "Vista previa del libro",
+      value: totals.totalUsd,
+      currency: "USD",
+    });
+  }, [order.orderId, totals.totalUsd]);
 
   return (
     <div className="animate-step-in flex flex-col items-center text-center">
@@ -203,6 +212,9 @@ export function PreviewScreen({
 
       <a
         href={checkoutUrl}
+        onClick={() =>
+          trackPixel("InitiateCheckout", { value: totals.totalUsd, currency: "USD", num_items: 1 })
+        }
         className="cta-3d mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-4 text-base font-bold uppercase tracking-wide cursor-pointer"
       >
         <Sparkles className="h-5 w-5" /> Quiero el libro completo
@@ -217,6 +229,9 @@ export function PreviewScreen({
       >
         {hasBetaCode ? "Modo beta: ver el libro completo sin pagar" : "Ya pagué, quiero ver mi libro"}
       </a>
+      <div className="mt-6 w-full border-t border-border/60 pt-2">
+        <LegalFooter />
+      </div>
     </div>
   );
 }
