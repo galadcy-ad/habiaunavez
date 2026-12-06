@@ -13,7 +13,7 @@ import {
 } from "@/lib/book-client";
 import type { OrderView } from "@/lib/book-types";
 import { buildCheckoutUrl, orderPriceUsd } from "@/lib/checkout-config";
-import { trackPixelOnce } from "@/lib/pixel";
+import { trackPixel, trackPixelOnce } from "@/lib/pixel";
 
 export const Route = createFileRoute("/mi-libro")({
   head: () => ({
@@ -151,7 +151,10 @@ function MyBook() {
               Escribe el correo con el que hiciste la compra.
             </p>
             <form onSubmit={searchByEmail} className="mt-5 w-full text-left">
-              <label htmlFor="email" className="block text-xs font-bold tracking-wider uppercase text-foreground">
+              <label
+                htmlFor="email"
+                className="block text-xs font-bold tracking-wider uppercase text-foreground"
+              >
                 Tu correo
               </label>
               <div className="relative mt-2">
@@ -177,8 +180,8 @@ function MyBook() {
             </form>
             {view.notice === "not-found" && (
               <p className="mt-4 w-full rounded-2xl border border-border bg-card p-4 text-sm text-foreground">
-                No encontramos una compra con ese correo. Si acabas de pagar, espera un minuto y vuelve
-                a intentar. Revisa también que sea el mismo correo que usaste en el pago.
+                No encontramos una compra con ese correo. Si acabas de pagar, espera un minuto y
+                vuelve a intentar. Revisa también que sea el mismo correo que usaste en el pago.
               </p>
             )}
             {view.notice === "error" && (
@@ -226,6 +229,13 @@ function MyBook() {
             <p className="mt-5 animate-pulse text-sm font-semibold text-primary">Consultando…</p>
             <a
               href={buildCheckoutUrl(view.order.orderId, view.order.email, view.order.extras)}
+              onClick={() =>
+                trackPixel("InitiateCheckout", {
+                  value: orderPriceUsd(view.order.extras),
+                  currency: "USD",
+                  num_items: 1,
+                })
+              }
               className="cta-3d mt-6 w-full rounded-2xl px-6 py-4 text-base font-bold uppercase tracking-wide"
             >
               Aún no pagué: ir al pago
