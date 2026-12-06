@@ -11,6 +11,10 @@ import {
   type FunnelScreen,
   type FunnelState,
 } from "@/lib/funnel-data";
+import eyeVerdes from "@/assets/eye-verdes.webp";
+import eyeCastanos from "@/assets/eye-castanos.webp";
+import eyeAzules from "@/assets/eye-azules.webp";
+import eyeNegros from "@/assets/eye-negros.webp";
 import hairLiso from "@/assets/hair-liso.webp";
 import hairRizado from "@/assets/hair-rizado.webp";
 import hairCrespo from "@/assets/hair-crespo.webp";
@@ -21,56 +25,12 @@ const HAIR_TYPE_IMAGES: Record<string, string> = {
   crespo: hairCrespo,
 };
 
-/** Ojo ilustrado con el color del iris de cada opción. */
-function EyeArt({ id, iris }: { id: string; iris: string }) {
-  const grad = `iris-${id}`;
-  return (
-    <svg
-      viewBox="0 0 120 80"
-      className="h-20 w-28 transition-transform group-hover:scale-110"
-      aria-hidden="true"
-    >
-      <defs>
-        <radialGradient id={grad} cx="50%" cy="45%" r="55%">
-          <stop offset="0%" stopColor={iris} stopOpacity="0.75" />
-          <stop offset="70%" stopColor={iris} />
-          <stop offset="100%" stopColor="#1a1a1a" />
-        </radialGradient>
-        <clipPath id={`${grad}-clip`}>
-          <path d="M8 42 Q60 0 112 42 Q60 78 8 42 Z" />
-        </clipPath>
-      </defs>
-      <path d="M8 42 Q60 0 112 42 Q60 78 8 42 Z" fill="#fff" />
-      <g clipPath={`url(#${grad}-clip)`}>
-        <circle cx="60" cy="40" r="25" fill={`url(#${grad})`} />
-        <circle cx="60" cy="40" r="11" fill="#111" />
-        <circle cx="68" cy="31" r="6" fill="#fff" />
-        <circle cx="52" cy="48" r="2.5" fill="#fff" opacity="0.8" />
-      </g>
-      <path
-        d="M8 42 Q60 0 112 42"
-        fill="none"
-        stroke="#2b1d16"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M8 42 Q60 78 112 42"
-        fill="none"
-        stroke="#2b1d16"
-        strokeWidth="2"
-        strokeLinecap="round"
-        opacity="0.5"
-      />
-      <path
-        d="M100 30 l9 -8 M88 20 l6 -10 M73 14 l3 -11"
-        stroke="#2b1d16"
-        strokeWidth="3.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
+const EYE_IMAGES: Record<string, string> = {
+  verdes: eyeVerdes,
+  castanos: eyeCastanos,
+  azules: eyeAzules,
+  negros: eyeNegros,
+};
 
 interface CharacterStepsProps {
   screen: Extract<
@@ -276,7 +236,7 @@ export function CharacterSteps({ screen, state, onUpdate, onNavigate }: Characte
                 onUpdate({ hairColor: hair.id });
                 onNavigate("step-5");
               }}
-              className="group rounded-2xl border-2 border-border/70 bg-card p-5 flex flex-col items-center gap-3 shadow-xs transition-all hover:border-cta hover:-translate-y-0.5 cursor-pointer"
+              className="group overflow-hidden rounded-2xl border-2 border-border/70 bg-card pb-3 flex flex-col items-center gap-2.5 shadow-xs transition-all hover:border-cta hover:-translate-y-0.5 cursor-pointer"
             >
               <span
                 className="h-16 w-16 rounded-full shadow-inner ring-4 ring-muted transition-transform group-hover:scale-105"
@@ -366,9 +326,13 @@ export function CharacterSteps({ screen, state, onUpdate, onNavigate }: Characte
                 onUpdate({ eyeColor: eye.id });
                 onNavigate("fb-face");
               }}
-              className="group rounded-2xl border-2 border-border/70 bg-card p-5 flex flex-col items-center gap-3 shadow-xs transition-all hover:border-cta hover:-translate-y-0.5 cursor-pointer"
+              className="group overflow-hidden rounded-2xl border-2 border-border/70 bg-card pb-3 flex flex-col items-center gap-2.5 shadow-xs transition-all hover:border-cta hover:-translate-y-0.5 cursor-pointer"
             >
-              <EyeArt id={eye.id} iris={eye.iris} />
+              <img
+                src={EYE_IMAGES[eye.id]}
+                alt={`Ojos ${eye.label}`}
+                className="aspect-[4/3] w-full object-cover transition-transform group-hover:scale-105"
+              />
               <span className="text-base font-bold text-foreground">{eye.label}</span>
             </button>
           ))}
