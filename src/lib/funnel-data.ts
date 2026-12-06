@@ -104,9 +104,9 @@ export const INITIAL_FUNNEL_STATE: FunnelState = {
 };
 
 export const PRICING = {
-  regularUsd: 29.9,
-  christmasDiscountUsd: 16.23,
-  promoUsd: 13.67,
+  regularUsd: 19.9,
+  christmasDiscountUsd: 14.03,
+  promoUsd: 5.87,
 } as const;
 
 export const AGE_OPTIONS = [

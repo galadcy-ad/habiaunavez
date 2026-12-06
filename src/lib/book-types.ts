@@ -41,7 +41,11 @@ export interface Book {
 }
 
 export interface ImageRequest {
-  kind: "cover" | "page";
+  /**
+   * cover y page ilustran el cuento; coloring convierte una ilustración (reference)
+   * en dibujo para colorear; asset crea una imagen suelta para la interfaz.
+   */
+  kind: "cover" | "page" | "coloring" | "asset";
   scene: string;
   characterSheet: string;
   supportingCast: string;

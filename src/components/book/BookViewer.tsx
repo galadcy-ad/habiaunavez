@@ -1,12 +1,14 @@
 import { Lock } from "lucide-react";
 import type { Book } from "@/lib/book-types";
-import { COVER_KEY } from "@/lib/book-client";
+import { COVER_KEY, coloringKey } from "@/lib/book-client";
 
 interface BookViewerProps {
   book: Book;
   images: Record<string, string>;
   /** Cuántas páginas mostrar; el resto aparece como bloqueado. */
   visiblePages: number;
+  /** Agrega al final las páginas para colorear (extra comprado). */
+  coloring?: boolean;
 }
 
 function Illustration({ src, alt, ratio }: { src: string | undefined; alt: string; ratio: string }) {
@@ -22,7 +24,7 @@ function Illustration({ src, alt, ratio }: { src: string | undefined; alt: strin
   return <img src={src} alt={alt} className={`${ratio} w-full object-cover`} />;
 }
 
-export function BookViewer({ book, images, visiblePages }: BookViewerProps) {
+export function BookViewer({ book, images, visiblePages, coloring = false }: BookViewerProps) {
   const shown = book.pages.slice(0, visiblePages);
   const lockedCount = book.pages.length - shown.length;
 
@@ -62,6 +64,30 @@ export function BookViewer({ book, images, visiblePages }: BookViewerProps) {
           </div>
         </article>
       ))}
+
+      {coloring && lockedCount === 0 && (
+        <>
+          <article className="book-page rounded-3xl border border-warm-border bg-warm-surface px-6 py-8 text-center">
+            <p className="text-2xl font-bold text-foreground">¡Ahora te toca colorear!</p>
+            <p className="mt-2 text-sm italic text-muted-foreground">Now it&apos;s your turn to color!</p>
+          </article>
+          {book.pages.map((_, index) => (
+            <article
+              key={`coloring-${index}`}
+              className="book-page overflow-hidden rounded-3xl border border-border bg-white shadow-md"
+            >
+              <Illustration
+                src={images[coloringKey(index)]}
+                alt={`Dibujo para colorear de la página ${index + 1}`}
+                ratio="aspect-[4/3]"
+              />
+              <p className="px-5 py-3 text-right text-xs font-bold text-muted-foreground">
+                Para colorear · {index + 1}
+              </p>
+            </article>
+          ))}
+        </>
+      )}
 
       {lockedCount > 0 && (
         <div className="no-print rounded-3xl border-2 border-dashed border-cta/45 bg-card/80 px-6 py-8 text-center">

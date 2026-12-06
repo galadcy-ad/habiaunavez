@@ -195,7 +195,11 @@ export function PreviewScreen({
 
       {unlocking ? (
         <div className="mt-5 w-full text-left">
-          <ProgressBar label="Ilustrando el resto del libro" pct={artPct} />
+          <ProgressBar label={
+              state.step11Extras.includes("colorir")
+                ? "Ilustrando el resto del libro y la versión para colorear"
+                : "Ilustrando el resto del libro"
+            } pct={artPct} />
         </div>
       ) : (
         <button
@@ -218,10 +222,12 @@ export function PreviewScreen({
 export function FullBookScreen({
   book,
   images,
+  coloring,
   onStartNew,
 }: {
   book: Book;
   images: Record<string, string>;
+  coloring: boolean;
   onStartNew: () => void;
 }) {
   return (
@@ -244,7 +250,12 @@ export function FullBookScreen({
       </div>
 
       <div className="mt-5 w-full">
-        <BookViewer book={book} images={images} visiblePages={book.pages.length} />
+        <BookViewer
+          book={book}
+          images={images}
+          visiblePages={book.pages.length}
+          coloring={coloring}
+        />
       </div>
 
       <button

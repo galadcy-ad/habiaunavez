@@ -75,6 +75,13 @@ export function pageImageRequest(book: Book, pageIndex: number, cover?: string):
   };
 }
 
+/** Clave de la versión para colorear de una página dentro del mapa de imágenes. */
+export function coloringKey(pageIndex: number): string {
+  return `c${pageIndex}`;
+}
+
+export const COLORING_EXTRA_ID = "colorir";
+
 /** Ejecuta tareas con un máximo de trabajos simultáneos. */
 export async function runLimited<T>(
   items: readonly T[],

@@ -7,7 +7,14 @@ const STYLE =
   "joyful and heartwarming mood. Original characters only. " +
   "No text, no letters, no numbers, no logos, no watermark anywhere in the image.";
 
+const COLORING_PROMPT =
+  "Turn the attached illustration into a page for a children's coloring book. Keep the same composition, characters and setting. " +
+  "Draw only clean, bold black outlines on a pure white background: no color, no gray, no shading, no filled areas, no text. " +
+  "Simplify small details so the shapes are easy for a young child to color in.";
+
 function buildPrompt(req: ImageRequest): string {
+  if (req.kind === "coloring") return COLORING_PROMPT;
+  if (req.kind === "asset") return `${STYLE}\n\n${req.scene}`;
   const parts = [
     STYLE,
     `Main character (must look exactly like this on every page): ${req.characterSheet}`,
@@ -71,7 +78,7 @@ export async function generateImage(req: ImageRequest): Promise<ImageResponse> {
       response_format: {
         type: "image",
         mime_type: "image/jpeg",
-        aspect_ratio: req.kind === "cover" ? "3:4" : "4:3",
+        aspect_ratio: req.kind === "cover" ? "3:4" : req.kind === "asset" ? "1:1" : "4:3",
         image_size: "1K",
       },
     }),

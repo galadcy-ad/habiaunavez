@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as EstudioRouteImport } from './routes/estudio'
 import { Route as ApiImageRouteImport } from './routes/api/image'
 import { Route as ApiStoryRouteImport } from './routes/api/story'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EstudioRoute = EstudioRouteImport.update({
+  id: '/estudio',
+  path: '/estudio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiImageRoute = ApiImageRouteImport.update({
@@ -31,30 +37,34 @@ const ApiStoryRoute = ApiStoryRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/estudio': typeof EstudioRoute
   '/api/image': typeof ApiImageRoute
   '/api/story': typeof ApiStoryRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/estudio': typeof EstudioRoute
   '/api/image': typeof ApiImageRoute
   '/api/story': typeof ApiStoryRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/estudio': typeof EstudioRoute
   '/api/image': typeof ApiImageRoute
   '/api/story': typeof ApiStoryRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/image' | '/api/story'
+  fullPaths: '/' | '/estudio' | '/api/image' | '/api/story'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/image' | '/api/story'
-  id: '__root__' | '/' | '/api/image' | '/api/story'
+  to: '/' | '/estudio' | '/api/image' | '/api/story'
+  id: '__root__' | '/' | '/estudio' | '/api/image' | '/api/story'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  EstudioRoute: typeof EstudioRoute
   ApiImageRoute: typeof ApiImageRoute
   ApiStoryRoute: typeof ApiStoryRoute
 }
@@ -66,6 +76,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/estudio': {
+      id: '/estudio'
+      path: '/estudio'
+      fullPath: '/estudio'
+      preLoaderRoute: typeof EstudioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/image': {
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  EstudioRoute: EstudioRoute,
   ApiImageRoute: ApiImageRoute,
   ApiStoryRoute: ApiStoryRoute,
 }

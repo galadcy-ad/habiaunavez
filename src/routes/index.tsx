@@ -14,7 +14,9 @@ import { StorySteps } from "@/components/funnel/StorySteps";
 import { UpsellStep } from "@/components/funnel/UpsellStep";
 import {
   BetaCodeRequiredError,
+  COLORING_EXTRA_ID,
   COVER_KEY,
+  coloringKey,
   fetchImage,
   fetchStory,
   pageImageRequest,
@@ -142,13 +144,17 @@ function HabiaUnaVezFunnel() {
     if (!story || runningRef.current) return;
     runningRef.current = true;
     try {
-      const pending = story.pages
-        .map((_, i) => String(i))
-        .filter((key) => !imagesRef.current[key]);
+      const pageKeys = story.pages.map((_, i) => String(i));
+      const pending = pageKeys.filter((key) => !imagesRef.current[key]);
+      const wantsColoring = state.step11Extras.includes(COLORING_EXTRA_ID);
+      const pendingColoring = wantsColoring
+        ? pageKeys.filter((key) => !imagesRef.current[coloringKey(Number(key))])
+        : [];
+      const total = story.pages.length * (wantsColoring ? 2 : 1);
       setStatus({
         phase: "full-art",
-        artDone: story.pages.length - pending.length,
-        artTotal: story.pages.length,
+        artDone: total - pending.length - pendingColoring.length,
+        artTotal: total,
         error: "",
       });
       await runLimited(pending, ART_CONCURRENCY, async (key) => {
@@ -157,6 +163,19 @@ function HabiaUnaVezFunnel() {
         );
         addImage(key, result.image);
       });
+      // La versión para colorear se dibuja a partir de cada ilustración ya terminada.
+      await runLimited(pendingColoring, ART_CONCURRENCY, async (key) => {
+        const source = imagesRef.current[key];
+        if (!source) return;
+        const result = await fetchImage({
+          kind: "coloring",
+          scene: "",
+          characterSheet: "",
+          supportingCast: "",
+          reference: source,
+        });
+        addImage(coloringKey(Number(key)), result.image);
+      });
       setStatus((prev) => ({ ...prev, phase: "done" }));
       setScreen("book");
     } catch (error) {
@@ -164,7 +183,7 @@ function HabiaUnaVezFunnel() {
     } finally {
       runningRef.current = false;
     }
-  }, [addImage, failWith]);
+  }, [state.step11Extras, addImage, failWith]);
 
   useEffect(() => {
     if (screen === "loading") void buildPreview();
@@ -245,7 +264,12 @@ function HabiaUnaVezFunnel() {
           />
         )}
         {screen === "book" && book && (
-          <FullBookScreen book={book} images={images} onStartNew={handleStartNew} />
+          <FullBookScreen
+            book={book}
+            images={images}
+            coloring={state.step11Extras.includes(COLORING_EXTRA_ID)}
+            onStartNew={handleStartNew}
+          />
         )}
       </div>
     </main>
