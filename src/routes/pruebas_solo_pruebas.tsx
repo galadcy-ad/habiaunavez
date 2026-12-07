@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { KeyRound } from "lucide-react";
 import { BrandHeader } from "@/components/funnel/BrandHeader";
-import { fetchAllOrders, getBetaCode, setBetaCode } from "@/lib/book-client";
+import { fetchAllOrders, getBetaCode, setBetaCode, testSheet } from "@/lib/book-client";
 
 export const Route = createFileRoute("/pruebas_solo_pruebas")({
   head: () => ({
@@ -17,6 +17,25 @@ function TestMode() {
   const [code, setCode] = useState("");
   const [checking, setChecking] = useState(false);
   const [wrong, setWrong] = useState(false);
+  const [sheetResult, setSheetResult] = useState("");
+  const [sheetBusy, setSheetBusy] = useState(false);
+
+  async function runSheetTest() {
+    setSheetBusy(true);
+    setSheetResult("");
+    try {
+      const result = await testSheet();
+      setSheetResult(
+        result.ok
+          ? "Listo: revisa tu hoja, debe haber una pestaña \u201cLibros creados\u201d con una fila de prueba."
+          : `No llegó a la hoja. Detalle: ${result.detail}`,
+      );
+    } catch {
+      setSheetResult("No se pudo hacer la prueba. Revisa que el modo de pruebas esté activo.");
+    } finally {
+      setSheetBusy(false);
+    }
+  }
 
   useEffect(() => setActive(getBetaCode().length > 0), []);
 
@@ -68,6 +87,19 @@ function TestMode() {
             <a href="/pedidos" className="text-sm font-semibold underline underline-offset-4">
               Ver pedidos
             </a>
+            <button
+              type="button"
+              onClick={() => void runSheetTest()}
+              disabled={sheetBusy}
+              className="mt-2 cursor-pointer rounded-xl border border-cta/50 px-4 py-2 text-sm font-semibold text-foreground disabled:opacity-60"
+            >
+              {sheetBusy ? "Probando..." : "Probar Google Sheets"}
+            </button>
+            {sheetResult && (
+              <p className="rounded-xl bg-muted px-3 py-2 text-left text-xs text-foreground">
+                {sheetResult}
+              </p>
+            )}
             <button
               type="button"
               onClick={deactivate}

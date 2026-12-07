@@ -24,6 +24,7 @@ import { Route as ApiImageRouteImport } from './routes/api/image'
 import { Route as ApiMyBookRouteImport } from './routes/api/my-book'
 import { Route as ApiStoryRouteImport } from './routes/api/story'
 import { Route as ApiAdminOrdersRouteImport } from './routes/api/admin/orders'
+import { Route as ApiAdminSheetTestRouteImport } from './routes/api/admin/sheet-test'
 import { Route as ApiHotmartWebhookRouteImport } from './routes/api/hotmart/webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -101,6 +102,11 @@ const ApiAdminOrdersRoute = ApiAdminOrdersRouteImport.update({
   path: '/api/admin/orders',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminSheetTestRoute = ApiAdminSheetTestRouteImport.update({
+  id: '/api/admin/sheet-test',
+  path: '/api/admin/sheet-test',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiHotmartWebhookRoute = ApiHotmartWebhookRouteImport.update({
   id: '/api/hotmart/webhook',
   path: '/api/hotmart/webhook',
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/api/my-book': typeof ApiMyBookRoute
   '/api/story': typeof ApiStoryRoute
   '/api/admin/orders': typeof ApiAdminOrdersRoute
+  '/api/admin/sheet-test': typeof ApiAdminSheetTestRoute
   '/api/hotmart/webhook': typeof ApiHotmartWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -141,6 +148,7 @@ export interface FileRoutesByTo {
   '/api/my-book': typeof ApiMyBookRoute
   '/api/story': typeof ApiStoryRoute
   '/api/admin/orders': typeof ApiAdminOrdersRoute
+  '/api/admin/sheet-test': typeof ApiAdminSheetTestRoute
   '/api/hotmart/webhook': typeof ApiHotmartWebhookRoute
 }
 export interface FileRoutesById {
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/api/my-book': typeof ApiMyBookRoute
   '/api/story': typeof ApiStoryRoute
   '/api/admin/orders': typeof ApiAdminOrdersRoute
+  '/api/admin/sheet-test': typeof ApiAdminSheetTestRoute
   '/api/hotmart/webhook': typeof ApiHotmartWebhookRoute
 }
 export interface FileRouteTypes {
@@ -180,6 +189,7 @@ export interface FileRouteTypes {
     | '/api/my-book'
     | '/api/story'
     | '/api/admin/orders'
+    | '/api/admin/sheet-test'
     | '/api/hotmart/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -198,6 +208,7 @@ export interface FileRouteTypes {
     | '/api/my-book'
     | '/api/story'
     | '/api/admin/orders'
+    | '/api/admin/sheet-test'
     | '/api/hotmart/webhook'
   id:
     | '__root__'
@@ -216,6 +227,7 @@ export interface FileRouteTypes {
     | '/api/my-book'
     | '/api/story'
     | '/api/admin/orders'
+    | '/api/admin/sheet-test'
     | '/api/hotmart/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -235,6 +247,7 @@ export interface RootRouteChildren {
   ApiMyBookRoute: typeof ApiMyBookRoute
   ApiStoryRoute: typeof ApiStoryRoute
   ApiAdminOrdersRoute: typeof ApiAdminOrdersRoute
+  ApiAdminSheetTestRoute: typeof ApiAdminSheetTestRoute
   ApiHotmartWebhookRoute: typeof ApiHotmartWebhookRoute
 }
 
@@ -345,6 +358,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminOrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/sheet-test': {
+      id: '/api/admin/sheet-test'
+      path: '/api/admin/sheet-test'
+      fullPath: '/api/admin/sheet-test'
+      preLoaderRoute: typeof ApiAdminSheetTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/hotmart/webhook': {
       id: '/api/hotmart/webhook'
       path: '/api/hotmart/webhook'
@@ -371,6 +391,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMyBookRoute: ApiMyBookRoute,
   ApiStoryRoute: ApiStoryRoute,
   ApiAdminOrdersRoute: ApiAdminOrdersRoute,
+  ApiAdminSheetTestRoute: ApiAdminSheetTestRoute,
   ApiHotmartWebhookRoute: ApiHotmartWebhookRoute,
 }
 export const routeTree = rootRouteImport

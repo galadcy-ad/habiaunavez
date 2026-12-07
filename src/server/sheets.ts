@@ -31,6 +31,38 @@ function toRow(order: Order, paid: boolean): Record<string, string | number> {
   };
 }
 
+/** Envía una fila de ejemplo y devuelve lo que respondió la hoja (para la página de pruebas). */
+export async function sendTestRow(): Promise<{ ok: boolean; detail: string }> {
+  const url = process.env["SHEETS_WEBHOOK_URL"];
+  if (!url) return { ok: false, detail: "Falta la variable SHEETS_WEBHOOK_URL en Vercel." };
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        tab: "Libros creados",
+        row: {
+          Fecha: new Date().toLocaleString("es-EC", { timeZone: "America/Guayaquil" }),
+          Pedido: "PRUEBA",
+          Correo: "prueba@ejemplo.com",
+          "Nombre del niño": "Fila de prueba (puedes borrarla)",
+        },
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    const text = (await response.text())
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    return {
+      ok: response.ok && text.startsWith("ok"),
+      detail: `${response.status}: ${text.slice(0, 300)}`,
+    };
+  } catch (error) {
+    return { ok: false, detail: String(error) };
+  }
+}
+
 /**
  * Agrega una fila a la hoja de Google (si está configurada). Nunca interrumpe
  * el pedido: si la hoja falla o tarda, se sigue sin ella.

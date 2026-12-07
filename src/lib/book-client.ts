@@ -232,3 +232,8 @@ export async function extendOrderHold(orderId: string): Promise<OrderSummary[]> 
   });
   return result.orders;
 }
+
+/** Página de pruebas: manda una fila de ejemplo a Google Sheets. */
+export function testSheet(): Promise<{ ok: boolean; detail: string }> {
+  return postJson<{ ok: boolean; detail: string }>("/api/admin/sheet-test", {});
+}
