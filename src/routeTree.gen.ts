@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as EstudioRouteImport } from './routes/estudio'
 import { Route as MiLibroRouteImport } from './routes/mi-libro'
 import { Route as PagoRouteImport } from './routes/pago'
@@ -23,6 +24,7 @@ import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiImageRouteImport } from './routes/api/image'
 import { Route as ApiMyBookRouteImport } from './routes/api/my-book'
 import { Route as ApiStoryRouteImport } from './routes/api/story'
+import { Route as ApiAdminMetaRouteImport } from './routes/api/admin/meta'
 import { Route as ApiAdminOrdersRouteImport } from './routes/api/admin/orders'
 import { Route as ApiAdminSheetTestRouteImport } from './routes/api/admin/sheet-test'
 import { Route as ApiHotmartWebhookRouteImport } from './routes/api/hotmart/webhook'
@@ -30,6 +32,11 @@ import { Route as ApiHotmartWebhookRouteImport } from './routes/api/hotmart/webh
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EstudioRoute = EstudioRouteImport.update({
@@ -97,6 +104,11 @@ const ApiStoryRoute = ApiStoryRouteImport.update({
   path: '/api/story',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminMetaRoute = ApiAdminMetaRouteImport.update({
+  id: '/api/admin/meta',
+  path: '/api/admin/meta',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminOrdersRoute = ApiAdminOrdersRouteImport.update({
   id: '/api/admin/orders',
   path: '/api/admin/orders',
@@ -115,6 +127,7 @@ const ApiHotmartWebhookRoute = ApiHotmartWebhookRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
   '/estudio': typeof EstudioRoute
   '/mi-libro': typeof MiLibroRoute
   '/pago': typeof PagoRoute
@@ -128,12 +141,14 @@ export interface FileRoutesByFullPath {
   '/api/image': typeof ApiImageRoute
   '/api/my-book': typeof ApiMyBookRoute
   '/api/story': typeof ApiStoryRoute
+  '/api/admin/meta': typeof ApiAdminMetaRoute
   '/api/admin/orders': typeof ApiAdminOrdersRoute
   '/api/admin/sheet-test': typeof ApiAdminSheetTestRoute
   '/api/hotmart/webhook': typeof ApiHotmartWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
   '/estudio': typeof EstudioRoute
   '/mi-libro': typeof MiLibroRoute
   '/pago': typeof PagoRoute
@@ -147,6 +162,7 @@ export interface FileRoutesByTo {
   '/api/image': typeof ApiImageRoute
   '/api/my-book': typeof ApiMyBookRoute
   '/api/story': typeof ApiStoryRoute
+  '/api/admin/meta': typeof ApiAdminMetaRoute
   '/api/admin/orders': typeof ApiAdminOrdersRoute
   '/api/admin/sheet-test': typeof ApiAdminSheetTestRoute
   '/api/hotmart/webhook': typeof ApiHotmartWebhookRoute
@@ -154,6 +170,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
   '/estudio': typeof EstudioRoute
   '/mi-libro': typeof MiLibroRoute
   '/pago': typeof PagoRoute
@@ -167,6 +184,7 @@ export interface FileRoutesById {
   '/api/image': typeof ApiImageRoute
   '/api/my-book': typeof ApiMyBookRoute
   '/api/story': typeof ApiStoryRoute
+  '/api/admin/meta': typeof ApiAdminMetaRoute
   '/api/admin/orders': typeof ApiAdminOrdersRoute
   '/api/admin/sheet-test': typeof ApiAdminSheetTestRoute
   '/api/hotmart/webhook': typeof ApiHotmartWebhookRoute
@@ -175,6 +193,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/dashboard'
     | '/estudio'
     | '/mi-libro'
     | '/pago'
@@ -188,12 +207,14 @@ export interface FileRouteTypes {
     | '/api/image'
     | '/api/my-book'
     | '/api/story'
+    | '/api/admin/meta'
     | '/api/admin/orders'
     | '/api/admin/sheet-test'
     | '/api/hotmart/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/dashboard'
     | '/estudio'
     | '/mi-libro'
     | '/pago'
@@ -207,12 +228,14 @@ export interface FileRouteTypes {
     | '/api/image'
     | '/api/my-book'
     | '/api/story'
+    | '/api/admin/meta'
     | '/api/admin/orders'
     | '/api/admin/sheet-test'
     | '/api/hotmart/webhook'
   id:
     | '__root__'
     | '/'
+    | '/dashboard'
     | '/estudio'
     | '/mi-libro'
     | '/pago'
@@ -226,6 +249,7 @@ export interface FileRouteTypes {
     | '/api/image'
     | '/api/my-book'
     | '/api/story'
+    | '/api/admin/meta'
     | '/api/admin/orders'
     | '/api/admin/sheet-test'
     | '/api/hotmart/webhook'
@@ -233,6 +257,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DashboardRoute: typeof DashboardRoute
   EstudioRoute: typeof EstudioRoute
   MiLibroRoute: typeof MiLibroRoute
   PagoRoute: typeof PagoRoute
@@ -246,6 +271,7 @@ export interface RootRouteChildren {
   ApiImageRoute: typeof ApiImageRoute
   ApiMyBookRoute: typeof ApiMyBookRoute
   ApiStoryRoute: typeof ApiStoryRoute
+  ApiAdminMetaRoute: typeof ApiAdminMetaRoute
   ApiAdminOrdersRoute: typeof ApiAdminOrdersRoute
   ApiAdminSheetTestRoute: typeof ApiAdminSheetTestRoute
   ApiHotmartWebhookRoute: typeof ApiHotmartWebhookRoute
@@ -258,6 +284,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/estudio': {
@@ -351,6 +384,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiStoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/meta': {
+      id: '/api/admin/meta'
+      path: '/api/admin/meta'
+      fullPath: '/api/admin/meta'
+      preLoaderRoute: typeof ApiAdminMetaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/orders': {
       id: '/api/admin/orders'
       path: '/api/admin/orders'
@@ -377,6 +417,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DashboardRoute: DashboardRoute,
   EstudioRoute: EstudioRoute,
   MiLibroRoute: MiLibroRoute,
   PagoRoute: PagoRoute,
@@ -390,6 +431,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiImageRoute: ApiImageRoute,
   ApiMyBookRoute: ApiMyBookRoute,
   ApiStoryRoute: ApiStoryRoute,
+  ApiAdminMetaRoute: ApiAdminMetaRoute,
   ApiAdminOrdersRoute: ApiAdminOrdersRoute,
   ApiAdminSheetTestRoute: ApiAdminSheetTestRoute,
   ApiHotmartWebhookRoute: ApiHotmartWebhookRoute,
