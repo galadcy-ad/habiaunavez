@@ -233,6 +233,9 @@ export function PreviewScreen({
       >
         <Sparkles className="h-5 w-5" /> Quiero el libro completo
       </a>
+      <p className="mt-3 text-sm font-semibold text-foreground">
+        En el siguiente paso, completa tus datos para hacer feliz a {displayName} con su librito.
+      </p>
       <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
         <Lock className="h-3.5 w-3.5 text-cta" /> Pago seguro con Hotmart. Al pagar se abre tu libro
         completo.

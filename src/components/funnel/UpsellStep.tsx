@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { BookOpen, Check, Gift, Palette, Users } from "lucide-react";
+import { BookOpen, Check, Gift } from "lucide-react";
+import extraColorir from "@/assets/extra-colorir.webp";
+import extraChars from "@/assets/extra-chars.webp";
 import { BrandHeader } from "./BrandHeader";
 import {
   calculateOrderTotals,
@@ -20,8 +22,8 @@ interface UpsellStepProps {
 }
 
 const EXTRA_ICONS = {
-  colorir: Palette,
-  "extras-chars": Users,
+  colorir: extraColorir,
+  "extras-chars": extraChars,
 } as const;
 
 export function UpsellStep({ screen, state, onUpdate, onNavigate }: UpsellStepProps) {
@@ -80,8 +82,7 @@ export function UpsellStep({ screen, state, onUpdate, onNavigate }: UpsellStepPr
           <BookOpen className="h-12 w-12 text-primary animate-bounce" />
         </div>
         <h1 className="mt-6 text-2xl sm:text-3xl font-bold leading-snug text-foreground">
-          Preparando el libro personalizado{" "}
-          <span className="text-primary">de {displayName}</span>
+          Preparando el libro personalizado <span className="text-primary">de {displayName}</span>
         </h1>
         <div className="mt-7 w-full space-y-5 text-left">
           {bars.map((bar) => (
@@ -118,14 +119,14 @@ export function UpsellStep({ screen, state, onUpdate, onNavigate }: UpsellStepPr
       </p>
 
       <div className="mt-4 w-full rounded-2xl border border-warm-border bg-warm-surface px-4 py-3 text-center text-xs font-semibold text-foreground">
-        ✓ Ya incluido: 1 Libro Personalizado Ilustrado y Bilingüe (español e inglés) · PDF para leer e imprimir
+        ✓ Ya incluido: 1 Libro Personalizado Ilustrado y Bilingüe (español e inglés) · PDF para leer
+        e imprimir
       </div>
-
 
       <div className="mt-3 w-full space-y-3.5">
         {extras.map((extra) => {
           const checked = state.step11Extras.includes(extra.id);
-          const IconComp = EXTRA_ICONS[extra.id];
+          const iconSrc = EXTRA_ICONS[extra.id];
           return (
             <div
               key={extra.id}
@@ -144,8 +145,8 @@ export function UpsellStep({ screen, state, onUpdate, onNavigate }: UpsellStepPr
               }`}
             >
               <div className="p-4 flex items-start gap-3.5">
-                <div className="relative shrink-0 flex h-14 w-14 items-center justify-center rounded-2xl bg-warm-surface border border-warm-border text-primary">
-                  <IconComp className="h-7 w-7" />
+                <div className="relative shrink-0 h-20 w-20">
+                  <img src={iconSrc} alt="" className="h-20 w-20 object-contain" />
                   {"badge" in extra && (
                     <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-cta px-2 py-0.5 text-[9px] font-bold tracking-wide uppercase text-cta-foreground">
                       {extra.badge}
@@ -153,7 +154,9 @@ export function UpsellStep({ screen, state, onUpdate, onNavigate }: UpsellStepPr
                   )}
                 </div>
                 <div className="flex-1 text-left">
-                  <h2 className="text-base font-bold text-foreground leading-snug">{extra.title}</h2>
+                  <h2 className="text-base font-bold text-foreground leading-snug">
+                    {extra.title}
+                  </h2>
                   <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{extra.desc}</p>
                   <div className="mt-2 flex items-center gap-2">
                     <span className="text-xs line-through text-muted-foreground">
@@ -163,7 +166,9 @@ export function UpsellStep({ screen, state, onUpdate, onNavigate }: UpsellStepPr
                   </div>
                 </div>
               </div>
-              <div className={`px-4 py-3 flex items-center gap-2.5 text-xs font-semibold ${checked ? "bg-accent text-foreground" : "bg-muted/65 text-foreground/85"}`}>
+              <div
+                className={`px-4 py-3 flex items-center gap-2.5 text-xs font-semibold ${checked ? "bg-accent text-foreground" : "bg-muted/65 text-foreground/85"}`}
+              >
                 <span
                   className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${
                     checked ? "border-cta bg-cta text-cta-foreground" : "border-input bg-card"
