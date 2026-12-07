@@ -68,7 +68,7 @@ export function IntroScreen({ onStart, resume }: IntroScreenProps) {
       {resume && (
         <div className="order-first mb-4 w-full rounded-2xl border-2 border-cta/40 bg-card p-4 text-center shadow-sm">
           <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
-            Ya creaste un libro
+            Tu libro ya está creado
           </p>
           <p className="mt-1 text-base font-bold text-foreground">&ldquo;{resume.title}&rdquo;</p>
           {resume.expired ? (
@@ -87,9 +87,16 @@ export function IntroScreen({ onStart, resume }: IntroScreenProps) {
               onClick={resume.onResume}
               className="cta-3d mt-3 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold uppercase tracking-wide cursor-pointer"
             >
-              <BookOpen className="h-4 w-4" /> Ver mi libro
+              <BookOpen className="h-4 w-4" /> Continuar donde me quedé
             </button>
           )}
+          <button
+            type="button"
+            onClick={onStart}
+            className="mt-3 text-sm font-semibold text-foreground/80 underline underline-offset-4 hover:text-primary cursor-pointer"
+          >
+            Crear un libro nuevo desde cero
+          </button>
         </div>
       )}
 

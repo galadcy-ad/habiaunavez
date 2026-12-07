@@ -17,6 +17,7 @@ import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as ReembolsosRouteImport } from './routes/reembolsos'
 import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as ApiBookImageRouteImport } from './routes/api/book-image'
+import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiImageRouteImport } from './routes/api/image'
 import { Route as ApiMyBookRouteImport } from './routes/api/my-book'
 import { Route as ApiStoryRouteImport } from './routes/api/story'
@@ -63,6 +64,11 @@ const ApiBookImageRoute = ApiBookImageRouteImport.update({
   path: '/api/book-image',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiImageRoute = ApiImageRouteImport.update({
   id: '/api/image',
   path: '/api/image',
@@ -98,6 +104,7 @@ export interface FileRoutesByFullPath {
   '/reembolsos': typeof ReembolsosRoute
   '/terminos': typeof TerminosRoute
   '/api/book-image': typeof ApiBookImageRoute
+  '/api/health': typeof ApiHealthRoute
   '/api/image': typeof ApiImageRoute
   '/api/my-book': typeof ApiMyBookRoute
   '/api/story': typeof ApiStoryRoute
@@ -113,6 +120,7 @@ export interface FileRoutesByTo {
   '/reembolsos': typeof ReembolsosRoute
   '/terminos': typeof TerminosRoute
   '/api/book-image': typeof ApiBookImageRoute
+  '/api/health': typeof ApiHealthRoute
   '/api/image': typeof ApiImageRoute
   '/api/my-book': typeof ApiMyBookRoute
   '/api/story': typeof ApiStoryRoute
@@ -129,6 +137,7 @@ export interface FileRoutesById {
   '/reembolsos': typeof ReembolsosRoute
   '/terminos': typeof TerminosRoute
   '/api/book-image': typeof ApiBookImageRoute
+  '/api/health': typeof ApiHealthRoute
   '/api/image': typeof ApiImageRoute
   '/api/my-book': typeof ApiMyBookRoute
   '/api/story': typeof ApiStoryRoute
@@ -146,6 +155,7 @@ export interface FileRouteTypes {
     | '/reembolsos'
     | '/terminos'
     | '/api/book-image'
+    | '/api/health'
     | '/api/image'
     | '/api/my-book'
     | '/api/story'
@@ -161,6 +171,7 @@ export interface FileRouteTypes {
     | '/reembolsos'
     | '/terminos'
     | '/api/book-image'
+    | '/api/health'
     | '/api/image'
     | '/api/my-book'
     | '/api/story'
@@ -176,6 +187,7 @@ export interface FileRouteTypes {
     | '/reembolsos'
     | '/terminos'
     | '/api/book-image'
+    | '/api/health'
     | '/api/image'
     | '/api/my-book'
     | '/api/story'
@@ -192,6 +204,7 @@ export interface RootRouteChildren {
   ReembolsosRoute: typeof ReembolsosRoute
   TerminosRoute: typeof TerminosRoute
   ApiBookImageRoute: typeof ApiBookImageRoute
+  ApiHealthRoute: typeof ApiHealthRoute
   ApiImageRoute: typeof ApiImageRoute
   ApiMyBookRoute: typeof ApiMyBookRoute
   ApiStoryRoute: typeof ApiStoryRoute
@@ -257,6 +270,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiBookImageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/image': {
       id: '/api/image'
       path: '/api/image'
@@ -304,6 +324,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReembolsosRoute: ReembolsosRoute,
   TerminosRoute: TerminosRoute,
   ApiBookImageRoute: ApiBookImageRoute,
+  ApiHealthRoute: ApiHealthRoute,
   ApiImageRoute: ApiImageRoute,
   ApiMyBookRoute: ApiMyBookRoute,
   ApiStoryRoute: ApiStoryRoute,
