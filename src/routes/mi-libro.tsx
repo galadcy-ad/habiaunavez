@@ -16,6 +16,7 @@ import { HOLD_HOURS, type OrderView } from "@/lib/book-types";
 import { orderPriceUsd } from "@/lib/checkout-config";
 import { trackPixel, trackPixelOnce } from "@/lib/pixel";
 import { WhatsAppButton } from "@/components/book/WhatsAppButton";
+import { WhatsAppFloat } from "@/components/book/WhatsAppFloat";
 import { timeLeft, WHATSAPP_DISPLAY } from "@/lib/contact";
 
 export const Route = createFileRoute("/mi-libro")({
@@ -327,6 +328,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main className="funnel-bg min-h-screen w-full px-4 py-6 sm:py-10 flex justify-center">
       <div className="w-full max-w-[460px]">{children}</div>
+      <WhatsAppFloat message="Hola, necesito ayuda con mi libro de Había una vez" />
     </main>
   );
 }
@@ -368,19 +370,29 @@ function BuildingBook({
           />
         </div>
       </div>
-      {failed && (
+      {failed ? (
         <div className="mt-6 w-full rounded-2xl border border-border bg-card p-5">
           <p className="text-sm font-semibold text-foreground">
-            Algunas ilustraciones no se pudieron terminar. Lo que ya está listo quedó guardado.
+            Tu pago está confirmado y tu libro está a salvo. Las ilustraciones están tardando un
+            poco más de lo normal: toca el botón y seguimos desde donde quedó.
           </p>
           <button
             type="button"
             onClick={onRetry}
             className="cta-3d mt-3 w-full rounded-2xl py-3 text-sm font-bold uppercase cursor-pointer"
           >
-            Continuar
+            Seguir creando mi libro
           </button>
+          <WhatsAppButton
+            label="Pedir ayuda por WhatsApp"
+            message={`Hola, ya pagué y mi libro "${order.book.titleEs}" no termina de crearse`}
+          />
         </div>
+      ) : (
+        <p className="mt-4 text-xs text-muted-foreground">
+          Cada ilustración se pinta una por una. Si alguna tarda, seguimos intentando solos: no
+          tienes que hacer nada.
+        </p>
       )}
     </>
   );

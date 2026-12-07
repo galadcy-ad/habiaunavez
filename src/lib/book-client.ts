@@ -159,6 +159,9 @@ export function fullImageKeys(order: OrderView): string[] {
 
 /** Ilustraciones que se piden al mismo tiempo. */
 const ART_CONCURRENCY = 3;
+/** Vueltas de reintento para las ilustraciones que fallen, y espera entre vueltas. */
+const IMAGE_ROUNDS = 6;
+const IMAGE_ROUND_WAIT_MS = 15000;
 
 /**
  * Genera las imágenes que falten. La portada va primero porque sirve de referencia
@@ -170,19 +173,34 @@ export async function generateImages(
   existing: Record<string, string>,
   onImage: (key: string, image: string) => void,
 ): Promise<void> {
-  const missing = keys.filter((key) => !existing[key]);
-  const run = async (key: string) => onImage(key, await fetchBookImage(orderId, key));
-  if (missing.includes(COVER_KEY)) await run(COVER_KEY);
-  await runLimited(
-    missing.filter((key) => /^\d+$/.test(key)),
-    ART_CONCURRENCY,
-    run,
-  );
-  await runLimited(
-    missing.filter((key) => key.startsWith("c") && key !== COVER_KEY),
-    ART_CONCURRENCY,
-    run,
-  );
+  const have = new Set(keys.filter((key) => existing[key]));
+  const run = async (key: string) => {
+    try {
+      onImage(key, await fetchBookImage(orderId, key));
+      have.add(key);
+    } catch (error) {
+      if (error instanceof BetaCodeRequiredError || error instanceof PaymentRequiredError)
+        throw error;
+      // Una ilustración que falla no detiene a las demás: se reintenta en la siguiente vuelta.
+    }
+  };
+  for (let round = 0; ; round++) {
+    const missing = keys.filter((key) => !have.has(key));
+    if (missing.length === 0) return;
+    if (round >= IMAGE_ROUNDS) throw new Error("images_incomplete");
+    if (round > 0) await new Promise((resolve) => setTimeout(resolve, IMAGE_ROUND_WAIT_MS));
+    if (missing.includes(COVER_KEY)) await run(COVER_KEY);
+    await runLimited(
+      missing.filter((key) => /^\d+$/.test(key)),
+      ART_CONCURRENCY,
+      run,
+    );
+    await runLimited(
+      missing.filter((key) => key.startsWith("c") && key !== COVER_KEY && have.has(key.slice(1))),
+      ART_CONCURRENCY,
+      run,
+    );
+  }
 }
 
 /** Ejecuta tareas con un máximo de trabajos simultáneos. */

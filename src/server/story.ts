@@ -105,7 +105,8 @@ function describeRequest(req: StoryRequest): string {
   const name = req.childName.trim() || "the child";
   const gender = req.gender === "nino" ? "boy" : req.gender === "nina" ? "girl" : "child";
   const setting =
-    SCENARIO_GUIDE[req.scenario] ?? (req.customScenario.trim() || "a magical world of your invention");
+    SCENARIO_GUIDE[req.scenario] ??
+    (req.customScenario.trim() || "a magical world of your invention");
   const pages = pageCountForAge(req.ageRange);
   const extras = req.extraCharacters
     .filter((c) => c.name.trim())
@@ -130,7 +131,7 @@ function describeRequest(req: StoryRequest): string {
       : ``,
     `Dedication from: ${req.dedicationFrom.trim() || "the family"} (write one short, heartfelt dedication line in each language)`,
     ``,
-    `Write exactly ${pages} pages.`,
+    `Write exactly ${pages} pages: the "pages" array must have ${pages} items, no fewer. Count them before answering.`,
   ]
     .filter((line) => line !== ``)
     .join("\n");

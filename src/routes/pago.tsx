@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Lock } from "lucide-react";
+import { WhatsAppFloat } from "@/components/book/WhatsAppFloat";
 import { BrandHeader } from "@/components/funnel/BrandHeader";
 import { LegalFooter } from "@/components/legal/LegalPage";
 import { COVER_KEY, fetchOrderById, getSavedOrderId, getSavedOrderName } from "@/lib/book-client";
@@ -167,6 +168,9 @@ function Payment() {
       <div className="mt-6 w-full border-t border-border/60 pt-2">
         <LegalFooter />
       </div>
+      <WhatsAppFloat
+        message={`Hola, tengo un problema con el pago del libro de ${name || "mi niño"}`}
+      />
     </main>
   );
 }

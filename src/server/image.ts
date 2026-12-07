@@ -59,6 +59,9 @@ function findImage(node: unknown): { mimeType: string; data: string } | null {
   return found;
 }
 
+const RETRY_STATUS = new Set([429, 500, 502, 503, 504]);
+const RETRY_WAITS_MS = [3000, 8000, 15000];
+
 export async function generateImage(req: ImageRequest): Promise<ImageResponse> {
   const apiKey = process.env["GEMINI_API_KEY"];
   if (!apiKey) return { image: mockImage(req), mock: true };
@@ -69,24 +72,34 @@ export async function generateImage(req: ImageRequest): Promise<ImageResponse> {
     input.push({ type: "image", mime_type: reference.mimeType, data: reference.data });
   }
 
-  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-    method: "POST",
-    headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: process.env["GEMINI_IMAGE_MODEL"] || "gemini-nano-banana-2.1",
-      input,
-      response_format: {
-        type: "image",
-        mime_type: "image/jpeg",
-        aspect_ratio: req.kind === "cover" ? "3:4" : req.kind === "asset" ? "1:1" : "4:3",
-        image_size: "1K",
-      },
-    }),
+  const body = JSON.stringify({
+    model: process.env["GEMINI_IMAGE_MODEL"] || "gemini-nano-banana-2.1",
+    input,
+    response_format: {
+      type: "image",
+      mime_type: "image/jpeg",
+      aspect_ratio: req.kind === "cover" ? "3:4" : req.kind === "asset" ? "1:1" : "4:3",
+      image_size: "1K",
+    },
   });
 
-  if (!response.ok) {
-    const detail = (await response.text()).slice(0, 500);
-    throw new Error(`image_api_${response.status}: ${detail}`);
+  // El servicio de imágenes a veces responde "saturado": se espera y se reintenta.
+  let response: Response | null = null;
+  let detail = "";
+  for (let attempt = 0; attempt <= RETRY_WAITS_MS.length; attempt++) {
+    response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+      method: "POST",
+      headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
+      body,
+    });
+    if (response.ok) break;
+    detail = (await response.text()).slice(0, 500);
+    const wait = RETRY_WAITS_MS[attempt];
+    if (!RETRY_STATUS.has(response.status) || wait === undefined) break;
+    await new Promise((resolve) => setTimeout(resolve, wait));
+  }
+  if (!response?.ok) {
+    throw new Error(`image_api_${response?.status ?? 0}: ${detail}`);
   }
   const image = findImage(await response.json());
   if (!image) throw new Error("image_missing");
