@@ -17,7 +17,8 @@ const STORIES_PER_DAY = 3;
 /** Limita cuántos cuentos puede pedir una misma conexión por día, para cuidar el gasto en IA. */
 export async function checkStoryLimit(request: Request): Promise<Response | null> {
   if (hasBetaAccess(request)) return null;
-  const ip = (request.headers.get("x-forwarded-for") ?? "unknown").split(",")[0]?.trim() || "unknown";
+  const ip =
+    (request.headers.get("x-forwarded-for") ?? "unknown").split(",")[0]?.trim() || "unknown";
   const day = new Date().toISOString().slice(0, 10);
   const count = await increment(`story-limit:${day}:${ip}`, 60 * 60 * 26);
   if (count <= STORIES_PER_DAY) return null;
