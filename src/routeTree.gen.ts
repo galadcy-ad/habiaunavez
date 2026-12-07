@@ -14,6 +14,7 @@ import { Route as EstudioRouteImport } from './routes/estudio'
 import { Route as MiLibroRouteImport } from './routes/mi-libro'
 import { Route as PedidosRouteImport } from './routes/pedidos'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
+import { Route as Pruebas_solo_pruebasRouteImport } from './routes/pruebas_solo_pruebas'
 import { Route as ReembolsosRouteImport } from './routes/reembolsos'
 import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as ApiBookImageRouteImport } from './routes/api/book-image'
@@ -47,6 +48,11 @@ const PedidosRoute = PedidosRouteImport.update({
 const PrivacidadRoute = PrivacidadRouteImport.update({
   id: '/privacidad',
   path: '/privacidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Pruebas_solo_pruebasRoute = Pruebas_solo_pruebasRouteImport.update({
+  id: '/pruebas_solo_pruebas',
+  path: '/pruebas_solo_pruebas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReembolsosRoute = ReembolsosRouteImport.update({
@@ -101,6 +107,7 @@ export interface FileRoutesByFullPath {
   '/mi-libro': typeof MiLibroRoute
   '/pedidos': typeof PedidosRoute
   '/privacidad': typeof PrivacidadRoute
+  '/pruebas_solo_pruebas': typeof Pruebas_solo_pruebasRoute
   '/reembolsos': typeof ReembolsosRoute
   '/terminos': typeof TerminosRoute
   '/api/book-image': typeof ApiBookImageRoute
@@ -117,6 +124,7 @@ export interface FileRoutesByTo {
   '/mi-libro': typeof MiLibroRoute
   '/pedidos': typeof PedidosRoute
   '/privacidad': typeof PrivacidadRoute
+  '/pruebas_solo_pruebas': typeof Pruebas_solo_pruebasRoute
   '/reembolsos': typeof ReembolsosRoute
   '/terminos': typeof TerminosRoute
   '/api/book-image': typeof ApiBookImageRoute
@@ -134,6 +142,7 @@ export interface FileRoutesById {
   '/mi-libro': typeof MiLibroRoute
   '/pedidos': typeof PedidosRoute
   '/privacidad': typeof PrivacidadRoute
+  '/pruebas_solo_pruebas': typeof Pruebas_solo_pruebasRoute
   '/reembolsos': typeof ReembolsosRoute
   '/terminos': typeof TerminosRoute
   '/api/book-image': typeof ApiBookImageRoute
@@ -152,6 +161,7 @@ export interface FileRouteTypes {
     | '/mi-libro'
     | '/pedidos'
     | '/privacidad'
+    | '/pruebas_solo_pruebas'
     | '/reembolsos'
     | '/terminos'
     | '/api/book-image'
@@ -168,6 +178,7 @@ export interface FileRouteTypes {
     | '/mi-libro'
     | '/pedidos'
     | '/privacidad'
+    | '/pruebas_solo_pruebas'
     | '/reembolsos'
     | '/terminos'
     | '/api/book-image'
@@ -184,6 +195,7 @@ export interface FileRouteTypes {
     | '/mi-libro'
     | '/pedidos'
     | '/privacidad'
+    | '/pruebas_solo_pruebas'
     | '/reembolsos'
     | '/terminos'
     | '/api/book-image'
@@ -201,6 +213,7 @@ export interface RootRouteChildren {
   MiLibroRoute: typeof MiLibroRoute
   PedidosRoute: typeof PedidosRoute
   PrivacidadRoute: typeof PrivacidadRoute
+  Pruebas_solo_pruebasRoute: typeof Pruebas_solo_pruebasRoute
   ReembolsosRoute: typeof ReembolsosRoute
   TerminosRoute: typeof TerminosRoute
   ApiBookImageRoute: typeof ApiBookImageRoute
@@ -247,6 +260,13 @@ declare module '@tanstack/react-router' {
       path: '/privacidad'
       fullPath: '/privacidad'
       preLoaderRoute: typeof PrivacidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pruebas_solo_pruebas': {
+      id: '/pruebas_solo_pruebas'
+      path: '/pruebas_solo_pruebas'
+      fullPath: '/pruebas_solo_pruebas'
+      preLoaderRoute: typeof Pruebas_solo_pruebasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reembolsos': {
@@ -321,6 +341,7 @@ const rootRouteChildren: RootRouteChildren = {
   MiLibroRoute: MiLibroRoute,
   PedidosRoute: PedidosRoute,
   PrivacidadRoute: PrivacidadRoute,
+  Pruebas_solo_pruebasRoute: Pruebas_solo_pruebasRoute,
   ReembolsosRoute: ReembolsosRoute,
   TerminosRoute: TerminosRoute,
   ApiBookImageRoute: ApiBookImageRoute,

@@ -4,7 +4,7 @@ import { BrandHeader } from "@/components/funnel/BrandHeader";
 import { BookViewer } from "./BookViewer";
 import { PREVIEW_ART_PAGES, PREVIEW_PAGES, type Book, type OrderView } from "@/lib/book-types";
 import { WaitingQuestions } from "@/components/book/WaitingQuestions";
-import { getBetaCode, setBetaCode } from "@/lib/book-client";
+import { setBetaCode } from "@/lib/book-client";
 import { buildCheckoutUrl } from "@/lib/checkout-config";
 import { trackPixel, trackPixelOnce } from "@/lib/pixel";
 import { LegalFooter } from "@/components/legal/LegalPage";
@@ -175,8 +175,6 @@ export function PreviewScreen({
   const displayName = state.childName.trim() || "tu pequeño";
   const totals = calculateOrderTotals(true, order.extras, []);
   const checkoutUrl = buildCheckoutUrl(order.orderId, order.email, order.extras);
-  const [hasBetaCode, setHasBetaCode] = useState(false);
-  useEffect(() => setHasBetaCode(getBetaCode().length > 0), []);
   useEffect(() => {
     trackPixelOnce(`view_${order.orderId}`, "ViewContent", {
       content_name: "Vista previa del libro",
@@ -244,9 +242,7 @@ export function PreviewScreen({
         href="/mi-libro"
         className="mt-4 text-sm font-semibold text-foreground/80 underline underline-offset-4 hover:text-primary"
       >
-        {hasBetaCode
-          ? "Modo beta: ver el libro completo sin pagar"
-          : "Ya pagué, quiero ver mi libro"}
+        Ya pagué, quiero ver mi libro
       </a>
       <div className="mt-6 w-full border-t border-border/60 pt-2">
         <LegalFooter />
