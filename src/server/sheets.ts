@@ -1,0 +1,51 @@
+import { orderPriceUsd } from "@/lib/checkout-config";
+import type { Order } from "./orders";
+
+export type SheetTab = "Compras" | "Libros creados";
+
+/** Fila que se envía a Google Sheets: las respuestas del quiz y el estado del pedido. */
+function toRow(order: Order, paid: boolean): Record<string, string | number> {
+  const r = order.request;
+  const extras = paid ? order.paidExtras : order.extras;
+  return {
+    Fecha: new Date().toLocaleString("es-EC", { timeZone: "America/Guayaquil" }),
+    Pedido: order.id,
+    Correo: order.email,
+    "Nombre del niño": r.childName,
+    Edad: r.ageRange,
+    Género: r.gender,
+    Piel: r.skinTone,
+    "Color de cabello": r.hairColor,
+    "Tipo de cabello": r.hairType,
+    Ojos: r.eyeColor,
+    Enseñanza: r.moral,
+    Escenario: r.customScenario || r.scenario,
+    Temática: r.theme,
+    Personalidad: r.personality,
+    "Dedicatoria de": r.dedicationFrom,
+    "Personajes extra": r.extraCharacters.map((c) => JSON.stringify(c)).join(" | "),
+    Extras: extras.join(", "),
+    "Título del libro": order.book.titleEs,
+    "Precio USD": orderPriceUsd(extras),
+    Transacción: order.transaction ?? "",
+  };
+}
+
+/**
+ * Agrega una fila a la hoja de Google (si está configurada). Nunca interrumpe
+ * el pedido: si la hoja falla o tarda, se sigue sin ella.
+ */
+export async function sendToSheet(tab: SheetTab, order: Order): Promise<void> {
+  const url = process.env["SHEETS_WEBHOOK_URL"];
+  if (!url) return;
+  try {
+    await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tab, row: toRow(order, tab === "Compras") }),
+      signal: AbortSignal.timeout(5000),
+    });
+  } catch (error) {
+    console.error("sheet failed", error);
+  }
+}

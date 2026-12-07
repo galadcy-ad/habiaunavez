@@ -13,6 +13,7 @@ export const Route = createFileRoute("/api/health")({
           gemini: Boolean(process.env["GEMINI_API_KEY"]),
           hottok: Boolean(process.env["HOTMART_HOTTOK"]),
           betaCode: Boolean(process.env["BETA_ACCESS_CODE"]),
+          sheets: Boolean(process.env["SHEETS_WEBHOOK_URL"]),
           storyModel: process.env["STORY_MODEL"] || "claude-sonnet-5-5 (por defecto)",
           imageModel: process.env["GEMINI_IMAGE_MODEL"] || "gemini-nano-banana-2.1 (por defecto)",
         }),

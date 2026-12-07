@@ -9,6 +9,7 @@ import {
   type StoryRequest,
 } from "@/lib/book-types";
 import { COLORING_EXTRA_ID } from "@/lib/checkout-config";
+import { sendToSheet } from "./sheets";
 import { getHash, getJson, listKeys, pushUnique, setHashField, setJson } from "./store";
 
 export interface Order {
@@ -59,6 +60,7 @@ export async function createOrder(
   };
   await setJson(orderKey(order.id), order);
   if (order.email) await pushUnique(emailKey(order.email), order.id);
+  await sendToSheet("Libros creados", order);
   return order;
 }
 
@@ -75,12 +77,15 @@ export function setOrderImage(id: string, key: string, url: string): Promise<voi
 }
 
 async function markPaid(order: Order, payment: PendingPayment): Promise<void> {
-  await setJson(orderKey(order.id), {
+  const paidOrder: Order = {
     ...order,
     paid: true,
     paidExtras: payment.paidExtras,
     transaction: payment.transaction,
-  } satisfies Order);
+  };
+  await setJson(orderKey(order.id), paidOrder);
+  // Hotmart puede repetir el aviso: la compra se anota en la hoja una sola vez.
+  if (!order.paid) await sendToSheet("Compras", paidOrder);
 }
 
 /**
