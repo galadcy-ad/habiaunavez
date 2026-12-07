@@ -213,7 +213,7 @@ export function PreviewScreen({
 
       <div className="mt-5 w-full rounded-2xl border-2 border-cta/35 bg-card p-5 shadow-sm">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          Libro completo, ilustrado y bilingüe · De{" "}
+          Libro completo de 15 páginas, ilustrado, bilingüe y en PDF descargable · De{" "}
           <span className="line-through">{formatUsd(PRICING.regularUsd)}</span> por solo
         </p>
         <p className="mt-1 text-4xl font-bold text-cta">{formatUsd(totals.totalUsd)}</p>
@@ -237,8 +237,8 @@ export function PreviewScreen({
         En el siguiente paso, completa tus datos para hacer feliz a {displayName} con su librito.
       </p>
       <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Lock className="h-3.5 w-3.5 text-cta" /> Pago seguro con Hotmart. Al pagar se abre tu libro
-        completo.
+        <Lock className="h-3.5 w-3.5 text-cta" /> Pago seguro con Hotmart. Al confirmar tu pago, tu
+        libro se termina de crear y lo podrás descargar en PDF.
       </p>
       <a
         href="/mi-libro"

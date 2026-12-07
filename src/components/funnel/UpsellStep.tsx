@@ -119,8 +119,8 @@ export function UpsellStep({ screen, state, onUpdate, onNavigate }: UpsellStepPr
       </p>
 
       <div className="mt-4 w-full rounded-2xl border border-warm-border bg-warm-surface px-4 py-3 text-center text-xs font-semibold text-foreground">
-        ✓ Ya incluido: 1 Libro Personalizado Ilustrado y Bilingüe (español e inglés) · PDF para leer
-        e imprimir
+        ✓ Ya incluido: 1 Libro Personalizado Ilustrado y Bilingüe (español e inglés) · PDF
+        descargable para leer e imprimir
       </div>
 
       <div className="mt-3 w-full space-y-3.5">

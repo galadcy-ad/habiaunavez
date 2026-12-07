@@ -120,7 +120,7 @@ export function CheckoutScreen({
             />
             <div className="tile-card-scrim absolute inset-0 flex flex-col justify-end p-4 text-scrim-text">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-scrim-text/85">
-                Vista previa de tu cuento · 16 páginas PDF
+                Vista previa de tu cuento · 15 páginas PDF
               </span>
               <h2 className="text-xl font-bold">{completedOrder.bookTitle}</h2>
             </div>
