@@ -1,9 +1,9 @@
 import charBoy from "@/assets/char-boy.png";
 import charGirl from "@/assets/char-girl.png";
-import moralFaith from "@/assets/moral-faith.png";
-import moralFriendship from "@/assets/moral-friendship.png";
-import moralHero from "@/assets/moral-hero.png";
-import moralObedience from "@/assets/moral-obedience.png";
+import moralFaith from "@/assets/moral-faith.webp";
+import moralFriendship from "@/assets/moral-friendship.webp";
+import moralHero from "@/assets/moral-hero.webp";
+import moralObedience from "@/assets/moral-obedience.webp";
 import sceneChristmas from "@/assets/scene-christmas.png";
 import sceneFarm from "@/assets/scene-farm.png";
 import sceneForest from "@/assets/scene-forest.png";
@@ -148,10 +148,10 @@ export const EYE_COLOR_OPTIONS = [
 ] as const;
 
 export const MORAL_OPTIONS = [
-  { id: "heroe", label: "Héroe", desc: "Resiliencia y superación de desafíos", image: moralHero },
-  { id: "amistad", label: "Amistad", desc: "Ayudar y ser ayudado", image: moralFriendship },
-  { id: "fe", label: "Fe", desc: "Creer y confiar", image: moralFaith },
-  { id: "obediencia", label: "Obediencia", desc: "Escuchar a quien ama", image: moralObedience },
+  { id: "heroe", label: "Fuerza / Héroe", desc: "Valentía para superar cualquier desafío", image: moralHero },
+  { id: "amistad", label: "Amistad", desc: "El valor de compartir y apoyarse", image: moralFriendship },
+  { id: "fe", label: "Fe", desc: "Creer y confiar con el corazón", image: moralFaith },
+  { id: "obediencia", label: "Obediencia", desc: "Escuchar con amor y respeto", image: moralObedience },
 ] as const;
 
 export const SCENARIO_OPTIONS = [

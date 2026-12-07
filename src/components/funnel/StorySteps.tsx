@@ -52,13 +52,15 @@ export function StorySteps({ screen, state, onUpdate, onNavigate }: StoryStepsPr
                 onUpdate({ moral: moral.id });
                 onNavigate("step-8");
               }}
-              className="tile-card block w-full h-44 text-left cursor-pointer"
+              className="tile-card block w-full cursor-pointer"
+              aria-label={`${moral.label}: ${moral.desc}`}
             >
-              <img src={moral.image} alt={moral.label} className="h-full w-full object-cover" />
-              <div className="tile-card-scrim absolute inset-0 flex flex-col justify-end p-4">
-                <span className="text-xl font-bold text-scrim-text leading-tight">{moral.label}</span>
-                <span className="mt-0.5 text-xs font-medium text-scrim-text/90">{moral.desc}</span>
-              </div>
+              {/* El título y la descripción ya vienen dentro de la imagen. */}
+              <img
+                src={moral.image}
+                alt={`${moral.label}: ${moral.desc}`}
+                className="block aspect-[933/387] w-full object-cover"
+              />
             </button>
           ))}
         </div>
@@ -112,7 +114,10 @@ export function StorySteps({ screen, state, onUpdate, onNavigate }: StoryStepsPr
 
           {customMode && (
             <div className="rounded-2xl border border-border bg-card p-4 space-y-3 animate-step-in">
-              <label htmlFor="custom-scenario" className="block text-xs font-bold uppercase tracking-wider text-foreground">
+              <label
+                htmlFor="custom-scenario"
+                className="block text-xs font-bold uppercase tracking-wider text-foreground"
+              >
                 DESCRIBE EL ESCENARIO
               </label>
               <input
@@ -156,7 +161,8 @@ export function StorySteps({ screen, state, onUpdate, onNavigate }: StoryStepsPr
           <Wand2 className="h-11 w-11 text-primary animate-pulse" />
         </div>
         <h1 className="mt-6 text-2xl sm:text-3xl font-bold leading-snug text-foreground">
-          ¡<span className="text-primary">{displayName}</span> ya tiene un mundo mágico {state.gender === "nina" ? "esperándola" : "esperándolo"}!
+          ¡<span className="text-primary">{displayName}</span> ya tiene un mundo mágico{" "}
+          {state.gender === "nina" ? "esperándola" : "esperándolo"}!
         </h1>
         <p className="mt-2.5 text-sm text-muted-foreground">
           Solo faltan los últimos detalles para que la historia quede completa.
@@ -193,7 +199,10 @@ export function StorySteps({ screen, state, onUpdate, onNavigate }: StoryStepsPr
           <span className="font-semibold">(Opcional)</span>
         </p>
         <div className="mt-6 w-full space-y-3">
-          <label htmlFor="personality" className="block text-xs font-bold tracking-wider uppercase text-foreground">
+          <label
+            htmlFor="personality"
+            className="block text-xs font-bold tracking-wider uppercase text-foreground"
+          >
             DESCRIBE SU PERSONALIDAD
           </label>
           <textarea
@@ -254,7 +263,10 @@ export function StorySteps({ screen, state, onUpdate, onNavigate }: StoryStepsPr
 
         <form onSubmit={handleSubmit} className="mt-6 w-full space-y-4">
           <div>
-            <label htmlFor="parent-email" className="block text-xs font-bold tracking-wider uppercase text-foreground">
+            <label
+              htmlFor="parent-email"
+              className="block text-xs font-bold tracking-wider uppercase text-foreground"
+            >
               TU MEJOR CORREO ELECTRÓNICO
             </label>
             <input
@@ -268,11 +280,16 @@ export function StorySteps({ screen, state, onUpdate, onNavigate }: StoryStepsPr
               placeholder="tucorreo@ejemplo.com"
               className="mt-2 w-full rounded-2xl border border-input bg-muted/45 px-4 py-3.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
             />
-            {emailError && <p className="mt-1.5 text-xs font-medium text-destructive">{emailError}</p>}
+            {emailError && (
+              <p className="mt-1.5 text-xs font-medium text-destructive">{emailError}</p>
+            )}
           </div>
 
           <div>
-            <label htmlFor="dedication-from" className="block text-xs font-bold tracking-wider uppercase text-foreground">
+            <label
+              htmlFor="dedication-from"
+              className="block text-xs font-bold tracking-wider uppercase text-foreground"
+            >
               TU NOMBRE (PARA LA DEDICATORIA)
             </label>
             <input
@@ -285,7 +302,8 @@ export function StorySteps({ screen, state, onUpdate, onNavigate }: StoryStepsPr
               className="mt-2 w-full rounded-2xl border border-input bg-muted/45 px-4 py-3.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
             />
             <p className="mt-1.5 text-xs italic text-muted-foreground">
-              Vista previa: &ldquo;Con todo mi cariño, {state.dedicationFrom.trim() || "[tu nombre]"}&rdquo;
+              Vista previa: &ldquo;Con todo mi cariño,{" "}
+              {state.dedicationFrom.trim() || "[tu nombre]"}&rdquo;
             </p>
           </div>
 

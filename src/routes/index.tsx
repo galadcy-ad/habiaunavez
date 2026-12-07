@@ -11,6 +11,7 @@ import {
   BetaCodeRequiredError,
   createOrder,
   DailyLimitError,
+  RequestFailedError,
   generateImages,
   previewImageKeys,
 } from "@/lib/book-client";
@@ -33,7 +34,10 @@ export const Route = createFileRoute("/")({
         content:
           "Crea en 1 minuto un libro infantil ilustrado personalizado con el nombre, apariencia e historia de tu hijo(a), nieto(a) o sobrino(a).",
       },
-      { property: "og:title", content: "Había una vez — Crea el cuento personalizado de tu pequeño" },
+      {
+        property: "og:title",
+        content: "Había una vez — Crea el cuento personalizado de tu pequeño",
+      },
       {
         property: "og:description",
         content:
@@ -106,6 +110,7 @@ function HabiaUnaVezFunnel() {
             : error instanceof DailyLimitError
               ? "limit"
               : "failed",
+        detail: error instanceof RequestFailedError ? error.reason : "conexion",
       }));
     } finally {
       runningRef.current = false;

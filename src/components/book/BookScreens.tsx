@@ -7,12 +7,7 @@ import { getBetaCode, setBetaCode } from "@/lib/book-client";
 import { buildCheckoutUrl } from "@/lib/checkout-config";
 import { trackPixel, trackPixelOnce } from "@/lib/pixel";
 import { LegalFooter } from "@/components/legal/LegalPage";
-import {
-  calculateOrderTotals,
-  formatUsd,
-  PRICING,
-  type FunnelState,
-} from "@/lib/funnel-data";
+import { calculateOrderTotals, formatUsd, PRICING, type FunnelState } from "@/lib/funnel-data";
 
 export type BuildPhase = "idle" | "story" | "preview-art" | "preview-ready" | "full-art" | "done";
 
@@ -22,6 +17,8 @@ export interface BuildStatus {
   artDone: number;
   artTotal: number;
   error: "" | "failed" | "code" | "limit";
+  /** Código corto del motivo cuando error es "failed". */
+  detail?: string;
 }
 
 function ProgressBar({ label, pct }: { label: string; pct: number }) {
@@ -87,6 +84,9 @@ function BuildError({ status, onRetry }: { status: BuildStatus; onRetry: () => v
       <p className="text-sm font-semibold text-foreground">
         No pudimos terminar esta parte del libro. Tus respuestas están guardadas.
       </p>
+      {status.detail && (
+        <p className="mt-1 text-[11px] text-muted-foreground">Código: {status.detail}</p>
+      )}
       <button
         type="button"
         onClick={onRetry}
@@ -116,7 +116,11 @@ export function BuildingScreen({
   }, []);
   // La escritura no informa su avance real: la barra se acerca a 95% en unos 90 segundos.
   const storyPct =
-    status.phase === "story" ? Math.min(95, 95 * (1 - Math.exp(-elapsed / 35))) : status.phase === "idle" ? 0 : 100;
+    status.phase === "story"
+      ? Math.min(95, 95 * (1 - Math.exp(-elapsed / 35)))
+      : status.phase === "idle"
+        ? 0
+        : 100;
   const messages = [
     `Imaginando el mundo de ${displayName}…`,
     "Inventando personajes inolvidables…",
@@ -141,7 +145,8 @@ export function BuildingScreen({
         Creando el libro <span className="text-primary">de {displayName}</span>
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Estamos escribiendo una historia única. Puede tardar hasta 2 minutos, no cierres esta pantalla.
+        Estamos escribiendo una historia única. Puede tardar hasta 2 minutos, no cierres esta
+        pantalla.
       </p>
       {!status.error && (
         <p className="mt-3 animate-pulse text-sm font-semibold text-primary">{message}</p>
@@ -189,7 +194,8 @@ export function PreviewScreen({
       </p>
       {order.book.mock && (
         <p className="mt-3 w-full rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-foreground">
-          Modo demostración: faltan las claves de IA, por eso el texto y las imágenes son de relleno.
+          Modo demostración: faltan las claves de IA, por eso el texto y las imágenes son de
+          relleno.
         </p>
       )}
 
@@ -227,7 +233,9 @@ export function PreviewScreen({
         href="/mi-libro"
         className="mt-4 text-sm font-semibold text-foreground/80 underline underline-offset-4 hover:text-primary"
       >
-        {hasBetaCode ? "Modo beta: ver el libro completo sin pagar" : "Ya pagué, quiero ver mi libro"}
+        {hasBetaCode
+          ? "Modo beta: ver el libro completo sin pagar"
+          : "Ya pagué, quiero ver mi libro"}
       </a>
       <div className="mt-6 w-full border-t border-border/60 pt-2">
         <LegalFooter />

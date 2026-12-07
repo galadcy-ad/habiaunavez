@@ -38,6 +38,13 @@ export function setBetaCode(code: string): void {
   window.localStorage.setItem(BETA_CODE_KEY, code.trim());
 }
 
+/** Fallo del servidor, con un código corto del motivo. */
+export class RequestFailedError extends Error {
+  constructor(public readonly reason: string) {
+    super(`request_failed_${reason}`);
+  }
+}
+
 async function postJson<T>(url: string, body: unknown): Promise<T> {
   const response = await fetch(url, {
     method: "POST",
@@ -47,7 +54,10 @@ async function postJson<T>(url: string, body: unknown): Promise<T> {
   if (response.status === 401) throw new BetaCodeRequiredError();
   if (response.status === 402) throw new PaymentRequiredError();
   if (response.status === 429) throw new DailyLimitError();
-  if (!response.ok) throw new Error(`request_failed_${response.status}`);
+  if (!response.ok) {
+    const detail = (await response.json().catch(() => null)) as { reason?: string } | null;
+    throw new RequestFailedError(detail?.reason || `http-${response.status}`);
+  }
   return (await response.json()) as T;
 }
 
@@ -105,7 +115,8 @@ export async function fetchBookImage(orderId: string, key: string): Promise<stri
   try {
     return (await request()).image;
   } catch (error) {
-    if (error instanceof BetaCodeRequiredError || error instanceof PaymentRequiredError) throw error;
+    if (error instanceof BetaCodeRequiredError || error instanceof PaymentRequiredError)
+      throw error;
     return (await request()).image;
   }
 }
