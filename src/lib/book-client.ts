@@ -1,5 +1,6 @@
 import {
-  PREVIEW_PAGES,
+  PREVIEW_ART_PAGES,
+  type OrderSummary,
   type CreateOrderRequest,
   type ImageRequest,
   type ImageResponse,
@@ -138,7 +139,7 @@ export { COLORING_EXTRA_ID };
 
 /** Portada y páginas de muestra, en el orden en que deben ilustrarse. */
 export function previewImageKeys(): string[] {
-  return [COVER_KEY, ...Array.from({ length: PREVIEW_PAGES }, (_, i) => String(i))];
+  return [COVER_KEY, ...Array.from({ length: PREVIEW_ART_PAGES }, (_, i) => String(i))];
 }
 
 /** Todas las imágenes de un libro pagado: portada, páginas y luego las de colorear. */
@@ -190,4 +191,10 @@ export async function runLimited<T>(
     }
   });
   await Promise.all(runners);
+}
+
+/** Página interna: todos los pedidos. Exige el código de acceso. */
+export async function fetchAllOrders(): Promise<OrderSummary[]> {
+  const result = await postJson<{ orders: OrderSummary[] }>("/api/admin/orders", {});
+  return result.orders;
 }

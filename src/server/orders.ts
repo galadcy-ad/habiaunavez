@@ -1,7 +1,14 @@
 import { randomBytes } from "node:crypto";
-import { PREVIEW_PAGES, type Book, type OrderView, type StoryRequest } from "@/lib/book-types";
+import {
+  PREVIEW_ART_PAGES,
+  PREVIEW_PAGES,
+  type Book,
+  type OrderSummary,
+  type OrderView,
+  type StoryRequest,
+} from "@/lib/book-types";
 import { COLORING_EXTRA_ID } from "@/lib/checkout-config";
-import { getHash, getJson, pushUnique, setHashField, setJson } from "./store";
+import { getHash, getJson, listKeys, pushUnique, setHashField, setJson } from "./store";
 
 export interface Order {
   id: string;
@@ -141,7 +148,7 @@ export function canAccessImage(order: Order, key: string, beta: boolean): boolea
   if (key === "cover") return true;
   if (/^\d+$/.test(key)) {
     const index = Number(key);
-    return index < order.book.pages.length && (index < PREVIEW_PAGES || access.paid);
+    return index < order.book.pages.length && (index < PREVIEW_ART_PAGES || access.paid);
   }
   if (/^c\d+$/.test(key)) {
     return Number(key.slice(1)) < order.book.pages.length && access.coloring;
@@ -173,4 +180,32 @@ export async function toOrderView(order: Order, beta: boolean): Promise<OrderVie
     book: { ...book, characterSheet: "", supportingCast: "", coverScene: "" },
     images: visible,
   };
+}
+
+/** Todos los pedidos, del más nuevo al más antiguo, para la página interna. */
+export async function listOrders(limit = 300): Promise<OrderSummary[]> {
+  const keys = await listKeys("order:");
+  const orders: Order[] = [];
+  for (let i = 0; i < keys.length; i += 20) {
+    const batch = await Promise.all(keys.slice(i, i + 20).map((key) => getJson<Order>(key)));
+    for (const order of batch) if (order?.id && order.book) orders.push(order);
+  }
+  orders.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const recent = orders.slice(0, limit);
+  const counts = await Promise.all(
+    recent.map(async (order) => Object.keys(await getOrderImages(order.id)).length),
+  );
+  return recent.map((order, index) => ({
+    orderId: order.id,
+    createdAt: order.createdAt,
+    email: order.email,
+    childName: order.request.childName,
+    title: order.book.titleEs,
+    paid: order.paid,
+    extras: order.extras,
+    paidExtras: order.paidExtras,
+    pages: order.book.pages.length,
+    imagesReady: counts[index] ?? 0,
+    transaction: order.transaction ?? "",
+  }));
 }

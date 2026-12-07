@@ -14,6 +14,13 @@ export function trackPixel(event: string, params?: PixelParams, eventId?: string
   else fbq("track", event, params ?? {});
 }
 
+/** Evento propio (no estándar), para medir respuestas del cuestionario. */
+export function trackPixelCustom(event: string, params?: PixelParams): void {
+  if (typeof window === "undefined") return;
+  const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
+  if (fbq) fbq("trackCustom", event, params ?? {});
+}
+
 /** Dispara el evento una sola vez por navegador para esa clave (evita compras duplicadas). */
 export function trackPixelOnce(key: string, event: string, params?: PixelParams): void {
   if (typeof window === "undefined") return;

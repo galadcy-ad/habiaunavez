@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as EstudioRouteImport } from './routes/estudio'
 import { Route as MiLibroRouteImport } from './routes/mi-libro'
+import { Route as PedidosRouteImport } from './routes/pedidos'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as ReembolsosRouteImport } from './routes/reembolsos'
 import { Route as TerminosRouteImport } from './routes/terminos'
@@ -19,6 +20,7 @@ import { Route as ApiBookImageRouteImport } from './routes/api/book-image'
 import { Route as ApiImageRouteImport } from './routes/api/image'
 import { Route as ApiMyBookRouteImport } from './routes/api/my-book'
 import { Route as ApiStoryRouteImport } from './routes/api/story'
+import { Route as ApiAdminOrdersRouteImport } from './routes/api/admin/orders'
 import { Route as ApiHotmartWebhookRouteImport } from './routes/api/hotmart/webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -34,6 +36,11 @@ const EstudioRoute = EstudioRouteImport.update({
 const MiLibroRoute = MiLibroRouteImport.update({
   id: '/mi-libro',
   path: '/mi-libro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PedidosRoute = PedidosRouteImport.update({
+  id: '/pedidos',
+  path: '/pedidos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacidadRoute = PrivacidadRouteImport.update({
@@ -71,6 +78,11 @@ const ApiStoryRoute = ApiStoryRouteImport.update({
   path: '/api/story',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminOrdersRoute = ApiAdminOrdersRouteImport.update({
+  id: '/api/admin/orders',
+  path: '/api/admin/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiHotmartWebhookRoute = ApiHotmartWebhookRouteImport.update({
   id: '/api/hotmart/webhook',
   path: '/api/hotmart/webhook',
@@ -81,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/estudio': typeof EstudioRoute
   '/mi-libro': typeof MiLibroRoute
+  '/pedidos': typeof PedidosRoute
   '/privacidad': typeof PrivacidadRoute
   '/reembolsos': typeof ReembolsosRoute
   '/terminos': typeof TerminosRoute
@@ -88,12 +101,14 @@ export interface FileRoutesByFullPath {
   '/api/image': typeof ApiImageRoute
   '/api/my-book': typeof ApiMyBookRoute
   '/api/story': typeof ApiStoryRoute
+  '/api/admin/orders': typeof ApiAdminOrdersRoute
   '/api/hotmart/webhook': typeof ApiHotmartWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/estudio': typeof EstudioRoute
   '/mi-libro': typeof MiLibroRoute
+  '/pedidos': typeof PedidosRoute
   '/privacidad': typeof PrivacidadRoute
   '/reembolsos': typeof ReembolsosRoute
   '/terminos': typeof TerminosRoute
@@ -101,6 +116,7 @@ export interface FileRoutesByTo {
   '/api/image': typeof ApiImageRoute
   '/api/my-book': typeof ApiMyBookRoute
   '/api/story': typeof ApiStoryRoute
+  '/api/admin/orders': typeof ApiAdminOrdersRoute
   '/api/hotmart/webhook': typeof ApiHotmartWebhookRoute
 }
 export interface FileRoutesById {
@@ -108,6 +124,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/estudio': typeof EstudioRoute
   '/mi-libro': typeof MiLibroRoute
+  '/pedidos': typeof PedidosRoute
   '/privacidad': typeof PrivacidadRoute
   '/reembolsos': typeof ReembolsosRoute
   '/terminos': typeof TerminosRoute
@@ -115,6 +132,7 @@ export interface FileRoutesById {
   '/api/image': typeof ApiImageRoute
   '/api/my-book': typeof ApiMyBookRoute
   '/api/story': typeof ApiStoryRoute
+  '/api/admin/orders': typeof ApiAdminOrdersRoute
   '/api/hotmart/webhook': typeof ApiHotmartWebhookRoute
 }
 export interface FileRouteTypes {
@@ -123,6 +141,7 @@ export interface FileRouteTypes {
     | '/'
     | '/estudio'
     | '/mi-libro'
+    | '/pedidos'
     | '/privacidad'
     | '/reembolsos'
     | '/terminos'
@@ -130,12 +149,14 @@ export interface FileRouteTypes {
     | '/api/image'
     | '/api/my-book'
     | '/api/story'
+    | '/api/admin/orders'
     | '/api/hotmart/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/estudio'
     | '/mi-libro'
+    | '/pedidos'
     | '/privacidad'
     | '/reembolsos'
     | '/terminos'
@@ -143,12 +164,14 @@ export interface FileRouteTypes {
     | '/api/image'
     | '/api/my-book'
     | '/api/story'
+    | '/api/admin/orders'
     | '/api/hotmart/webhook'
   id:
     | '__root__'
     | '/'
     | '/estudio'
     | '/mi-libro'
+    | '/pedidos'
     | '/privacidad'
     | '/reembolsos'
     | '/terminos'
@@ -156,6 +179,7 @@ export interface FileRouteTypes {
     | '/api/image'
     | '/api/my-book'
     | '/api/story'
+    | '/api/admin/orders'
     | '/api/hotmart/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -163,6 +187,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   EstudioRoute: typeof EstudioRoute
   MiLibroRoute: typeof MiLibroRoute
+  PedidosRoute: typeof PedidosRoute
   PrivacidadRoute: typeof PrivacidadRoute
   ReembolsosRoute: typeof ReembolsosRoute
   TerminosRoute: typeof TerminosRoute
@@ -170,6 +195,7 @@ export interface RootRouteChildren {
   ApiImageRoute: typeof ApiImageRoute
   ApiMyBookRoute: typeof ApiMyBookRoute
   ApiStoryRoute: typeof ApiStoryRoute
+  ApiAdminOrdersRoute: typeof ApiAdminOrdersRoute
   ApiHotmartWebhookRoute: typeof ApiHotmartWebhookRoute
 }
 
@@ -194,6 +220,13 @@ declare module '@tanstack/react-router' {
       path: '/mi-libro'
       fullPath: '/mi-libro'
       preLoaderRoute: typeof MiLibroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pedidos': {
+      id: '/pedidos'
+      path: '/pedidos'
+      fullPath: '/pedidos'
+      preLoaderRoute: typeof PedidosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacidad': {
@@ -245,6 +278,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiStoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/orders': {
+      id: '/api/admin/orders'
+      path: '/api/admin/orders'
+      fullPath: '/api/admin/orders'
+      preLoaderRoute: typeof ApiAdminOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/hotmart/webhook': {
       id: '/api/hotmart/webhook'
       path: '/api/hotmart/webhook'
@@ -259,6 +299,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   EstudioRoute: EstudioRoute,
   MiLibroRoute: MiLibroRoute,
+  PedidosRoute: PedidosRoute,
   PrivacidadRoute: PrivacidadRoute,
   ReembolsosRoute: ReembolsosRoute,
   TerminosRoute: TerminosRoute,
@@ -266,6 +307,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiImageRoute: ApiImageRoute,
   ApiMyBookRoute: ApiMyBookRoute,
   ApiStoryRoute: ApiStoryRoute,
+  ApiAdminOrdersRoute: ApiAdminOrdersRoute,
   ApiHotmartWebhookRoute: ApiHotmartWebhookRoute,
 }
 export const routeTree = rootRouteImport

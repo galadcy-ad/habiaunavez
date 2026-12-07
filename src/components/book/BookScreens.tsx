@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { BookOpen, Download, KeyRound, Lock, RefreshCw, Sparkles } from "lucide-react";
 import { BrandHeader } from "@/components/funnel/BrandHeader";
 import { BookViewer } from "./BookViewer";
-import { PREVIEW_PAGES, type Book, type OrderView } from "@/lib/book-types";
+import { PREVIEW_ART_PAGES, PREVIEW_PAGES, type Book, type OrderView } from "@/lib/book-types";
+import { WaitingQuestions } from "@/components/book/WaitingQuestions";
 import { getBetaCode, setBetaCode } from "@/lib/book-client";
 import { buildCheckoutUrl } from "@/lib/checkout-config";
 import { trackPixel, trackPixelOnce } from "@/lib/pixel";
@@ -153,8 +154,9 @@ export function BuildingScreen({
       )}
       <div className="mt-7 w-full space-y-5 text-left">
         <ProgressBar label="Escribiendo la aventura" pct={storyPct} />
-        <ProgressBar label="Ilustrando la portada y las primeras páginas" pct={artPct} />
+        <ProgressBar label="Ilustrando la portada y la primera página" pct={artPct} />
       </div>
+      {!status.error && <WaitingQuestions displayName={displayName} />}
       {status.error && <BuildError status={status} onRetry={onRetry} />}
     </div>
   );
@@ -200,7 +202,13 @@ export function PreviewScreen({
       )}
 
       <div className="mt-5 w-full">
-        <BookViewer book={order.book} images={images} visiblePages={PREVIEW_PAGES} />
+        <BookViewer
+          book={order.book}
+          images={images}
+          visiblePages={PREVIEW_PAGES}
+          paintingPages={PREVIEW_ART_PAGES}
+          missingLabel="Esta ilustración se pinta cuando desbloqueas el libro completo"
+        />
       </div>
 
       <div className="mt-5 w-full rounded-2xl border-2 border-cta/35 bg-card p-5 shadow-sm">

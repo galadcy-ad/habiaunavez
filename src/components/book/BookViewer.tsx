@@ -9,9 +9,33 @@ interface BookViewerProps {
   visiblePages: number;
   /** Agrega al final las páginas para colorear (extra comprado). */
   coloring?: boolean;
+  /** Texto para las ilustraciones que aún no existen y no se están pintando. */
+  missingLabel?: string;
+  /** Páginas (desde 0) cuya ilustración sí se está pintando ahora. Por defecto, todas. */
+  paintingPages?: number;
 }
 
-function Illustration({ src, alt, ratio }: { src: string | undefined; alt: string; ratio: string }) {
+function Illustration({
+  src,
+  alt,
+  ratio,
+  missingLabel,
+}: {
+  src: string | undefined;
+  alt: string;
+  ratio: string;
+  missingLabel?: string | undefined;
+}) {
+  if (!src && missingLabel) {
+    return (
+      <div
+        className={`${ratio} w-full bg-gradient-to-br from-warm-surface to-accent flex flex-col items-center justify-center gap-2 px-6 text-center text-sm font-semibold text-foreground/80`}
+      >
+        <Lock className="h-7 w-7 text-cta" />
+        {missingLabel}
+      </div>
+    );
+  }
   if (!src) {
     return (
       <div
@@ -24,14 +48,25 @@ function Illustration({ src, alt, ratio }: { src: string | undefined; alt: strin
   return <img src={src} alt={alt} className={`${ratio} w-full object-cover`} />;
 }
 
-export function BookViewer({ book, images, visiblePages, coloring = false }: BookViewerProps) {
+export function BookViewer({
+  book,
+  images,
+  visiblePages,
+  coloring = false,
+  missingLabel,
+  paintingPages,
+}: BookViewerProps) {
   const shown = book.pages.slice(0, visiblePages);
   const lockedCount = book.pages.length - shown.length;
 
   return (
     <div className="book w-full space-y-5">
       <article className="book-page relative overflow-hidden rounded-3xl border-4 border-card bg-card shadow-xl">
-        <Illustration src={images[COVER_KEY]} alt={`Portada: ${book.titleEs}`} ratio="aspect-[3/4]" />
+        <Illustration
+          src={images[COVER_KEY]}
+          alt={`Portada: ${book.titleEs}`}
+          ratio="aspect-[3/4]"
+        />
         <div className="absolute inset-x-0 top-0 bg-gradient-to-b from-foreground/75 via-foreground/35 to-transparent px-5 pt-6 pb-16 text-center text-scrim-text">
           <h2 className="text-3xl font-bold leading-tight drop-shadow-md">{book.titleEs}</h2>
           <p className="mt-1.5 text-sm font-semibold italic text-scrim-text/90 drop-shadow">
@@ -42,7 +77,9 @@ export function BookViewer({ book, images, visiblePages, coloring = false }: Boo
 
       <article className="book-page rounded-3xl border border-warm-border bg-warm-surface px-6 py-8 text-center">
         <p className="text-lg font-semibold leading-relaxed text-foreground">{book.dedicationEs}</p>
-        <p className="mt-3 text-sm italic leading-relaxed text-muted-foreground">{book.dedicationEn}</p>
+        <p className="mt-3 text-sm italic leading-relaxed text-muted-foreground">
+          {book.dedicationEn}
+        </p>
       </article>
 
       {shown.map((page, index) => (
@@ -54,9 +91,14 @@ export function BookViewer({ book, images, visiblePages, coloring = false }: Boo
             src={images[String(index)]}
             alt={`Ilustración de la página ${index + 1}`}
             ratio="aspect-[4/3]"
+            missingLabel={
+              paintingPages === undefined || index < paintingPages ? undefined : missingLabel
+            }
           />
           <div className="px-5 py-5 text-left">
-            <p className="text-[17px] font-semibold leading-relaxed text-foreground">{page.textEs}</p>
+            <p className="text-[17px] font-semibold leading-relaxed text-foreground">
+              {page.textEs}
+            </p>
             <p className="mt-3 border-t border-border pt-3 text-sm italic leading-relaxed text-muted-foreground">
               {page.textEn}
             </p>
@@ -69,7 +111,9 @@ export function BookViewer({ book, images, visiblePages, coloring = false }: Boo
         <>
           <article className="book-page rounded-3xl border border-warm-border bg-warm-surface px-6 py-8 text-center">
             <p className="text-2xl font-bold text-foreground">¡Ahora te toca colorear!</p>
-            <p className="mt-2 text-sm italic text-muted-foreground">Now it&apos;s your turn to color!</p>
+            <p className="mt-2 text-sm italic text-muted-foreground">
+              Now it&apos;s your turn to color!
+            </p>
           </article>
           {book.pages.map((_, index) => (
             <article

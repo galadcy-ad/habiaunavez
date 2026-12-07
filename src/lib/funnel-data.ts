@@ -131,7 +131,12 @@ export const HAIR_COLOR_OPTIONS = [
   { id: "rubio", label: "Rubio", swatch: "oklch(0.84 0.14 88)", accent: "oklch(0.75 0.14 80)" },
   { id: "castano", label: "Castaño", swatch: "oklch(0.46 0.09 55)", accent: "oklch(0.36 0.08 50)" },
   { id: "negro", label: "Negro", swatch: "oklch(0.24 0.015 260)", accent: "oklch(0.16 0.01 260)" },
-  { id: "pelirrojo", label: "Pelirrojo", swatch: "oklch(0.58 0.17 42)", accent: "oklch(0.46 0.15 38)" },
+  {
+    id: "pelirrojo",
+    label: "Pelirrojo",
+    swatch: "oklch(0.58 0.17 42)",
+    accent: "oklch(0.46 0.15 38)",
+  },
 ] as const;
 
 export const HAIR_TYPE_OPTIONS = [
@@ -148,10 +153,25 @@ export const EYE_COLOR_OPTIONS = [
 ] as const;
 
 export const MORAL_OPTIONS = [
-  { id: "heroe", label: "Fuerza / Héroe", desc: "Valentía para superar cualquier desafío", image: moralHero },
-  { id: "amistad", label: "Amistad", desc: "El valor de compartir y apoyarse", image: moralFriendship },
+  {
+    id: "heroe",
+    label: "Fuerza / Héroe",
+    desc: "Valentía para superar cualquier desafío",
+    image: moralHero,
+  },
+  {
+    id: "amistad",
+    label: "Amistad",
+    desc: "El valor de compartir y apoyarse",
+    image: moralFriendship,
+  },
   { id: "fe", label: "Fe", desc: "Creer y confiar con el corazón", image: moralFaith },
-  { id: "obediencia", label: "Obediencia", desc: "Escuchar con amor y respeto", image: moralObedience },
+  {
+    id: "obediencia",
+    label: "Obediencia",
+    desc: "Escuchar con amor y respeto",
+    image: moralObedience,
+  },
 ] as const;
 
 export const SCENARIO_OPTIONS = [
@@ -163,12 +183,32 @@ export const SCENARIO_OPTIONS = [
 ] as const;
 
 export const THEME_OPTIONS = [
-  { id: "aventura", emoji: "🗺️", label: "Aventura", desc: "Un gran viaje lleno de retos y descubrimientos" },
+  {
+    id: "aventura",
+    emoji: "🗺️",
+    label: "Aventura",
+    desc: "Un gran viaje lleno de retos y descubrimientos",
+  },
   { id: "humor", emoji: "😂", label: "Divertida", desc: "Enredos, travesuras y muchas risas" },
-  { id: "misterio", emoji: "🔍", label: "Misterio", desc: "Pistas, secretos y un enigma por resolver" },
+  {
+    id: "misterio",
+    emoji: "🔍",
+    label: "Misterio",
+    desc: "Pistas, secretos y un enigma por resolver",
+  },
   { id: "magia", emoji: "✨", label: "Magia", desc: "Hechizos, criaturas fantásticas y deseos" },
-  { id: "ternura", emoji: "🌙", label: "Tierna para dormir", desc: "Una historia dulce y tranquila para soñar" },
-  { id: "superheroes", emoji: "🦸", label: "Superpoderes", desc: "Descubre un poder especial y salva el día" },
+  {
+    id: "ternura",
+    emoji: "🌙",
+    label: "Tierna para dormir",
+    desc: "Una historia dulce y tranquila para soñar",
+  },
+  {
+    id: "superheroes",
+    emoji: "🦸",
+    label: "Superpoderes",
+    desc: "Descubre un poder especial y salva el día",
+  },
 ] as const;
 
 /**

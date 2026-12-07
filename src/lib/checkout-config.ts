@@ -35,7 +35,11 @@ export function extrasForOffer(offerCode: string | undefined): string[] {
   return match ? match[0].split("+").filter(Boolean) : [];
 }
 
-export function buildCheckoutUrl(orderId: string, email: string, extras: readonly string[]): string {
+export function buildCheckoutUrl(
+  orderId: string,
+  email: string,
+  extras: readonly string[],
+): string {
   const url = new URL(HOTMART_CHECKOUT_URL);
   const offer = HOTMART_OFFERS[offerKey(extras)];
   if (offer) url.searchParams.set("off", offer);

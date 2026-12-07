@@ -48,6 +48,20 @@ export async function setHashField(key: string, field: string, value: string): P
   memory.set(key, { ...current, [field]: value });
 }
 
+/** Lista las claves que empiezan con un prefijo. */
+export async function listKeys(prefix: string): Promise<string[]> {
+  const client = redis();
+  if (!client) return [...memory.keys()].filter((key) => key.startsWith(prefix));
+  const keys: string[] = [];
+  let cursor = "0";
+  do {
+    const [next, batch] = await client.scan(cursor, { match: `${prefix}*`, count: 500 });
+    keys.push(...batch);
+    cursor = String(next);
+  } while (cursor !== "0" && keys.length < 5000);
+  return keys;
+}
+
 /** Agrega un valor al inicio de una lista, sin repetirlo. */
 export async function pushUnique(key: string, value: string): Promise<void> {
   const list = (await getJson<string[]>(key)) ?? [];

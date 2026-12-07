@@ -60,11 +60,13 @@ export interface ImageResponse {
 
 /** Cuántas páginas se muestran gratis antes de la compra. */
 export const PREVIEW_PAGES = 2;
+/** De esas páginas de muestra, cuántas se ilustran antes del pago (más la portada). */
+export const PREVIEW_ART_PAGES = 1;
+/** Todas las historias tienen el mismo número de páginas. */
+export const BOOK_PAGES = 15;
 
-export function pageCountForAge(ageRange: string): number {
-  if (ageRange === "8-10") return 16;
-  if (ageRange === "6-7") return 14;
-  return 12;
+export function pageCountForAge(_ageRange: string): number {
+  return BOOK_PAGES;
 }
 
 /** Pedido tal como lo recibe el navegador. */
@@ -83,4 +85,19 @@ export interface CreateOrderRequest {
   email: string;
   extras: string[];
   story: StoryRequest;
+}
+
+/** Resumen de un pedido para la página interna de pedidos. */
+export interface OrderSummary {
+  orderId: string;
+  createdAt: string;
+  email: string;
+  childName: string;
+  title: string;
+  paid: boolean;
+  extras: string[];
+  paidExtras: string[];
+  pages: number;
+  imagesReady: number;
+  transaction: string;
 }

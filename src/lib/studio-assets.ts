@@ -18,8 +18,16 @@ const HAIR_COLORS = [
 ];
 
 const KIDS = [
-  { id: "nina", label: "niña", en: "a cheerful 5-year-old girl with shoulder-length hair and a small star hair clip, wearing a soft yellow top" },
-  { id: "nino", label: "niño", en: "a cheerful 5-year-old boy with short tousled hair, wearing a soft teal t-shirt" },
+  {
+    id: "nina",
+    label: "niña",
+    en: "a cheerful 5-year-old girl with shoulder-length hair and a small star hair clip, wearing a soft yellow top",
+  },
+  {
+    id: "nino",
+    label: "niño",
+    en: "a cheerful 5-year-old boy with short tousled hair, wearing a soft teal t-shirt",
+  },
 ];
 
 const HAIR_TYPES = [
@@ -36,11 +44,31 @@ const EYES = [
 ];
 
 const SCENES = [
-  { id: "christmas", label: "Bosque Navideño", en: "a snowy pine forest at dusk with a cozy cabin, strings of warm lights between the trees, a decorated tree and softly falling snow" },
-  { id: "forest", label: "Bosque Encantado", en: "an enchanted forest with giant glowing mushrooms, fireflies, a winding path and a tiny door in a tree trunk" },
-  { id: "kingdom", label: "Reino Encantado", en: "a fairytale kingdom with a tall castle on a hill, colorful banners, a stone bridge and a waterfall under a pink sunrise" },
-  { id: "farm", label: "La Granjita", en: "a cheerful little farm with a red barn, a windmill, sunflowers, and a friendly cow, hen and piglet in the foreground" },
-  { id: "ocean", label: "Fondo del Mar", en: "a magical underwater world with a coral city, rays of sunlight, a smiling turtle and schools of colorful fish" },
+  {
+    id: "christmas",
+    label: "Bosque Navideño",
+    en: "a snowy pine forest at dusk with a cozy cabin, strings of warm lights between the trees, a decorated tree and softly falling snow",
+  },
+  {
+    id: "forest",
+    label: "Bosque Encantado",
+    en: "an enchanted forest with giant glowing mushrooms, fireflies, a winding path and a tiny door in a tree trunk",
+  },
+  {
+    id: "kingdom",
+    label: "Reino Encantado",
+    en: "a fairytale kingdom with a tall castle on a hill, colorful banners, a stone bridge and a waterfall under a pink sunrise",
+  },
+  {
+    id: "farm",
+    label: "La Granjita",
+    en: "a cheerful little farm with a red barn, a windmill, sunflowers, and a friendly cow, hen and piglet in the foreground",
+  },
+  {
+    id: "ocean",
+    label: "Fondo del Mar",
+    en: "a magical underwater world with a coral city, rays of sunlight, a smiling turtle and schools of colorful fish",
+  },
 ];
 
 export const STUDIO_ASSETS: StudioAsset[] = [
