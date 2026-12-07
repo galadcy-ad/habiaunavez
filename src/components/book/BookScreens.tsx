@@ -5,7 +5,6 @@ import { BookViewer } from "./BookViewer";
 import { PREVIEW_ART_PAGES, PREVIEW_PAGES, type Book, type OrderView } from "@/lib/book-types";
 import { WaitingQuestions } from "@/components/book/WaitingQuestions";
 import { setBetaCode } from "@/lib/book-client";
-import { buildCheckoutUrl } from "@/lib/checkout-config";
 import { trackPixel, trackPixelOnce } from "@/lib/pixel";
 import { LegalFooter } from "@/components/legal/LegalPage";
 import { calculateOrderTotals, formatUsd, PRICING, type FunnelState } from "@/lib/funnel-data";
@@ -174,7 +173,7 @@ export function PreviewScreen({
 }) {
   const displayName = state.childName.trim() || "tu pequeño";
   const totals = calculateOrderTotals(true, order.extras, []);
-  const checkoutUrl = buildCheckoutUrl(order.orderId, order.email, order.extras);
+  const checkoutUrl = `/pago?pedido=${encodeURIComponent(order.orderId)}`;
   useEffect(() => {
     trackPixelOnce(`view_${order.orderId}`, "ViewContent", {
       content_name: "Vista previa del libro",

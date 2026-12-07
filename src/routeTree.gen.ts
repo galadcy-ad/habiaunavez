@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as EstudioRouteImport } from './routes/estudio'
 import { Route as MiLibroRouteImport } from './routes/mi-libro'
+import { Route as PagoRouteImport } from './routes/pago'
 import { Route as PedidosRouteImport } from './routes/pedidos'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as Pruebas_solo_pruebasRouteImport } from './routes/pruebas_solo_pruebas'
@@ -38,6 +39,11 @@ const EstudioRoute = EstudioRouteImport.update({
 const MiLibroRoute = MiLibroRouteImport.update({
   id: '/mi-libro',
   path: '/mi-libro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PagoRoute = PagoRouteImport.update({
+  id: '/pago',
+  path: '/pago',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PedidosRoute = PedidosRouteImport.update({
@@ -105,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/estudio': typeof EstudioRoute
   '/mi-libro': typeof MiLibroRoute
+  '/pago': typeof PagoRoute
   '/pedidos': typeof PedidosRoute
   '/privacidad': typeof PrivacidadRoute
   '/pruebas_solo_pruebas': typeof Pruebas_solo_pruebasRoute
@@ -122,6 +129,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/estudio': typeof EstudioRoute
   '/mi-libro': typeof MiLibroRoute
+  '/pago': typeof PagoRoute
   '/pedidos': typeof PedidosRoute
   '/privacidad': typeof PrivacidadRoute
   '/pruebas_solo_pruebas': typeof Pruebas_solo_pruebasRoute
@@ -140,6 +148,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/estudio': typeof EstudioRoute
   '/mi-libro': typeof MiLibroRoute
+  '/pago': typeof PagoRoute
   '/pedidos': typeof PedidosRoute
   '/privacidad': typeof PrivacidadRoute
   '/pruebas_solo_pruebas': typeof Pruebas_solo_pruebasRoute
@@ -159,6 +168,7 @@ export interface FileRouteTypes {
     | '/'
     | '/estudio'
     | '/mi-libro'
+    | '/pago'
     | '/pedidos'
     | '/privacidad'
     | '/pruebas_solo_pruebas'
@@ -176,6 +186,7 @@ export interface FileRouteTypes {
     | '/'
     | '/estudio'
     | '/mi-libro'
+    | '/pago'
     | '/pedidos'
     | '/privacidad'
     | '/pruebas_solo_pruebas'
@@ -193,6 +204,7 @@ export interface FileRouteTypes {
     | '/'
     | '/estudio'
     | '/mi-libro'
+    | '/pago'
     | '/pedidos'
     | '/privacidad'
     | '/pruebas_solo_pruebas'
@@ -211,6 +223,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   EstudioRoute: typeof EstudioRoute
   MiLibroRoute: typeof MiLibroRoute
+  PagoRoute: typeof PagoRoute
   PedidosRoute: typeof PedidosRoute
   PrivacidadRoute: typeof PrivacidadRoute
   Pruebas_solo_pruebasRoute: typeof Pruebas_solo_pruebasRoute
@@ -246,6 +259,13 @@ declare module '@tanstack/react-router' {
       path: '/mi-libro'
       fullPath: '/mi-libro'
       preLoaderRoute: typeof MiLibroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pago': {
+      id: '/pago'
+      path: '/pago'
+      fullPath: '/pago'
+      preLoaderRoute: typeof PagoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pedidos': {
@@ -339,6 +359,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   EstudioRoute: EstudioRoute,
   MiLibroRoute: MiLibroRoute,
+  PagoRoute: PagoRoute,
   PedidosRoute: PedidosRoute,
   PrivacidadRoute: PrivacidadRoute,
   Pruebas_solo_pruebasRoute: Pruebas_solo_pruebasRoute,

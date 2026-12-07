@@ -13,7 +13,7 @@ import {
   getSavedOrderName,
 } from "@/lib/book-client";
 import { HOLD_HOURS, type OrderView } from "@/lib/book-types";
-import { buildCheckoutUrl, orderPriceUsd } from "@/lib/checkout-config";
+import { orderPriceUsd } from "@/lib/checkout-config";
 import { trackPixel, trackPixelOnce } from "@/lib/pixel";
 import { WhatsAppButton } from "@/components/book/WhatsAppButton";
 import { timeLeft, WHATSAPP_DISPLAY } from "@/lib/contact";
@@ -288,7 +288,7 @@ function MyBook() {
             )}
             <p className="mt-5 animate-pulse text-sm font-semibold text-primary">Consultando…</p>
             <a
-              href={buildCheckoutUrl(view.order.orderId, view.order.email, view.order.extras)}
+              href={`/pago?pedido=${encodeURIComponent(view.order.orderId)}`}
               onClick={() =>
                 trackPixel("InitiateCheckout", {
                   value: orderPriceUsd(view.order.extras),
