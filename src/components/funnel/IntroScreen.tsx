@@ -7,9 +7,11 @@ import { formatUsd, loadSavedOrders, type SavedOrder } from "@/lib/funnel-data";
 
 interface IntroScreenProps {
   onStart: () => void;
+  /** Libro ya creado en este navegador y aún sin pagar: se ofrece retomarlo. */
+  resume?: { title: string; onResume: () => void } | undefined;
 }
 
-export function IntroScreen({ onStart }: IntroScreenProps) {
+export function IntroScreen({ onStart, resume }: IntroScreenProps) {
   const [ordersOpen, setOrdersOpen] = useState(false);
   const [lookupEmail, setLookupEmail] = useState("");
   const [searched, setSearched] = useState(false);
@@ -46,7 +48,8 @@ export function IntroScreen({ onStart }: IntroScreenProps) {
       </div>
 
       <p className="mt-5 text-[15px] leading-relaxed text-muted-foreground max-w-md">
-        Crea un libro ilustrado personalizado con el nombre, la personalidad y la apariencia de quien amas —{" "}
+        Crea un libro ilustrado personalizado con el nombre, la personalidad y la apariencia de
+        quien amas —{" "}
         <strong className="font-semibold text-foreground">
           hijo(a), nieto(a), sobrino(a) o ahijado(a).
         </strong>
@@ -60,6 +63,22 @@ export function IntroScreen({ onStart }: IntroScreenProps) {
         QUIERO CREAR EL LIBRO AHORA
       </button>
 
+      {resume && (
+        <div className="order-first mb-4 w-full rounded-2xl border-2 border-cta/40 bg-card p-4 text-center shadow-sm">
+          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+            Ya creaste un libro
+          </p>
+          <p className="mt-1 text-base font-bold text-foreground">&ldquo;{resume.title}&rdquo;</p>
+          <button
+            type="button"
+            onClick={resume.onResume}
+            className="cta-3d mt-3 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold uppercase tracking-wide cursor-pointer"
+          >
+            <BookOpen className="h-4 w-4" /> Ver mi libro
+          </button>
+        </div>
+      )}
+
       <div className="mt-3.5 inline-flex items-center gap-1.5 rounded-full bg-muted px-3.5 py-1.5 text-xs font-medium text-muted-foreground">
         <Clock className="h-3.5 w-3.5 text-foreground/70" />
         Toma solo 1 minuto responder
@@ -70,8 +89,8 @@ export function IntroScreen({ onStart }: IntroScreenProps) {
           <ShieldCheck className="h-5 w-5" />
         </div>
         <p className="text-xs leading-relaxed text-muted-foreground">
-          <strong className="font-semibold text-foreground">Satisfacción garantizada.</strong> Edita tu
-          librito como prefieras y deja cada detalle tal como lo imaginaste.
+          <strong className="font-semibold text-foreground">Satisfacción garantizada.</strong> Edita
+          tu librito como prefieras y deja cada detalle tal como lo imaginaste.
         </p>
       </div>
 
@@ -97,7 +116,8 @@ export function IntroScreen({ onStart }: IntroScreenProps) {
             </button>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            Ingresa el correo electrónico usado en la compra para consultar tus libros guardados aquí.
+            Ingresa el correo electrónico usado en la compra para consultar tus libros guardados
+            aquí.
           </p>
           <form onSubmit={handleLookup} className="mt-3 flex flex-col gap-2.5">
             <input
@@ -128,7 +148,9 @@ export function IntroScreen({ onStart }: IntroScreenProps) {
                         <BookOpen className="h-4 w-4 text-primary" />
                         {order.bookTitle}
                       </span>
-                      <span className="text-xs font-bold text-cta">{formatUsd(order.totalUsd)}</span>
+                      <span className="text-xs font-bold text-cta">
+                        {formatUsd(order.totalUsd)}
+                      </span>
                     </div>
                     <p className="mt-1 text-xs text-muted-foreground">
                       Pedido #{order.id} · Escenario: {order.scenarioLabel}

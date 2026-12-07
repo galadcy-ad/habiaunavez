@@ -82,6 +82,13 @@ export function toStoryRequest(state: FunnelState): StoryRequest {
 }
 
 const ORDER_ID_KEY = "habia_una_vez_order_id";
+const ORDER_NAME_KEY = "habia_una_vez_order_name";
+
+/** Nombre del niño del último libro creado en este navegador. */
+export function getSavedOrderName(): string {
+  if (typeof window === "undefined") return "";
+  return window.localStorage.getItem(ORDER_NAME_KEY) ?? "";
+}
 
 export function getSavedOrderId(): string {
   if (typeof window === "undefined") return "";
@@ -97,6 +104,7 @@ export async function createOrder(state: FunnelState): Promise<OrderView> {
   };
   const order = await postJson<OrderView>("/api/story", body);
   window.localStorage.setItem(ORDER_ID_KEY, order.orderId);
+  window.localStorage.setItem(ORDER_NAME_KEY, state.childName.trim());
   return order;
 }
 

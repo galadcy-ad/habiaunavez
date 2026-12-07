@@ -12,7 +12,7 @@ export function checkBetaAccess(request: Request): Response | null {
   return Response.json({ error: "beta_code_required" }, { status: 401 });
 }
 
-const STORIES_PER_DAY = 6;
+const STORIES_PER_DAY = 3;
 
 /** Limita cuántos cuentos puede pedir una misma conexión por día, para cuidar el gasto en IA. */
 export async function checkStoryLimit(request: Request): Promise<Response | null> {

@@ -11,6 +11,9 @@ import {
   BetaCodeRequiredError,
   createOrder,
   DailyLimitError,
+  fetchOrderById,
+  getSavedOrderId,
+  getSavedOrderName,
   RequestFailedError,
   generateImages,
   previewImageKeys,
@@ -64,6 +67,28 @@ function HabiaUnaVezFunnel() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [screen]);
+
+  // Si este navegador ya creó un libro sin pagar, se ofrece retomarlo en vez de crear otro.
+  const [savedOrder, setSavedOrder] = useState<OrderView | null>(null);
+  useEffect(() => {
+    const savedId = getSavedOrderId();
+    if (!savedId) return;
+    fetchOrderById(savedId)
+      .then((found) => {
+        if (found && !found.paid) setSavedOrder(found);
+      })
+      .catch(() => undefined);
+  }, []);
+
+  const resumeSavedOrder = useCallback(() => {
+    if (!savedOrder) return;
+    orderRef.current = savedOrder;
+    imagesRef.current = savedOrder.images;
+    setOrder(savedOrder);
+    setImages(savedOrder.images);
+    setState((prev) => ({ ...prev, childName: prev.childName || getSavedOrderName() }));
+    setScreen("loading");
+  }, [savedOrder]);
 
   const handleUpdate = useCallback((patch: Partial<FunnelState>) => {
     setState((prev) => ({ ...prev, ...patch }));
@@ -127,7 +152,14 @@ function HabiaUnaVezFunnel() {
     <main className="funnel-bg min-h-screen w-full px-4 py-6 sm:py-10 flex justify-center">
       <div className="w-full max-w-[460px]">
         {screen === "intro" && (
-          <IntroScreen onStart={() => handleNavigate(SHOW_SOCIAL_PROOF ? "social" : "step-1")} />
+          <IntroScreen
+            onStart={() => handleNavigate(SHOW_SOCIAL_PROOF ? "social" : "step-1")}
+            resume={
+              savedOrder
+                ? { title: savedOrder.book.titleEs, onResume: resumeSavedOrder }
+                : undefined
+            }
+          />
         )}
         {screen === "social" && <SocialProofScreen onContinue={() => handleNavigate("step-1")} />}
         {(screen === "step-1" ||

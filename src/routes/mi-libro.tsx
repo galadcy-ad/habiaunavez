@@ -44,6 +44,12 @@ function MyBook() {
   const [searching, setSearching] = useState(false);
   const imagesRef = useRef<Record<string, string>>({});
   const runningRef = useRef(false);
+  // Hotmart trae aquí al comprador con ?estado=aprobado o ?estado=pendiente.
+  const [arrival, setArrival] = useState<"" | "aprobado" | "pendiente">("");
+  useEffect(() => {
+    const estado = new URLSearchParams(window.location.search).get("estado");
+    if (estado === "aprobado" || estado === "pendiente") setArrival(estado);
+  }, []);
 
   /** Termina de ilustrar un libro pagado y lo muestra. */
   const openBook = useCallback(async (order: OrderView) => {
@@ -135,6 +141,25 @@ function MyBook() {
     <Shell>
       <div className="animate-step-in flex flex-col items-center text-center">
         <BrandHeader compact />
+
+        {arrival === "aprobado" && (
+          <div className="mt-5 w-full rounded-2xl border-2 border-primary/35 bg-primary/10 p-4">
+            <p className="text-lg font-bold text-foreground">¡Gracias por tu compra!</p>
+            <p className="mt-1 text-sm font-semibold text-foreground/85">
+              Tu pago ha sido aprobado. Tu libro se termina de crear aquí y podrás descargarlo en
+              PDF.
+            </p>
+          </div>
+        )}
+        {arrival === "pendiente" && (
+          <div className="mt-5 w-full rounded-2xl border-2 border-warm-border bg-warm-surface p-4">
+            <p className="text-lg font-bold text-foreground">¡Gracias! Recibimos tu pedido.</p>
+            <p className="mt-1 text-sm font-semibold text-foreground/85">
+              Tu libro se libera apenas se confirme tu pago. Cuando pagues, vuelve a esta página con
+              el correo de tu compra y podrás descargarlo en PDF.
+            </p>
+          </div>
+        )}
 
         {view.kind === "loading" && (
           <p className="mt-8 animate-pulse text-sm font-semibold text-muted-foreground">
