@@ -64,6 +64,8 @@ export const PREVIEW_PAGES = 2;
 export const PREVIEW_ART_PAGES = 1;
 /** Todas las historias tienen el mismo número de páginas. */
 export const BOOK_PAGES = 15;
+/** Horas que un libro sin pagar queda reservado. */
+export const HOLD_HOURS = 4;
 
 export function pageCountForAge(_ageRange: string): number {
   return BOOK_PAGES;
@@ -79,6 +81,10 @@ export interface OrderView {
   coloring: boolean;
   book: Book;
   images: Record<string, string>;
+  /** Solo en pedidos sin pagar: hasta cuándo queda reservado el libro (ISO). */
+  expiresAt?: string;
+  /** true si la reserva venció: el libro no se muestra hasta que se pague o se dé más tiempo. */
+  expired?: boolean;
 }
 
 export interface CreateOrderRequest {
@@ -100,4 +106,6 @@ export interface OrderSummary {
   pages: number;
   imagesReady: number;
   transaction: string;
+  /** Hasta cuándo queda reservado un pedido sin pagar (ISO). */
+  expiresAt: string;
 }

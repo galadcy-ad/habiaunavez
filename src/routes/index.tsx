@@ -81,7 +81,7 @@ function HabiaUnaVezFunnel() {
   }, []);
 
   const resumeSavedOrder = useCallback(() => {
-    if (!savedOrder) return;
+    if (!savedOrder || savedOrder.expired) return;
     orderRef.current = savedOrder;
     imagesRef.current = savedOrder.images;
     setOrder(savedOrder);
@@ -156,7 +156,12 @@ function HabiaUnaVezFunnel() {
             onStart={() => handleNavigate(SHOW_SOCIAL_PROOF ? "social" : "step-1")}
             resume={
               savedOrder
-                ? { title: savedOrder.book.titleEs, onResume: resumeSavedOrder }
+                ? {
+                    title: savedOrder.book.titleEs,
+                    expired: savedOrder.expired === true,
+                    childName: getSavedOrderName(),
+                    onResume: resumeSavedOrder,
+                  }
                 : undefined
             }
           />

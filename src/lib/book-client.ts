@@ -206,3 +206,11 @@ export async function fetchAllOrders(): Promise<OrderSummary[]> {
   const result = await postJson<{ orders: OrderSummary[] }>("/api/admin/orders", {});
   return result.orders;
 }
+
+/** Página interna: da 24 horas más de reserva a un pedido sin pagar. */
+export async function extendOrderHold(orderId: string): Promise<OrderSummary[]> {
+  const result = await postJson<{ orders: OrderSummary[] }>("/api/admin/orders", {
+    extend: orderId,
+  });
+  return result.orders;
+}

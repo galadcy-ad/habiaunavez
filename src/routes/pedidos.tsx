@@ -5,6 +5,7 @@ import { BookViewer } from "@/components/book/BookViewer";
 import { BrandHeader } from "@/components/funnel/BrandHeader";
 import {
   BetaCodeRequiredError,
+  extendOrderHold,
   fetchAllOrders,
   fetchOrderById,
   getBetaCode,
@@ -230,6 +231,21 @@ function Orders() {
                       {order.pages} páginas
                       {order.transaction ? ` · Hotmart ${order.transaction}` : ""}
                     </p>
+                    {!order.paid && (
+                      <p className="mt-0.5 text-[11px] font-semibold text-muted-foreground">
+                        {new Date(order.expiresAt).getTime() < Date.now()
+                          ? "Reserva vencida"
+                          : `Reservado hasta ${formatDate(order.expiresAt)}`}{" "}
+                        ·{" "}
+                        <button
+                          type="button"
+                          onClick={() => void extendOrderHold(order.orderId).then(setOrders)}
+                          className="font-bold text-primary underline underline-offset-2 cursor-pointer"
+                        >
+                          Dar 24 h más
+                        </button>
+                      </p>
+                    )}
                   </div>
                   <span
                     className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${

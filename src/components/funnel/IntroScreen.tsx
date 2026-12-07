@@ -3,12 +3,14 @@ import { Clock, Gift, ShieldCheck, BookOpen, X } from "lucide-react";
 import heroShowcase from "@/assets/hero-book-showcase.png";
 import { LegalFooter } from "@/components/legal/LegalPage";
 import { BrandHeader } from "./BrandHeader";
+import { WhatsAppButton } from "@/components/book/WhatsAppButton";
+import { HOLD_HOURS } from "@/lib/book-types";
 import { formatUsd, loadSavedOrders, type SavedOrder } from "@/lib/funnel-data";
 
 interface IntroScreenProps {
   onStart: () => void;
   /** Libro ya creado en este navegador y aún sin pagar: se ofrece retomarlo. */
-  resume?: { title: string; onResume: () => void } | undefined;
+  resume?: { title: string; expired: boolean; childName: string; onResume: () => void } | undefined;
 }
 
 export function IntroScreen({ onStart, resume }: IntroScreenProps) {
@@ -69,13 +71,25 @@ export function IntroScreen({ onStart, resume }: IntroScreenProps) {
             Ya creaste un libro
           </p>
           <p className="mt-1 text-base font-bold text-foreground">&ldquo;{resume.title}&rdquo;</p>
-          <button
-            type="button"
-            onClick={resume.onResume}
-            className="cta-3d mt-3 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold uppercase tracking-wide cursor-pointer"
-          >
-            <BookOpen className="h-4 w-4" /> Ver mi libro
-          </button>
+          {resume.expired ? (
+            <>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Su reserva de {HOLD_HOURS} horas venció. Escríbenos y te damos más tiempo.
+              </p>
+              <WhatsAppButton
+                label="Recuperar mi libro por WhatsApp"
+                message={`Hola, quiero más tiempo para el libro de ${resume.childName || "mi niño"}`}
+              />
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={resume.onResume}
+              className="cta-3d mt-3 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold uppercase tracking-wide cursor-pointer"
+            >
+              <BookOpen className="h-4 w-4" /> Ver mi libro
+            </button>
+          )}
         </div>
       )}
 

@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import {
+  HOLD_HOURS,
   PREVIEW_ART_PAGES,
   PREVIEW_PAGES,
   type Book,
@@ -22,6 +23,8 @@ export interface Order {
   /** Extras cubiertos por la oferta que se pagó. */
   paidExtras: string[];
   transaction?: string;
+  /** Reserva extendida a mano desde la página de pedidos (ISO). */
+  holdUntil?: string;
 }
 
 interface PendingPayment {
@@ -145,6 +148,8 @@ export function entitlement(order: Order, beta: boolean): { paid: boolean; color
 /** ¿Se puede generar o ver esta imagen del libro? */
 export function canAccessImage(order: Order, key: string, beta: boolean): boolean {
   const access = entitlement(order, beta);
+  // Reserva vencida y sin pagar: no se muestran ni se generan imágenes.
+  if (!access.paid && new Date(holdExpiry(order)).getTime() < Date.now()) return false;
   if (key === "cover") return true;
   if (/^\d+$/.test(key)) {
     const index = Number(key);
@@ -157,8 +162,47 @@ export function canAccessImage(order: Order, key: string, beta: boolean): boolea
 }
 
 /** Vista del pedido para el navegador: sin pago solo se envían las páginas de muestra. */
+/** Hasta cuándo queda reservado un pedido sin pagar. */
+export function holdExpiry(order: Order): string {
+  const base = new Date(order.createdAt).getTime() + HOLD_HOURS * 3600_000;
+  const extended = order.holdUntil ? new Date(order.holdUntil).getTime() : 0;
+  return new Date(Math.max(base, extended)).toISOString();
+}
+
+/** Da más tiempo de reserva a un pedido sin pagar. */
+export async function extendHold(id: string, hours: number): Promise<Order | null> {
+  const order = await getOrder(id);
+  if (!order) return null;
+  order.holdUntil = new Date(Date.now() + hours * 3600_000).toISOString();
+  await setJson(orderKey(order.id), order);
+  return order;
+}
+
 export async function toOrderView(order: Order, beta: boolean): Promise<OrderView> {
   const access = entitlement(order, beta);
+  if (!access.paid) {
+    const expiresAt = holdExpiry(order);
+    if (new Date(expiresAt).getTime() < Date.now()) {
+      // Reserva vencida: no se entrega el contenido, solo el título para reconocer el pedido.
+      return {
+        orderId: order.id,
+        email: order.email,
+        extras: order.extras,
+        paid: false,
+        coloring: false,
+        book: {
+          ...order.book,
+          pages: order.book.pages.map(() => ({ textEs: "", textEn: "", scene: "" })),
+          characterSheet: "",
+          supportingCast: "",
+          coverScene: "",
+        },
+        images: {},
+        expiresAt,
+        expired: true,
+      };
+    }
+  }
   const images = await getOrderImages(order.id);
   const visible = Object.fromEntries(
     Object.entries(images).filter(([key]) => canAccessImage(order, key, beta)),
@@ -179,6 +223,7 @@ export async function toOrderView(order: Order, beta: boolean): Promise<OrderVie
     coloring: access.coloring,
     book: { ...book, characterSheet: "", supportingCast: "", coverScene: "" },
     images: visible,
+    ...(access.paid ? {} : { expiresAt: holdExpiry(order) }),
   };
 }
 
@@ -207,5 +252,6 @@ export async function listOrders(limit = 300): Promise<OrderSummary[]> {
     pages: order.book.pages.length,
     imagesReady: counts[index] ?? 0,
     transaction: order.transaction ?? "",
+    expiresAt: holdExpiry(order),
   }));
 }

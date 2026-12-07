@@ -11,7 +11,12 @@ import {
 import { STUDIO_ASSETS, type StudioAsset } from "@/lib/studio-assets";
 
 export const Route = createFileRoute("/estudio")({
-  head: () => ({ meta: [{ title: "Estudio de imágenes — Había una vez" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({
+    meta: [
+      { title: "Estudio de imágenes — Había una vez" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
   component: Studio,
 });
 
@@ -79,8 +84,8 @@ function Studio() {
       <div className="mx-auto w-full max-w-5xl">
         <h1 className="text-2xl font-bold text-foreground">Estudio de imágenes</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Genera las imágenes del quiz. Si alguna no te gusta, tócala para rehacerla. Al final descarga
-          el ZIP.
+          Genera las imágenes del quiz. Si alguna no te gusta, tócala para rehacerla. Al final
+          descarga el ZIP.
         </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -127,7 +132,11 @@ function Studio() {
             >
               <div className="flex aspect-square w-full items-center justify-center bg-muted text-xs text-muted-foreground">
                 {images[asset.file] && !busy[asset.file] ? (
-                  <img src={images[asset.file]} alt={asset.label} className="h-full w-full object-cover" />
+                  <img
+                    src={images[asset.file]}
+                    alt={asset.label}
+                    className="h-full w-full object-cover"
+                  />
                 ) : busy[asset.file] ? (
                   "Generando…"
                 ) : failed[asset.file] ? (

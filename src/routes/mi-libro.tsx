@@ -10,10 +10,13 @@ import {
   getBetaCode,
   generateImages,
   getSavedOrderId,
+  getSavedOrderName,
 } from "@/lib/book-client";
-import type { OrderView } from "@/lib/book-types";
+import { HOLD_HOURS, type OrderView } from "@/lib/book-types";
 import { buildCheckoutUrl, orderPriceUsd } from "@/lib/checkout-config";
 import { trackPixel, trackPixelOnce } from "@/lib/pixel";
+import { WhatsAppButton } from "@/components/book/WhatsAppButton";
+import { timeLeft, WHATSAPP_DISPLAY } from "@/lib/contact";
 
 export const Route = createFileRoute("/mi-libro")({
   head: () => ({
@@ -46,7 +49,9 @@ function MyBook() {
   const runningRef = useRef(false);
   // Hotmart trae aquí al comprador con ?estado=aprobado o ?estado=pendiente.
   const [arrival, setArrival] = useState<"" | "aprobado" | "pendiente">("");
+  const [childName, setChildName] = useState("");
   useEffect(() => {
+    setChildName(getSavedOrderName());
     const estado = new URLSearchParams(window.location.search).get("estado");
     if (estado === "aprobado" || estado === "pendiente") setArrival(estado);
   }, []);
@@ -153,10 +158,22 @@ function MyBook() {
         )}
         {arrival === "pendiente" && (
           <div className="mt-5 w-full rounded-2xl border-2 border-warm-border bg-warm-surface p-4">
-            <p className="text-lg font-bold text-foreground">¡Gracias! Recibimos tu pedido.</p>
+            <p className="text-lg font-bold text-foreground">¡Gracias! Tu libro ya está creado.</p>
             <p className="mt-1 text-sm font-semibold text-foreground/85">
-              Tu libro se libera apenas se confirme tu pago. Cuando pagues, vuelve a esta página con
-              el correo de tu compra y podrás descargarlo en PDF.
+              Solo falta tu pago. Apenas se confirme, tu libro se libera y podrás descargarlo en PDF
+              desde esta página con el correo de tu compra.
+            </p>
+            <p className="mt-3 text-sm text-foreground/85">
+              ¿Pagas en efectivo o tienes una pregunta? Escríbenos por WhatsApp y envíanos tu
+              comprobante para confirmar tu pago más rápido.
+            </p>
+            <WhatsAppButton
+              label={`Escribir por WhatsApp (${WHATSAPP_DISPLAY})`}
+              message={`Hola, voy a hacer el pago en efectivo del libro de ${childName || "mi niño"}`}
+            />
+            <p className="mt-3 text-xs font-semibold text-foreground/75">
+              Guardamos tu libro reservado por {HOLD_HOURS} horas. Después deja de estar disponible,
+              salvo que nos pidas más tiempo por WhatsApp.
             </p>
           </div>
         )}
@@ -251,6 +268,24 @@ function MyBook() {
               &ldquo;{view.order.book.titleEs}&rdquo; se abrirá aquí solo apenas Hotmart confirme el
               pago. Suele tardar menos de un minuto.
             </p>
+            {view.order.expired ? (
+              <div className="mt-4 w-full rounded-2xl border border-border bg-card p-4">
+                <p className="text-sm font-semibold text-foreground">
+                  La reserva de {HOLD_HOURS} horas de este libro ya venció. Si pagas ahora se libera
+                  igual, o escríbenos por WhatsApp para pedir más tiempo.
+                </p>
+                <WhatsAppButton
+                  label="Pedir más tiempo por WhatsApp"
+                  message={`Hola, quiero más tiempo para el libro de ${childName || "mi niño"}`}
+                />
+              </div>
+            ) : (
+              timeLeft(view.order.expiresAt) && (
+                <p className="mt-3 text-xs font-semibold text-foreground/75">
+                  Tu libro queda reservado por {timeLeft(view.order.expiresAt)} más.
+                </p>
+              )
+            )}
             <p className="mt-5 animate-pulse text-sm font-semibold text-primary">Consultando…</p>
             <a
               href={buildCheckoutUrl(view.order.orderId, view.order.email, view.order.extras)}
