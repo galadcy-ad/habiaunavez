@@ -92,29 +92,50 @@ function onlyDigits(value: string): string {
   return value.replace(/\D/g, "");
 }
 
+/** Portafolios fijos (los de un token de usuario del sistema no aparecen en me/businesses). */
+const DEFAULT_BUSINESS_IDS = ["1239678113500246"];
+
+function configuredBusinessIds(): string[] {
+  const fromEnv = (process.env["META_BUSINESS_IDS"] ?? "")
+    .split(",")
+    .map(onlyDigits)
+    .filter(Boolean);
+  return fromEnv.length ? fromEnv : DEFAULT_BUSINESS_IDS;
+}
+
+async function businessAccounts(business: string): Promise<Json[]> {
+  const params = { fields: ACCOUNT_FIELDS, limit: "100" };
+  const [owned, client] = await Promise.all([
+    graphAll(`${business}/owned_ad_accounts`, params).catch(() => [] as Json[]),
+    graphAll(`${business}/client_ad_accounts`, params).catch(() => [] as Json[]),
+  ]);
+  return [...owned, ...client];
+}
+
 export async function loadOptions(businessId: string, accountId: string): Promise<DashOptions> {
   if (!hasMetaToken()) return demoOptions();
   const businessRows = await graphAll("me/businesses", { fields: "id,name", limit: "100" }).catch(
-    (error: unknown) => {
-      if (error instanceof MetaError && error.code === "meta_permission") return [] as Json[];
-      throw error;
-    },
+    () => [] as Json[],
   );
   const businesses: DashBusiness[] = businessRows.map((row) => ({
     id: String(row["id"]),
     name: String(row["name"] ?? "Sin nombre"),
   }));
+  for (const id of configuredBusinessIds()) {
+    if (businesses.some((item) => item.id === id)) continue;
+    const info = await graph(id, { fields: "name" }).catch(() => null);
+    businesses.push({ id, name: info ? String(info["name"] ?? id) : `Portafolio ${id}` });
+  }
   const business = onlyDigits(businessId);
   let accountRows: Json[];
   if (business) {
-    const params = { fields: ACCOUNT_FIELDS, limit: "100" };
-    const [owned, client] = await Promise.all([
-      graphAll(`${business}/owned_ad_accounts`, params),
-      graphAll(`${business}/client_ad_accounts`, params).catch(() => [] as Json[]),
-    ]);
-    accountRows = [...owned, ...client];
+    accountRows = await businessAccounts(business);
   } else {
-    accountRows = await graphAll("me/adaccounts", { fields: ACCOUNT_FIELDS, limit: "100" });
+    accountRows = await graphAll("me/adaccounts", { fields: ACCOUNT_FIELDS, limit: "100" }).catch(
+      () => [] as Json[],
+    );
+    const lists = await Promise.all(businesses.map((item) => businessAccounts(item.id)));
+    accountRows.push(...lists.flat());
   }
   const seen = new Set<string>();
   const accounts = accountRows
