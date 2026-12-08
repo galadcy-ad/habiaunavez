@@ -30,9 +30,12 @@ export function hasMetaToken(): boolean {
   return Boolean(process.env["META_ACCESS_TOKEN"]);
 }
 
+/** Versión de la API de Meta. Sin versión en la URL, Meta usa la de la app, que puede estar vencida. */
+const DEFAULT_API_VERSION = "v26.0";
+
 function baseUrl(): string {
-  const version = process.env["META_API_VERSION"];
-  return version ? `https://graph.facebook.com/${version}` : "https://graph.facebook.com";
+  const version = process.env["META_API_VERSION"] || DEFAULT_API_VERSION;
+  return `https://graph.facebook.com/${version}`;
 }
 
 async function graph(path: string, params: Record<string, string> = {}): Promise<Json> {
