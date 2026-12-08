@@ -395,6 +395,192 @@ function addMetrics(a: Metrics, b: Metrics): Metrics {
   return sum;
 }
 
+// ---------- Datos por anuncio y día (dashboard-2) ----------
+
+type ReachPair = { current: number; previous: number };
+
+/** Filas por anuncio y día, más audiencia, países, alcance real y miniaturas. Solo lectura. */
+export async function loadAdRows(accountId: string, since: string, until: string): Promise<Json> {
+  if (!isDate(since) || !isDate(until) || since > until) {
+    throw new MetaError("Rango de fechas inválido", "bad_range");
+  }
+  if (!hasMetaToken()) return { demo: true };
+  const account = onlyDigits(accountId);
+  if (!account) throw new MetaError("Falta la cuenta publicitaria", "account_missing");
+  const days = Math.round((Date.parse(until) - Date.parse(since)) / DAY) + 1;
+  if (days > 93) throw new MetaError("El rango máximo es de 93 días", "bad_range");
+  const previousUntil = shiftDate(since, -1);
+  const previousSince = shiftDate(previousUntil, -(days - 1));
+  const range = (from: string, to: string) => JSON.stringify({ since: from, until: to });
+  const path = `act_${account}/insights`;
+  const current = range(since, until);
+  const previous = range(previousSince, previousUntil);
+  const quiet = () => [] as Json[];
+
+  const [daily, ageGender, regions, countries, accNow, accPrev, campNow, campPrev, ads] =
+    await Promise.all([
+      graphAll(
+        path,
+        {
+          fields: `campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,objective,${METRIC_FIELDS}`,
+          time_range: range(previousSince, until),
+          time_increment: "1",
+          level: "ad",
+          limit: "500",
+        },
+        30,
+      ),
+      graphAll(path, {
+        fields: "reach",
+        time_range: current,
+        breakdowns: "age,gender",
+        limit: "200",
+      }).catch(quiet),
+      graphAll(path, {
+        fields: "reach",
+        time_range: current,
+        breakdowns: "region",
+        limit: "500",
+      }).catch(quiet),
+      graphAll(path, {
+        fields: "reach",
+        time_range: current,
+        breakdowns: "country",
+        limit: "300",
+      }).catch(quiet),
+      graphAll(path, { fields: "reach", time_range: current }, 1).catch(quiet),
+      graphAll(path, { fields: "reach", time_range: previous }, 1).catch(quiet),
+      graphAll(path, {
+        fields: "campaign_id,reach",
+        time_range: current,
+        level: "campaign",
+        limit: "500",
+      }).catch(quiet),
+      graphAll(path, {
+        fields: "campaign_id,reach",
+        time_range: previous,
+        level: "campaign",
+        limit: "500",
+      }).catch(quiet),
+      graphAll(
+        `act_${account}/ads`,
+        { fields: "id,creative{thumbnail_url}", limit: "200" },
+        5,
+      ).catch(quiet),
+    ]);
+
+  const rows = daily.map((row) => {
+    const metrics = toMetrics(row);
+    const actions = actionMap(row["actions"]);
+    return {
+      date: String(row["date_start"]),
+      adId: String(row["ad_id"]),
+      ad: String(row["ad_name"] ?? ""),
+      adsetId: String(row["adset_id"]),
+      adset: String(row["adset_name"] ?? ""),
+      campaignId: String(row["campaign_id"]),
+      campaign: String(row["campaign_name"] ?? ""),
+      objective: String(row["objective"] ?? ""),
+      spend: metrics.spend,
+      impressions: metrics.impressions,
+      reach: metrics.reach,
+      clicks: metrics.clicks,
+      linkClicks: metrics.linkClicks,
+      landingViews: metrics.landingViews,
+      addToCart: metrics.addToCart,
+      checkouts: metrics.checkouts,
+      purchases: metrics.purchases,
+      purchaseValue: metrics.purchaseValue,
+      messages: metrics.messages,
+      firstReplies: metrics.firstReplies,
+      leadFormOpens: 0,
+      leads: metrics.leads,
+      appointments: firstOf(actions, [
+        "schedule_total",
+        "offsite_conversion.fb_pixel_schedule",
+        "schedule_website",
+      ]),
+      engagement: metrics.engagement,
+      videoPlays: metrics.videoPlays,
+      video25: metrics.video25,
+      video75: metrics.video75,
+    };
+  });
+
+  const gender: Record<string, number> = {};
+  const age: Record<string, number> = {};
+  let audience = 0;
+  for (const row of ageGender) {
+    const reach = Number(row["reach"]) || 0;
+    const g = String(row["gender"] ?? "unknown");
+    const a = String(row["age"] ?? "?");
+    gender[g] = (gender[g] ?? 0) + reach;
+    age[a] = (age[a] ?? 0) + reach;
+    audience += reach;
+  }
+  const percent = (map: Record<string, number>) =>
+    Object.fromEntries(
+      Object.entries(map).map(([key, value]) => [
+        key,
+        audience ? Math.round((value / audience) * 1000) / 10 : 0,
+      ]),
+    );
+
+  const campaignReach: Record<string, ReachPair> = {};
+  for (const row of campNow) {
+    campaignReach[String(row["campaign_id"])] = { current: Number(row["reach"]) || 0, previous: 0 };
+  }
+  for (const row of campPrev) {
+    const id = String(row["campaign_id"]);
+    campaignReach[id] = {
+      current: campaignReach[id]?.current ?? 0,
+      previous: Number(row["reach"]) || 0,
+    };
+  }
+  const thumbs: Record<string, string> = {};
+  for (const ad of ads) {
+    const url = ((ad["creative"] ?? {}) as Json)["thumbnail_url"];
+    if (url) thumbs[String(ad["id"])] = String(url);
+  }
+
+  return {
+    demo: false,
+    since,
+    until,
+    previousSince,
+    previousUntil,
+    rows,
+    breakdown: audience
+      ? {
+          gender: percent(gender),
+          age: Object.fromEntries(
+            Object.entries(percent(age)).sort(([a], [b]) => a.localeCompare(b)),
+          ),
+          regions: regions
+            .map((row) => ({
+              region: String(row["region"] ?? "?"),
+              reach: Number(row["reach"]) || 0,
+            }))
+            .sort((a, b) => b.reach - a.reach)
+            .slice(0, 12),
+          countries: countries.map((row) => ({
+            code: String(row["country"] ?? ""),
+            reach: Number(row["reach"]) || 0,
+          })),
+        }
+      : null,
+    reach: {
+      account: {
+        current: Number(accNow[0]?.["reach"]) || 0,
+        previous: Number(accPrev[0]?.["reach"]) || 0,
+      },
+      campaigns: campaignReach,
+    },
+    thumbs,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 // ---------- Datos de ejemplo (solo cuando no hay token) ----------
 
 function demoOptions(): DashOptions {

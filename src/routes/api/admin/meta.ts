@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { hasBetaAccess } from "@/server/access";
-import { loadOptions, loadReport, MetaError } from "@/server/meta";
+import { loadAdRows, loadOptions, loadReport, MetaError } from "@/server/meta";
 import type { DashLevel } from "@/lib/dashboard-types";
 
 type Body = {
@@ -25,6 +25,15 @@ export const Route = createFileRoute("/api/admin/meta")({
         }
         const body = (await request.json().catch(() => ({}))) as Body;
         try {
+          if (body.action === "adrows") {
+            return Response.json(
+              await loadAdRows(
+                String(body.accountId ?? ""),
+                String(body.since ?? ""),
+                String(body.until ?? ""),
+              ),
+            );
+          }
           if (body.action === "report") {
             const level = LEVELS.includes(body.level as DashLevel)
               ? (body.level as DashLevel)

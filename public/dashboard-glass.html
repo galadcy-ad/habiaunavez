@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Informe Meta Ads | GALADCY</title>
+<meta name="robots" content="noindex" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script>
+/* =====================================================================
+   1. DATOS
+   ---------------------------------------------------------------------
+   Todo lo que muestra el dashboard sale de este objeto. Para conectarlo
+   a la API de Meta, reemplaza:
+   - data.portfolios  → /me/businesses + /{business}/owned_ad_accounts +
+                        /act_{id}/campaigns, /adsets, /ads (con thumbnail_url)
+   - data.rows        → /act_{id}/insights?level=ad&time_increment=1
+                        (una fila por anuncio y día, con los campos de abajo)
+   - data.breakdowns  → /act_{id}/insights con breakdowns=age,gender y region
+   Los datos de ejemplo son ficticios. Las filas diarias se generan con una
+   semilla fija (función demoRows) para no escribir miles de líneas a mano.
+   ===================================================================== */
+const data = {
+  agency: "GALADCY",
+  /* Portafolio → cuentas → campañas → conjuntos → anuncios.
+     objective usa los nombres de Meta (OUTCOME_*). MESSAGES y APPOINTMENTS
+     marcan campañas de mensajes y de citas (en Meta salen por destino u optimización).
+     goals: metas por cuenta (costo por resultado, CPC e interacciones). Sin meta → null. */
+  portfolios: [
+    {
+      id: "p1", name: "Portafolio Demo 1",
+      accounts: [
+        {
+          id: "a1", name: "Cuenta Demo A", currency: "USD",
+          goals: { costPerResult: 0.35, cpc: 0.12, interactions: 6000 },
+          campaigns: [
+            { id: "c1", name: "Campaña A", objective: "MESSAGES", adsets: [
+              { id: "s1", name: "Conjunto A1", ads: [{ id: "ad1", name: "Anuncio 1" }, { id: "ad2", name: "Anuncio 2" }, { id: "ad3", name: "Anuncio 3" }] },
+              { id: "s2", name: "Conjunto A2", ads: [{ id: "ad4", name: "Anuncio 4" }, { id: "ad5", name: "Anuncio 5" }] },
+            ] },
+            { id: "c2", name: "Campaña B", objective: "OUTCOME_SALES", adsets: [
+              { id: "s3", name: "Conjunto B1", ads: [{ id: "ad6", name: "Anuncio 6" }, { id: "ad7", name: "Anuncio 7" }] },
+              { id: "s4", name: "Conjunto B2", ads: [{ id: "ad8", name: "Anuncio 8" }] },
+            ] },
+          ],
+        },
+        {
+          id: "a2", name: "Cuenta Demo B", currency: "USD",
+          goals: { costPerResult: 2.5, cpc: 0.2, interactions: 4000 },
+          campaigns: [
+            { id: "c3", name: "Campaña C", objective: "OUTCOME_LEADS", adsets: [
+              { id: "s5", name: "Conjunto C1", ads: [{ id: "ad9", name: "Anuncio 9" }, { id: "ad10", name: "Anuncio 10" }] },
+              { id: "s6", name: "Conjunto C2", ads: [{ id: "ad11", name: "Anuncio 11" }] },
+            ] },
+            { id: "c4", name: "Campaña D", objective: "APPOINTMENTS", adsets: [
+              { id: "s7", name: "Conjunto D1", ads: [{ id: "ad12", name: "Anuncio 12" }, { id: "ad13", name: "Anuncio 13" }] },
+            ] },
+          ],
+        },
+      ],
+    },
+    {
+      id: "p2", name: "Portafolio Demo 2",
+      accounts: [
+        {
+          id: "a3", name: "Cuenta Demo C", currency: "MXN",
+          goals: { costPerResult: 1.8, cpc: 2.2, interactions: 12000 },
+          campaigns: [
+            { id: "c5", name: "Campaña E", objective: "OUTCOME_TRAFFIC", adsets: [
+              { id: "s8", name: "Conjunto E1", ads: [{ id: "ad14", name: "Anuncio 14" }, { id: "ad15", name: "Anuncio 15" }] },
+            ] },
+            { id: "c6", name: "Campaña F", objective: "OUTCOME_AWARENESS", adsets: [
+              { id: "s9", name: "Conjunto F1", ads: [{ id: "ad16", name: "Anuncio 16" }, { id: "ad17", name: "Anuncio 17" }] },
+            ] },
+          ],
+        },
+        {
+          id: "a4", name: "Cuenta Demo D", currency: "CLP",
+          goals: { costPerResult: null, cpc: null, interactions: null },
+          campaigns: [
+            { id: "c7", name: "Campaña G", objective: "OUTCOME_ENGAGEMENT", adsets: [
+              { id: "s10", name: "Conjunto G1", ads: [{ id: "ad18", name: "Anuncio 18" }, { id: "ad19", name: "Anuncio 19" }] },
+            ] },
+            { id: "c8", name: "Campaña H", objective: "OUTCOME_SALES", adsets: [
+              { id: "s11", name: "Conjunto H1", ads: [{ id: "ad20", name: "Anuncio 20" }, { id: "ad21", name: "Anuncio 21" }] },
+            ] },
+          ],
+        },
+      ],
+    },
+    {
+      id: "p3", name: "Portafolio Demo 3",
+      accounts: [
+        {
+          id: "a5", name: "Cuenta Demo E", currency: "USD",
+          goals: { costPerResult: 0.5, cpc: 0.15, interactions: 3000 },
+          campaigns: [
+            { id: "c9", name: "Campaña I", objective: "MESSAGES", adsets: [
+              { id: "s12", name: "Conjunto I1", ads: [{ id: "ad22", name: "Anuncio 22" }, { id: "ad23", name: "Anuncio 23" }] },
+            ] },
+            /* Campaña pausada hace más de 40 días: sirve para ver el estado vacío. */
+            { id: "c10", name: "Campaña J (pausada)", objective: "OUTCOME_LEADS", pausedDaysAgo: 40, adsets: [
+              { id: "s13", name: "Conjunto J1", ads: [{ id: "ad24", name: "Anuncio 24" }] },
+            ] },
+          ],
+        },
+      ],
+    },
+  ],
+  /* Desgloses por cuenta: género y edad en % del alcance; regiones con alcance. */
+  breakdowns: {
+    a1: { gender: { male: 62, female: 36.5, unknown: 1.5 }, age: { "18-24": 22, "25-34": 38, "35-44": 22, "45-54": 11, "55-64": 5, "65+": 2 },
+      regions: [
+        { country: "Ecuador", region: "Región Demo 1", reach: 9800 }, { country: "Ecuador", region: "Región Demo 2", reach: 7400 },
+        { country: "Ecuador", region: "Región Demo 3", reach: 4100 }, { country: "Colombia", region: "Región Demo 4", reach: 1900 },
+        { country: "Peru", region: "Región Demo 5", reach: 1200 } ] },
+    a2: { gender: { male: 41, female: 57, unknown: 2 }, age: { "18-24": 12, "25-34": 31, "35-44": 29, "45-54": 16, "55-64": 8, "65+": 4 },
+      regions: [
+        { country: "United States", region: "Región Demo 1", reach: 12400 }, { country: "United States", region: "Región Demo 2", reach: 8300 },
+        { country: "Mexico", region: "Región Demo 3", reach: 3100 }, { country: "Canada", region: "Región Demo 4", reach: 1500 } ] },
+    a3: { gender: { male: 48, female: 50, unknown: 2 }, age: { "18-24": 27, "25-34": 35, "35-44": 20, "45-54": 10, "55-64": 6, "65+": 2 },
+      regions: [
+        { country: "Mexico", region: "Región Demo 1", reach: 21000 }, { country: "Mexico", region: "Región Demo 2", reach: 15500 },
+        { country: "Mexico", region: "Región Demo 3", reach: 9000 }, { country: "Guatemala", region: "Región Demo 4", reach: 2400 } ] },
+    a4: { gender: { male: 55, female: 44, unknown: 1 }, age: { "18-24": 18, "25-34": 33, "35-44": 25, "45-54": 14, "55-64": 7, "65+": 3 },
+      regions: [
+        { country: "Chile", region: "Región Demo 1", reach: 18000 }, { country: "Chile", region: "Región Demo 2", reach: 6200 },
+        { country: "Argentina", region: "Región Demo 3", reach: 2900 } ] },
+    a5: { gender: { male: 70, female: 29, unknown: 1 }, age: { "18-24": 30, "25-34": 40, "35-44": 18, "45-54": 7, "55-64": 3, "65+": 2 },
+      regions: [ { country: "Spain", region: "Región Demo 1", reach: 5200 }, { country: "Spain", region: "Región Demo 2", reach: 3100 },
+        { country: "Portugal", region: "Región Demo 3", reach: 900 } ] },
+  },
+  rows: [], /* se llena con demoRows(); con la API, aquí van las filas de insights */
+};
+
+/* Genera filas diarias ficticias por anuncio para los últimos 90 días.
+   Formato de cada fila (igual al que se armaría con la API de Meta):
+   { date, adId, spend, impressions, reach, clicks, linkClicks, landingViews, addToCart,
+     checkouts, purchases, purchaseValue, messages, firstReplies, leadFormOpens, leads,
+     appointments, engagement, videoPlays, video25, video75 } */
+function demoRows() {
+  let seed = 20261207;
+  const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+  const scale = { USD: 1, MXN: 17.5, CLP: 920 };
+  const rows = [];
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  for (const p of data.portfolios) for (const a of p.accounts) for (const c of a.campaigns) {
+    let adIndex = 0;
+    for (const s of c.adsets) for (const ad of s.ads) {
+      const weight = [1, 0.55, 0.3, 0.18, 0.1][adIndex++ % 5] * (0.7 + rand() * 0.6);
+      for (let d = 89; d >= 0; d--) {
+        if (c.pausedDaysAgo && d < c.pausedDaysAgo) continue;
+        const date = new Date(today); date.setDate(date.getDate() - d);
+        const wave = 0.8 + 0.25 * Math.sin((90 - d) / 4 + adIndex) + rand() * 0.2;
+        const impressions = Math.round(2600 * weight * wave);
+        const linkClicks = Math.round(impressions * (0.009 + rand() * 0.008));
+        const r = { date: iso(date), adId: ad.id, impressions, reach: Math.round(impressions * 0.6),
+          spend: +(impressions * 0.0012 * (scale[a.currency] || 1) * (0.9 + rand() * 0.25)).toFixed(2),
+          clicks: Math.round(linkClicks * 2.6), linkClicks, landingViews: 0, addToCart: 0, checkouts: 0, purchases: 0,
+          purchaseValue: 0, messages: 0, firstReplies: 0, leadFormOpens: 0, leads: 0, appointments: 0,
+          engagement: Math.round(impressions * (0.03 + rand() * 0.02)), videoPlays: Math.round(impressions * 0.32),
+          video25: Math.round(impressions * 0.05), video75: Math.round(impressions * 0.012) };
+        const o = c.objective;
+        if (o === "MESSAGES") { r.messages = Math.round(linkClicks * (0.35 + rand() * 0.15)); r.firstReplies = Math.round(r.messages * 0.7); }
+        if (o === "APPOINTMENTS") { r.messages = Math.round(linkClicks * 0.3); r.leads = Math.round(linkClicks * 0.05); r.appointments = Math.round((r.messages + r.leads) * (0.15 + rand() * 0.1)); }
+        if (o === "OUTCOME_LEADS") { r.landingViews = Math.round(linkClicks * 0.8); r.leadFormOpens = Math.round(linkClicks * 0.45); r.leads = Math.round(r.leadFormOpens * (0.25 + rand() * 0.1)); }
+        if (o === "OUTCOME_SALES") { r.landingViews = Math.round(linkClicks * 0.82); r.addToCart = Math.round(r.landingViews * 0.18); r.checkouts = Math.round(r.addToCart * 0.55); r.purchases = Math.round(r.checkouts * (0.35 + rand() * 0.2)); r.purchaseValue = +(r.purchases * 22 * (scale[a.currency] || 1)).toFixed(2); }
+        if (o === "OUTCOME_TRAFFIC") { r.landingViews = Math.round(linkClicks * 0.85); }
+        if (o === "OUTCOME_AWARENESS") { r.reach = Math.round(impressions * 0.78); r.video25 = Math.round(impressions * 0.09); r.video75 = Math.round(impressions * 0.03); }
+        if (o === "OUTCOME_ENGAGEMENT") { r.engagement = Math.round(impressions * (0.08 + rand() * 0.03)); }
+        rows.push(r);
+      }
+    }
+  }
+  return rows;
+}
+
+/* =====================================================================
+   2. CONFIGURACIÓN DE EMBUDOS
+   Cada embudo define sus etapas (métricas), su resultado principal, su
+   costo clave, sus KPIs y sus métricas laterales. Para añadir uno nuevo,
+   agrega una entrada aquí y su objetivo en objectiveToFunnel.
+   ===================================================================== */
+const funnels = {
+  mensajes: { label: "Mensajes", color: "#22D3EE",
+    stages: [["impressions", "Impresiones"], ["reach", "Alcance"], ["linkClicks", "Clics"], ["messages", "Mensajes iniciados"], ["firstReplies", "Primeras respuestas"]],
+    result: "messages", resultLabel: "Mensajes", costLabel: "Costo por mensaje",
+    kpis: ["spend", "result", "cpr", "linkClicks", "reach"], side: ["video25", "video75", "ctr", "conv"] },
+  agendamientos: { label: "Agendamientos", color: "#A78BFA",
+    stages: [["impressions", "Impresiones"], ["reach", "Alcance"], ["linkClicks", "Clics"], ["messagesOrLeads", "Mensajes / leads"], ["appointments", "Citas agendadas"]],
+    result: "appointments", resultLabel: "Agendamientos", costLabel: "Costo por agendamiento",
+    kpis: ["spend", "result", "cpr", "messagesOrLeads", "reach"], side: ["ctr", "conv", "video25", "frequency"] },
+  leads: { label: "Clientes potenciales", color: "#F472B6",
+    stages: [["impressions", "Impresiones"], ["reach", "Alcance"], ["linkClicks", "Clics"], ["leadFormOpens", "Formularios abiertos"], ["leads", "Leads"]],
+    result: "leads", resultLabel: "Leads", costLabel: "Costo por lead",
+    kpis: ["spend", "result", "cpr", "linkClicks", "impressions"], side: ["ctr", "conv", "video25", "video75"] },
+  ventas: { label: "Ventas", color: "#34D399",
+    stages: [["impressions", "Impresiones"], ["linkClicks", "Clics"], ["landingViews", "Visitas"], ["addToCart", "Agregar al carrito"], ["checkouts", "Pago iniciado"], ["purchases", "Compras"]],
+    result: "purchases", resultLabel: "Compras", costLabel: "Costo por compra",
+    kpis: ["spend", "result", "cpr", "purchaseValue", "roas"], side: ["ctr", "conv", "aov", "video25"] },
+  trafico: { label: "Tráfico", color: "#3B82F6",
+    stages: [["impressions", "Impresiones"], ["reach", "Alcance"], ["linkClicks", "Clics en el enlace"], ["landingViews", "Visitas a la página"]],
+    result: "landingViews", resultLabel: "Visitas", costLabel: "CPC",
+    costKey: "cpc", kpis: ["spend", "result", "cpc", "linkClicks", "impressions"], side: ["ctr", "conv", "video25", "frequency"] },
+  reconocimiento: { label: "Reconocimiento", color: "#8B5CF6",
+    stages: [["impressions", "Impresiones"], ["reach", "Alcance"], ["video25", "Reproducciones 25%"], ["video75", "Reproducciones 75%"]],
+    result: "reach", resultLabel: "Alcance", costLabel: "CPM",
+    costKey: "cpm", kpis: ["spend", "reach", "cpm", "impressions", "frequency"], side: ["video25", "video75", "vvr", "ctr"] },
+  interaccion: { label: "Interacción", color: "#EC4899",
+    stages: [["impressions", "Impresiones"], ["reach", "Alcance"], ["engagement", "Interacciones"]],
+    result: "engagement", resultLabel: "Interacciones", costLabel: "Costo por interacción",
+    kpis: ["spend", "result", "cpr", "reach", "impressions"], side: ["ctr", "conv", "video25", "frequency"] },
+};
+
+/* Objetivo de Meta → embudo. */
+const objectiveToFunnel = {
+  MESSAGES: "mensajes", APPOINTMENTS: "agendamientos", OUTCOME_LEADS: "leads", LEAD_GENERATION: "leads",
+  OUTCOME_SALES: "ventas", CONVERSIONS: "ventas", OUTCOME_TRAFFIC: "trafico", LINK_CLICKS: "trafico",
+  OUTCOME_AWARENESS: "reconocimiento", REACH: "reconocimiento", BRAND_AWARENESS: "reconocimiento",
+  OUTCOME_ENGAGEMENT: "interaccion", POST_ENGAGEMENT: "interaccion",
+};
+
+/* Métricas: nombre visible, cálculo y si bajar es bueno. */
+const metricDefs = {
+  spend: { label: "Inversión", money: true, color: "#F87171" },
+  impressions: { label: "Impresiones", color: "#3B82F6" },
+  reach: { label: "Alcance", color: "#8B5CF6" },
+  linkClicks: { label: "Clics", color: "#22D3EE" },
+  messagesOrLeads: { label: "Mensajes / leads", color: "#22D3EE" },
+  purchaseValue: { label: "Valor de compras", money: true, color: "#34D399" },
+  roas: { label: "ROAS", dec: true, color: "#FBBF24", calc: (t) => div(t.purchaseValue, t.spend) },
+  cpc: { label: "CPC", money: true, lowerIsBetter: true, color: "#60A5FA", calc: (t) => div(t.spend, t.linkClicks) },
+  cpm: { label: "CPM", money: true, lowerIsBetter: true, color: "#A78BFA", calc: (t) => div(t.spend, t.impressions) * 1000 },
+  frequency: { label: "Frecuencia", dec: true, color: "#F472B6", calc: (t) => div(t.impressions, t.reach) },
+  ctr: { label: "CTR", pct: true, color: "#22D3EE", calc: (t) => div(t.linkClicks, t.impressions) },
+  vvr: { label: "Video View Rate", pct: true, color: "#8B5CF6", calc: (t) => div(t.video25, t.impressions) },
+  video25: { label: "Reproducciones 25%", color: "#8B5CF6" },
+  video75: { label: "Reproducciones 75%", color: "#EC4899" },
+  aov: { label: "Ticket promedio", money: true, color: "#34D399", calc: (t) => div(t.purchaseValue, t.purchases) },
+};
+</script>
+<style>
+/* =====================================================================
+   3. ESTILOS: base, fondo y vidrio líquido
+   ===================================================================== */
+:root {
+  --bg-1: #070B1A; --bg-2: #0E1330;
+  --text: #F8FAFC; --muted: rgba(248, 250, 252, .65); --faint: rgba(248, 250, 252, .38);
+  --violet: #8B5CF6; --magenta: #EC4899; --cyan: #22D3EE; --blue: #3B82F6;
+  --good: #34D399; --bad: #F87171;
+  --glass: rgba(255, 255, 255, .06); --glass-strong: rgba(255, 255, 255, .1);
+  --radius: 26px; --sidebar: 236px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  font-family: "Inter", "SF Pro Display", system-ui, sans-serif; color: var(--text);
+  background: radial-gradient(1200px 800px at 20% 0%, var(--bg-2), var(--bg-1) 60%) fixed, var(--bg-1);
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+.num, .kpi-value, .big { font-family: "Space Grotesk", "Inter", sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+button, input { font: inherit; color: inherit; }
+
+/* Luces de fondo animadas: dan algo que refractar al vidrio */
+.blobs { position: fixed; inset: 0; z-index: -1; overflow: hidden; filter: url(#liquid-bg); }
+.blob { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(90px); opacity: .45; animation: drift 26s var(--ease) infinite alternate; }
+.blob.b1 { background: var(--violet); top: -14vmax; left: -10vmax; }
+.blob.b2 { background: var(--magenta); top: 30%; right: -16vmax; opacity: .3; animation-duration: 32s; }
+.blob.b3 { background: var(--cyan); bottom: -18vmax; left: 20%; opacity: .26; animation-duration: 38s; }
+.blob.b4 { background: var(--blue); top: 10%; left: 45%; width: 30vmax; height: 30vmax; opacity: .28; animation-duration: 29s; }
+@keyframes drift { to { transform: translate3d(6vmax, 4vmax, 0) scale(1.12); } }
+
+/* Tarjeta de vidrio líquido */
+.glass {
+  --accent: var(--cyan); --mx: 50%; --my: 0%;
+  position: relative; border-radius: var(--radius); background: var(--glass);
+  backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 20px 50px -20px rgba(4, 6, 20, .9), 0 10px 40px -24px color-mix(in srgb, var(--accent) 60%, transparent);
+  transition: transform .5s var(--ease), box-shadow .5s var(--ease);
+  isolation: isolate;
+}
+/* Borde de 1px con degradado (con una refracción muy sutil) */
+.glass::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .35), rgba(255, 255, 255, .06) 45%, transparent 75%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  filter: url(#liquid-edge); transition: background .5s var(--ease);
+}
+/* Brillo especular curvo que sigue al mouse */
+.glass::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background:
+    radial-gradient(420px 160px at var(--mx) var(--my), rgba(255, 255, 255, .14), transparent 70%),
+    radial-gradient(120% 60% at 50% -18%, rgba(255, 255, 255, .16), transparent 55%);
+  opacity: .9;
+}
+.glass.hoverable:hover { transform: translateY(-4px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 28px 60px -24px rgba(4, 6, 20, .95), 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 18px 50px -18px color-mix(in srgb, var(--accent) 70%, transparent); }
+.glass.hoverable:hover::before { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 80%, white), rgba(255, 255, 255, .08) 50%, color-mix(in srgb, var(--accent) 30%, transparent)); }
+
+/* =====================================================================
+   4. LAYOUT: sidebar, header, filtros
+   ===================================================================== */
+.app { display: grid; grid-template-columns: var(--sidebar) 1fr; gap: 24px; padding: 24px; min-height: 100vh; transition: grid-template-columns .5s var(--ease); }
+.app.collapsed { --sidebar: 84px; }
+.sidebar { position: sticky; top: 24px; height: calc(100vh - 48px); padding: 22px 14px; display: flex; flex-direction: column; gap: 8px; --accent: var(--violet); }
+.brand { display: flex; align-items: center; justify-content: space-between; padding: 4px 10px 22px; }
+.brand-text { font-family: "Space Grotesk"; font-weight: 700; letter-spacing: .28em; font-size: 15px; background: linear-gradient(90deg, #fff, #c4b5fd 60%, #f0abfc); -webkit-background-clip: text; background-clip: text; color: transparent; white-space: nowrap; overflow: hidden; }
+.collapse-btn { width: 34px; height: 34px; border-radius: 12px; border: 0; background: rgba(255, 255, 255, .07); cursor: pointer; display: grid; place-items: center; flex: none; }
+.nav-btn { display: flex; align-items: center; gap: 14px; padding: 13px 14px; border: 0; border-radius: 16px; background: transparent; color: var(--muted); cursor: pointer; text-align: left; font-weight: 500; transition: background .3s, color .3s; white-space: nowrap; overflow: hidden; }
+.nav-btn svg { flex: none; }
+.nav-btn:hover { background: rgba(255, 255, 255, .06); color: var(--text); }
+.nav-btn.active { color: var(--text); background: linear-gradient(135deg, rgba(139, 92, 246, .35), rgba(236, 72, 153, .18)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 8px 24px -10px rgba(139, 92, 246, .8); }
+.app.collapsed .brand-text, .app.collapsed .nav-label, .app.collapsed .side-foot { display: none; }
+.app.collapsed .brand { justify-content: center; }
+.side-foot { margin-top: auto; padding: 14px; font-size: 12px; color: var(--faint); line-height: 1.5; }
+
+main { min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+header.top { padding: 26px 30px; display: flex; flex-direction: column; gap: 22px; --accent: var(--blue); z-index: 5; }
+.title-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+h1 { margin: 0; font-family: "Space Grotesk"; font-weight: 600; font-size: clamp(22px, 2.4vw, 30px); letter-spacing: -.02em; }
+h1 .sep { color: var(--faint); font-weight: 400; margin: 0 6px; }
+h1 .agency { background: linear-gradient(90deg, #a5f3fc, #c4b5fd, #f9a8d4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.subtitle { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .07); cursor: pointer; font-weight: 600; font-size: 14px; transition: background .3s, transform .3s var(--ease), box-shadow .3s; backdrop-filter: blur(16px); }
+.btn:hover { background: rgba(255, 255, 255, .12); transform: translateY(-1px); }
+.btn.primary { border-color: transparent; background: linear-gradient(135deg, #3B82F6, #8B5CF6); box-shadow: 0 10px 26px -10px rgba(99, 102, 241, .9), inset 0 1px 0 rgba(255, 255, 255, .3); }
+.btn.ghost { background: transparent; }
+.btn:focus-visible, .select-btn:focus-visible, .nav-btn:focus-visible, .chip button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+.filters { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 7px; grid-column: span 3; min-width: 0; }
+.field.small { grid-column: span 2; }
+.field > span { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
+.select { position: relative; }
+.select-btn, .date-input { width: 100%; height: 46px; padding: 0 40px 0 16px; border-radius: 15px; border: 1px solid rgba(255, 255, 255, .13); background: rgba(255, 255, 255, .06); backdrop-filter: blur(18px); display: flex; align-items: center; cursor: pointer; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: border-color .3s, background .3s; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
+.select-btn:hover, .date-input:hover:not(:disabled) { border-color: rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .09); }
+.select-btn::after { content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-70%) rotate(45deg); transition: transform .3s var(--ease); }
+.select.open .select-btn::after { transform: translateY(-30%) rotate(225deg); }
+.select-btn span { overflow: hidden; text-overflow: ellipsis; }
+.menu { position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 50; max-height: 290px; overflow: auto; padding: 8px; border-radius: 18px; background: rgba(18, 22, 48, .82); backdrop-filter: blur(28px) saturate(180%); border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .8); opacity: 0; transform: translateY(-6px) scale(.98); pointer-events: none; transition: opacity .25s, transform .3s var(--ease); }
+.select.open .menu { opacity: 1; transform: none; pointer-events: auto; }
+.menu button { display: flex; width: 100%; padding: 10px 12px; border: 0; border-radius: 11px; background: transparent; cursor: pointer; text-align: left; font-size: 14px; color: var(--muted); gap: 8px; align-items: center; }
+.menu button:hover, .menu button.focus { background: rgba(255, 255, 255, .08); color: var(--text); }
+.menu button.selected { color: var(--text); background: rgba(139, 92, 246, .22); }
+.menu .group { padding: 10px 12px 4px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+.date-input { padding-right: 12px; color-scheme: dark; cursor: text; }
+.date-input:disabled { opacity: .38; cursor: not-allowed; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; min-height: 30px; align-items: center; }
+.chips .hint { font-size: 12px; color: var(--faint); }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; border-radius: 999px; font-size: 12.5px; background: rgba(139, 92, 246, .16); border: 1px solid rgba(167, 139, 250, .35); animation: pop .35s var(--ease); }
+.chip button { width: 20px; height: 20px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .12); cursor: pointer; display: grid; place-items: center; font-size: 12px; line-height: 1; }
+.chip button:hover { background: rgba(248, 113, 113, .5); }
+@keyframes pop { from { transform: scale(.85); opacity: 0; } }
+
+/* =====================================================================
+   5. VISTAS Y GRID
+   ===================================================================== */
+.view { display: none; }
+.view.active { display: block; animation: viewIn .55s var(--ease); }
+@keyframes viewIn { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
+.grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 22px; }
+.span-12 { grid-column: span 12; } .span-8 { grid-column: span 8; } .span-7 { grid-column: span 7; } .span-6 { grid-column: span 6; }
+.span-5 { grid-column: span 5; } .span-4 { grid-column: span 4; } .span-3 { grid-column: span 3; }
+.card { padding: 24px 26px; min-width: 0; }
+.card-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 18px; font-size: 15px; font-weight: 600; letter-spacing: -.005em; }
+.card-title small { font-weight: 500; color: var(--faint); font-size: 12px; }
+.reveal { opacity: 0; transform: translateY(18px); filter: blur(10px); }
+.reveal.in { opacity: 1; transform: none; filter: none; transition: opacity .8s var(--ease), transform .8s var(--ease), filter .8s var(--ease); }
+
+/* KPIs */
+.kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; }
+.kpi { padding: 22px 22px 0; overflow: hidden; display: flex; flex-direction: column; min-height: 168px; }
+.kpi-label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.kpi-label i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+.kpi-value { font-size: clamp(24px, 2.2vw, 32px); font-weight: 600; margin: 10px 0 4px; }
+.delta { font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+.delta.good { color: var(--good); } .delta.bad { color: var(--bad); } .delta.none { color: var(--faint); font-weight: 500; }
+.spark { height: 56px; margin: auto -22px 0; }
+.nodata { color: var(--faint); font-size: 14px; font-weight: 500; font-family: "Inter"; }
+
+/* Embudo 3D de vidrio */
+.funnel-wrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+.funnel { perspective: 900px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0; }
+.layer { position: relative; height: 62px; display: grid; place-items: center; text-align: center; transform: rotateX(14deg); transform-style: preserve-3d;
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, var(--cut) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 55%, rgba(255,255,255,.18)), color-mix(in srgb, var(--accent) 22%, transparent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55); transition: filter .4s, transform .5s var(--ease); }
+.layer::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, .28) 45%, transparent 60%); background-size: 250% 100%; animation: sheen 6s linear infinite; }
+.layer::after { content: ""; position: absolute; left: 8%; right: 8%; top: 0; height: 40%; background: linear-gradient(180deg, rgba(255, 255, 255, .35), transparent); border-radius: 0 0 50% 50%; opacity: .5; }
+@keyframes sheen { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+.layer:hover { filter: brightness(1.18) drop-shadow(0 0 18px var(--accent)); transform: rotateX(8deg) scale(1.02); }
+.layer .l-label { font-size: 12px; color: rgba(255, 255, 255, .85); position: relative; z-index: 1; }
+.layer .l-value { font-family: "Space Grotesk"; font-size: 22px; font-weight: 700; position: relative; z-index: 1; text-shadow: 0 2px 14px rgba(0, 0, 0, .35); }
+.layer.empty { background: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .03)); }
+.layer.empty .l-value { font-family: "Inter"; font-size: 13px; font-weight: 500; color: var(--faint); }
+.step-rate { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; height: 14px; }
+.step-rate b { color: var(--text); font-weight: 600; }
+.side-list { display: flex; flex-direction: column; gap: 14px; }
+.side-item { padding: 14px 16px; border-radius: 18px; background: rgba(255, 255, 255, .045); border: 1px solid rgba(255, 255, 255, .07); }
+.side-item span { display: block; font-size: 12px; color: var(--muted); }
+.side-item b { font-family: "Space Grotesk"; font-size: 21px; font-weight: 600; }
+.minis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 22px; }
+.mini { padding: 13px 14px; border-radius: 16px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .08); }
+.mini span { font-size: 11.5px; color: var(--muted); display: block; }
+.mini b { font-family: "Space Grotesk"; font-size: 18px; font-weight: 600; }
+
+/* Tarjetas de costo y barras líquidas */
+.cost-card { display: flex; flex-direction: column; gap: 10px; }
+.cost-card .big { font-size: 34px; font-weight: 600; }
+.meta-line { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); }
+.liquid { position: relative; height: 12px; border-radius: 999px; background: rgba(255, 255, 255, .08); overflow: hidden; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .4); }
+.liquid i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--from), var(--to)); box-shadow: 0 0 16px var(--to); transition: width 1.4s var(--ease); }
+.liquid i::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, .18) 0 8px, transparent 8px 16px); animation: flow 1.6s linear infinite; border-radius: inherit; }
+@keyframes flow { to { background-position: 32px 0; } }
+.liquid.good { --from: #10B981; --to: #34D399; } .liquid.bad { --from: #FB7185; --to: #F87171; } .liquid.info { --from: #3B82F6; --to: #22D3EE; }
+
+.chart { width: 100%; height: 300px; }
+.chart.tall { height: 340px; }
+.chart.short { height: 260px; }
+
+/* Tabla */
+.table-tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.search { height: 40px; width: 240px; max-width: 100%; padding: 0 14px 0 38px; border-radius: 13px; border: 1px solid rgba(255, 255, 255, .13); background: rgba(255, 255, 255, .06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23F8FAFC' stroke-opacity='.55' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 4 4'/%3E%3C/svg%3E") 13px 50% no-repeat; outline: none; }
+.search:focus { border-color: rgba(34, 211, 238, .6); }
+.table-scroll { overflow-x: auto; margin: 0 -8px; }
+table { width: 100%; border-collapse: separate; border-spacing: 0 6px; font-size: 13.5px; min-width: 760px; }
+th { text-align: left; font-weight: 600; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding: 6px 14px; white-space: nowrap; }
+th.sortable { cursor: pointer; user-select: none; } th.sortable:hover { color: var(--text); }
+th.num-col, td.num-col { text-align: right; }
+td { padding: 13px 14px; background: rgba(255, 255, 255, .035); transition: background .3s; white-space: nowrap; }
+tr td:first-child { border-radius: 14px 0 0 14px; } tr td:last-child { border-radius: 0 14px 14px 0; }
+tbody tr:hover td { background: rgba(139, 92, 246, .14); }
+tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--violet); }
+.trunc { display: inline-block; max-width: 190px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+.heat { position: relative; }
+.heat::before { content: ""; position: absolute; right: 8px; top: 9px; bottom: 9px; width: calc(var(--w) * .82); border-radius: 8px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--hc) 45%, transparent)); }
+.heat span { position: relative; }
+.rank { font-family: "Space Grotesk"; color: var(--faint); }
+.pager { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.pager .btns { display: flex; gap: 8px; }
+.pager button { width: 36px; height: 36px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .13); background: rgba(255, 255, 255, .06); cursor: pointer; }
+.pager button:disabled { opacity: .3; cursor: default; }
+
+/* Detalle */
+.gauge-wrap { display: grid; place-items: center; }
+.interaction .big { font-size: 40px; font-weight: 600; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; }
+.ad-card { padding: 12px; border-radius: 22px; }
+.thumb { aspect-ratio: 4/5; border-radius: 16px; overflow: hidden; display: grid; place-items: center; position: relative; background: linear-gradient(135deg, var(--g1), var(--g2)); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumb .ph { font-family: "Space Grotesk"; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .8); }
+.thumb .rank-badge { position: absolute; top: 10px; left: 10px; padding: 4px 10px; border-radius: 999px; font-size: 12px; background: rgba(7, 11, 26, .55); backdrop-filter: blur(10px); }
+.ad-card h4 { margin: 12px 4px 8px; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 0 4px 4px; }
+.ad-stats span { display: block; font-size: 10.5px; color: var(--faint); }
+.ad-stats b { font-family: "Space Grotesk"; font-size: 14px; font-weight: 600; }
+.regions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 24px; align-items: stretch; }
+.rank-list { display: flex; flex-direction: column; gap: 14px; }
+.rank-row .top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; gap: 10px; }
+.rank-row .top span { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-row .bar { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .06); overflow: hidden; }
+.rank-row .bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--violet), var(--cyan)); box-shadow: 0 0 12px rgba(34, 211, 238, .7); transition: width 1.2s var(--ease); }
+.map { height: 360px; border-radius: 20px; background: rgba(4, 7, 20, .45); overflow: hidden; position: relative; }
+.map .msg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--faint); font-size: 13px; text-align: center; padding: 20px; }
+
+/* Vista móvil */
+.phone-stage { display: grid; place-items: center; padding: 20px 0 40px; }
+.phone { width: 390px; max-width: 100%; height: 800px; border-radius: 56px; padding: 14px; background: linear-gradient(145deg, #2a2f45, #0b0e1d); box-shadow: 0 50px 100px -30px rgba(0, 0, 0, .9), inset 0 0 0 2px rgba(255, 255, 255, .12), 0 0 0 1px rgba(0, 0, 0, .8); position: relative; }
+.phone-screen { width: 100%; height: 100%; border-radius: 44px; overflow: hidden auto; background: radial-gradient(600px 500px at 10% 0%, #1a1450, var(--bg-1) 70%); position: relative; scrollbar-width: none; }
+.phone-screen::-webkit-scrollbar { display: none; }
+.notch { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); width: 120px; height: 32px; border-radius: 20px; background: #000; z-index: 3; }
+.m-inner { padding: 70px 16px 30px; display: flex; flex-direction: column; gap: 14px; }
+.m-head small { color: var(--muted); font-size: 12px; } .m-head h3 { margin: 2px 0 0; font-family: "Space Grotesk"; font-size: 20px; }
+.carousel { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 4px 16px 10px; scrollbar-width: none; }
+.carousel::-webkit-scrollbar { display: none; }
+.m-kpi { flex: 0 0 72%; scroll-snap-align: center; padding: 16px; border-radius: 22px; }
+.m-kpi .kpi-value { font-size: 26px; }
+.m-card { padding: 16px; border-radius: 22px; }
+.m-card .chart { height: 180px; }
+.m-funnel-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid rgba(255, 255, 255, .06); font-size: 13px; }
+.m-funnel-row:last-child { border: 0; }
+.m-funnel-row b { font-family: "Space Grotesk"; }
+
+/* Estados: skeleton, vacío y error */
+.skeleton { position: relative; overflow: hidden; border-radius: 14px; background: rgba(255, 255, 255, .06); }
+.skeleton::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .12), transparent); animation: shimmer 1.4s infinite; }
+@keyframes shimmer { to { transform: translateX(100%); } }
+.state { padding: 70px 30px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.state .orb { width: 86px; height: 86px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, .5), rgba(139, 92, 246, .4) 45%, rgba(34, 211, 238, .15) 75%); box-shadow: 0 0 60px rgba(139, 92, 246, .5); animation: float 5s ease-in-out infinite; }
+.state.error .orb { background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, .5), rgba(248, 113, 113, .5) 45%, rgba(236, 72, 153, .15) 75%); box-shadow: 0 0 60px rgba(248, 113, 113, .45); }
+.state h3 { margin: 8px 0 0; font-family: "Space Grotesk"; font-size: 22px; } .state p { margin: 0; color: var(--muted); max-width: 420px; }
+@keyframes float { 50% { transform: translateY(-10px); } }
+
+/* =====================================================================
+   6. RESPONSIVE Y MOVIMIENTO REDUCIDO
+   ===================================================================== */
+@media (max-width: 1280px) {
+  .kpis { grid-template-columns: repeat(3, 1fr); }
+  .field { grid-column: span 4; } .field.small { grid-column: span 4; }
+}
+@media (max-width: 1024px) {
+  .app { grid-template-columns: 1fr; padding: 16px; }
+  .sidebar { position: sticky; top: 10px; height: auto; flex-direction: row; align-items: center; padding: 10px; z-index: 20; }
+  .brand { padding: 0 10px; } .collapse-btn, .side-foot { display: none; }
+  .nav-btn { flex: 1; justify-content: center; padding: 11px; }
+  .grid > * { grid-column: span 6 !important; }
+  .grid > .span-12, .grid > .wide-tablet { grid-column: span 12 !important; }
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .field, .field.small { grid-column: span 6; }
+  .funnel-wrap, .regions { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .grid > * { grid-column: span 12 !important; }
+  .kpis { grid-template-columns: 1fr; }
+  .field, .field.small { grid-column: span 12; }
+  .nav-label { display: none; } .brand-text { font-size: 13px; letter-spacing: .2em; }
+  header.top { padding: 20px; } .card { padding: 20px; }
+  .minis { grid-template-columns: repeat(2, 1fr); }
+  .phone { transform: scale(.86); transform-origin: top center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; filter: none; }
+}
+</style>
+</head>
+<body>
+<!-- Filtros SVG: refracción sutil del fondo y de los bordes del vidrio -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="liquid-edge" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="2" seed="7" result="noise" />
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" />
+  </filter>
+  <filter id="liquid-bg">
+    <feTurbulence type="fractalNoise" baseFrequency="0.004" numOctaves="2" seed="3" result="n" />
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="40" />
+  </filter>
+  <linearGradient id="none"></linearGradient>
+</svg>
+
+<div class="blobs" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
+
+<div class="app" id="app">
+  <!-- Sidebar flotante -->
+  <aside class="sidebar glass" aria-label="Navegación">
+    <div class="brand">
+      <span class="brand-text">GALADCY</span>
+      <button class="collapse-btn" id="collapse" aria-label="Contraer menú" title="Contraer menú">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+    </div>
+    <button class="nav-btn active" data-view="overview"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.5"/><path d="M4 19h16"/></svg><span class="nav-label">Overview</span></button>
+    <button class="nav-btn" data-view="detalle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><circle cx="17.5" cy="17.5" r="3.5"/></svg><span class="nav-label">Detalle</span></button>
+    <button class="nav-btn" data-view="mobile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><span class="nav-label">Mobile</span></button>
+    <div class="side-foot" id="side-foot">Informes de Meta Ads.</div>
+  </aside>
+
+  <main>
+    <!-- Header y filtros -->
+    <header class="top glass">
+      <div class="title-row">
+        <div>
+          <h1>Informe Meta Ads <span class="sep">|</span> <span class="agency">GALADCY</span></h1>
+          <p class="subtitle" id="subtitle">Cargando…</p>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="refresh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Actualizar</button>
+          <button class="btn" id="download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Descargar</button>
+          <button class="btn ghost" id="reset">Restablecer filtros</button>
+        </div>
+      </div>
+      <div class="filters" id="filters"></div>
+      <div class="chips" id="chips" aria-live="polite"></div>
+    </header>
+
+    <section class="view active" id="view-overview" aria-label="Overview"></section>
+    <section class="view" id="view-detalle" aria-label="Detalle general"></section>
+    <section class="view" id="view-mobile" aria-label="Vista móvil"></section>
+  </main>
+</div>
+
+<script>
+/* =====================================================================
+   7. UTILIDADES: fechas, formato y cálculos
+   ===================================================================== */
+function iso(d) { const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 10); }
+function addDays(s, n) { const d = new Date(s + "T00:00:00"); d.setDate(d.getDate() + n); return iso(d); }
+function daysBetween(a, b) { return Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 864e5) + 1; }
+function div(a, b) { return b ? a / b : 0; }
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+function shortDate(s) { const [y, m, d] = s.split("-"); return `${+d} ${MONTHS[+m - 1]}`; }
+function longDate(s) { const [y, m, d] = s.split("-"); return `${+d} ${MONTHS[+m - 1]} ${y}`; }
+function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+/* Formato según la moneda de la cuenta (separadores es-EC: punto miles, coma decimales). */
+let fmt = makeFormat("USD");
+function makeFormat(currency) {
+  const decimals = currency === "CLP" ? 0 : 2;
+  const money = new Intl.NumberFormat("es-EC", { style: "currency", currency, minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  const int = new Intl.NumberFormat("es-EC", { maximumFractionDigits: 0 });
+  const dec = new Intl.NumberFormat("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return {
+    money: (v) => money.format(v || 0), int: (v) => int.format(Math.round(v || 0)), dec: (v) => dec.format(v || 0),
+    pct: (v) => dec.format((v || 0) * 100) + " %",
+    compact: (v) => v >= 1e6 ? dec.format(v / 1e6) + " M" : v >= 1e4 ? int.format(v / 1e3) + " mil" : v > 0 && v < 10 && v % 1 ? dec.format(v) : int.format(v),
+  };
+}
+function formatMetric(key, value) {
+  const def = metricDefs[key] || {};
+  if (def.money) return fmt.money(value);
+  if (def.pct) return fmt.pct(value);
+  if (def.dec) return fmt.dec(value);
+  return fmt.int(value);
+}
+
+const SUM_KEYS = ["spend", "impressions", "reach", "clicks", "linkClicks", "landingViews", "addToCart", "checkouts", "purchases", "purchaseValue", "messages", "firstReplies", "leadFormOpens", "leads", "appointments", "engagement", "videoPlays", "video25", "video75"];
+function emptyTotals() { const t = {}; SUM_KEYS.forEach((k) => (t[k] = 0)); return t; }
+function addRow(t, r) { SUM_KEYS.forEach((k) => (t[k] += r[k] || 0)); return t; }
+/* Valor de una métrica (directa, derivada o calculada). */
+function metricValue(key, t, funnel) {
+  if (key === "messagesOrLeads") return t.messages + t.leads;
+  if (key === "result") return resultValue(funnel, t);
+  if (key === "cpr") return costValue(funnel, t);
+  if (key === "conv") return div(resultValue(funnel, t), t.linkClicks);
+  if (metricDefs[key] && metricDefs[key].calc) return metricDefs[key].calc(t);
+  return t[key] || 0;
+}
+function resultValue(f, t) { return metricValue(f.result, t, f); }
+function costValue(f, t) {
+  if (f.costKey) return metricValue(f.costKey, t, f);
+  return div(t.spend, resultValue(f, t));
+}
+function metricInfo(key, f) {
+  if (key === "result") return { label: f.resultLabel, color: f.color };
+  if (key === "cpr") return { label: f.costLabel, money: true, lowerIsBetter: true, color: "#60A5FA" };
+  if (key === "conv") return { label: `Conversión a ${f.resultLabel.toLowerCase()}`, pct: true };
+  return metricDefs[key] || { label: key };
+}
+function formatAny(key, value, f) {
+  const info = metricInfo(key, f);
+  if (key === "result") return formatMetric(f.result, value);
+  if (key === "cpr") return f.costKey ? formatMetric(f.costKey, value) : fmt.money(value);
+  if (info.money) return fmt.money(value);
+  if (info.pct) return fmt.pct(value);
+  if (info.dec) return fmt.dec(value);
+  return fmt.int(value);
+}
+
+/* =====================================================================
+   8. ESTADO Y FILTROS EN CASCADA
+   ===================================================================== */
+const PRESETS = [
+  ["today", "Hoy"], ["yesterday", "Ayer"], ["7", "Últimos 7 días"], ["14", "Últimos 14 días"],
+  ["30", "Últimos 30 días"], ["month", "Este mes"], ["lastmonth", "Mes pasado"], ["custom", "Rango propio"],
+];
+const LEVELS = [["campaign", "Campañas"], ["adset", "Conjuntos de anuncios"], ["ad", "Anuncios"]];
+const DEFAULTS = { campaign: "all", level: "ad", preset: "7", funnel: "auto" };
+const state = { portfolio: data.portfolios[0].id, account: null, ...DEFAULTS, since: "", until: "", view: "overview" };
+state.account = data.portfolios[0].accounts[0].id;
+
+function presetRange(p) {
+  const t = iso(new Date());
+  if (p === "today") return [t, t];
+  if (p === "yesterday") return [addDays(t, -1), addDays(t, -1)];
+  if (p === "month") return [t.slice(0, 8) + "01", t];
+  if (p === "lastmonth") { const first = t.slice(0, 8) + "01"; const end = addDays(first, -1); return [end.slice(0, 8) + "01", end]; }
+  if (p === "custom") return [state.since || addDays(t, -6), state.until || t];
+  const n = +p; return [addDays(t, -(n - 1)), t];
+}
+const portfolio = () => data.portfolios.find((p) => p.id === state.portfolio);
+const account = () => portfolio().accounts.find((a) => a.id === state.account);
+
+/* Componente de select de vidrio (sin controles nativos). */
+function glassSelect(field, label, options, value, onChange, cls = "") {
+  const wrap = document.createElement("label");
+  wrap.className = "field " + cls; wrap.innerHTML = `<span>${label}</span>`;
+  const box = document.createElement("div"); box.className = "select";
+  const current = options.find((o) => o.value === value) || options[0];
+  box.innerHTML = `<button type="button" class="select-btn" aria-haspopup="listbox" aria-expanded="false"><span>${esc(current ? current.label : "")}</span></button><div class="menu" role="listbox"></div>`;
+  const menu = box.querySelector(".menu"); const btn = box.querySelector(".select-btn");
+  options.forEach((o) => {
+    if (o.group) { const g = document.createElement("div"); g.className = "group"; g.textContent = o.group; menu.appendChild(g); return; }
+    const b = document.createElement("button"); b.type = "button"; b.role = "option"; b.textContent = o.label;
+    if (o.value === value) b.className = "selected";
+    b.onclick = (e) => { e.preventDefault(); close(); if (o.value !== value) onChange(o.value); };
+    menu.appendChild(b);
+  });
+  function close() { box.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); }
+  btn.onclick = (e) => {
+    e.preventDefault(); const open = !box.classList.contains("open");
+    document.querySelectorAll(".select.open").forEach((s) => s.classList.remove("open"));
+    box.classList.toggle("open", open); btn.setAttribute("aria-expanded", String(open));
+  };
+  btn.onkeydown = (e) => { if (e.key === "Escape") close(); };
+  wrap.appendChild(box); return wrap;
+}
+document.addEventListener("click", (e) => { if (!e.target.closest(".select")) document.querySelectorAll(".select.open").forEach((s) => s.classList.remove("open")); });
+
+function renderFilters() {
+  const el = document.getElementById("filters"); el.innerHTML = "";
+  const acc = account();
+  el.append(
+    glassSelect("portfolio", "Portafolio comercial", data.portfolios.map((p) => ({ value: p.id, label: p.name })), state.portfolio, (v) => {
+      state.portfolio = v; state.account = portfolio().accounts[0].id; state.campaign = "all"; update();
+    }),
+    glassSelect("account", "Cuenta publicitaria", portfolio().accounts.map((a) => ({ value: a.id, label: `${a.name} · ${a.currency}` })), state.account, (v) => {
+      state.account = v; state.campaign = "all"; update();
+    }),
+    glassSelect("campaign", "Campaña", [{ value: "all", label: "Todas las campañas" }, ...acc.campaigns.map((c) => ({ value: c.id, label: `${c.name} · ${funnels[objectiveToFunnel[c.objective]]?.label || c.objective}` }))], state.campaign, (v) => { state.campaign = v; update(); }),
+    glassSelect("level", "Ver por", LEVELS.map(([v, l]) => ({ value: v, label: l })), state.level, (v) => { state.level = v; update(); }),
+    glassSelect("preset", "Fechas", PRESETS.map(([v, l]) => ({ value: v, label: l })), state.preset, (v) => {
+      if (v === "custom") { const [a, b] = presetRange(state.preset); state.since = a; state.until = b; }
+      state.preset = v; update();
+    }),
+  );
+  const [since, until] = presetRange(state.preset);
+  const custom = state.preset === "custom";
+  for (const [key, label, val] of [["since", "Desde", since], ["until", "Hasta", until]]) {
+    const f = document.createElement("label"); f.className = "field small";
+    f.innerHTML = `<span>${label}</span><input class="date-input" type="date" value="${val}" ${custom ? "" : "disabled"} max="${iso(new Date())}">`;
+    f.querySelector("input").onchange = (e) => {
+      if (!e.target.value) return; state[key] = e.target.value;
+      if (state.since > state.until) { if (key === "since") state.until = state.since; else state.since = state.until; }
+      update();
+    };
+    el.appendChild(f);
+  }
+  el.append(glassSelect("funnel", "Embudo", [
+    { value: "auto", label: "Automático según el objetivo" }, { group: "Manual" },
+    ...Object.entries(funnels).map(([k, f]) => ({ value: k, label: f.label })),
+  ], state.funnel, (v) => { state.funnel = v; update(); }, "small"));
+}
+
+/* Chips de filtros activos (los que no están en su valor por defecto). */
+function renderChips(ctx) {
+  const el = document.getElementById("chips"); el.innerHTML = "";
+  const chips = [];
+  if (state.campaign !== "all") chips.push(["campaign", `Campaña: ${ctx.campaignName}`]);
+  if (state.level !== DEFAULTS.level) chips.push(["level", `Ver por: ${LEVELS.find((l) => l[0] === state.level)[1]}`]);
+  if (state.preset !== DEFAULTS.preset) chips.push(["preset", state.preset === "custom" ? `${longDate(ctx.since)} – ${longDate(ctx.until)}` : PRESETS.find((p) => p[0] === state.preset)[1]]);
+  if (state.funnel !== "auto") chips.push(["funnel", `Embudo: ${funnels[state.funnel].label} (manual)`]);
+  if (!chips.length) { el.innerHTML = `<span class="hint">${longDate(ctx.since)} – ${longDate(ctx.until)} · sin filtros adicionales</span>`; return; }
+  chips.forEach(([key, text]) => {
+    const c = document.createElement("span"); c.className = "chip"; c.innerHTML = `${esc(text)}<button type="button" aria-label="Quitar filtro">✕</button>`;
+    c.querySelector("button").onclick = () => { state[key] = DEFAULTS[key]; update(); };
+    el.appendChild(c);
+  });
+}
+
+
+/* =====================================================================
+   8b. CONEXIÓN CON META (datos reales)
+   La página pide los datos a /api/admin/meta del mismo sitio, con el
+   código de acceso interno. Si el servidor no tiene token de Meta, o el
+   archivo se abre suelto, se usan los datos de ejemplo.
+   ===================================================================== */
+const REAL = { on: false, code: "", cache: new Map(), reach: null };
+try { REAL.code = localStorage.getItem("habia_una_vez_beta_code") || ""; } catch (e) {}
+/* Metas por cuenta publicitaria (id de la cuenta → metas). Sin meta, la barra se oculta.
+   Ejemplo: "1174225099882634": { costPerResult: 3, cpc: 0.15, interactions: 5000 } */
+const accountGoals = {};
+const META_ERRORS = {
+  meta_token_invalid: "El token de Meta venció o no es válido. Hay que generar uno nuevo y pegarlo en Vercel.",
+  meta_permission: "El token de Meta no tiene permiso para leer esta cuenta.",
+  meta_rate_limit: "Meta pidió esperar un momento por exceso de consultas. Intenta en unos minutos.",
+  bad_range: "El rango de fechas no es válido (máximo 93 días).",
+};
+async function metaCall(body) {
+  const r = await fetch("/api/admin/meta", { method: "POST", headers: { "Content-Type": "application/json", "x-beta-code": REAL.code }, body: JSON.stringify(body) });
+  if (r.status === 401) { const e = new Error("Falta el código de acceso."); e.needsCode = true; throw e; }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(META_ERRORS[j.error] || j.detail || "No se pudo leer Meta.");
+  return j;
+}
+let regionNames = null;
+function countryName(code) {
+  const fix = { US: "United States", KR: "Korea", DO: "Dominican Rep.", CZ: "Czech Rep.", BA: "Bosnia and Herz." };
+  if (fix[code]) return fix[code];
+  try { regionNames = regionNames || new Intl.DisplayNames(["en"], { type: "region" }); return regionNames.of(code); } catch (e) { return ""; }
+}
+function saveSelection() { try { localStorage.setItem("galadcy_dash2", JSON.stringify({ portfolio: state.portfolio, account: state.account })); } catch (e) {} }
+
+/* Arma campañas → conjuntos → anuncios a partir de las filas reales y afina el objetivo. */
+function applyPack(accountId, pack) {
+  const acc = portfolio().accounts.find((a) => a.id === accountId);
+  const camps = new Map();
+  for (const r of pack.rows) {
+    if (!camps.has(r.campaignId)) camps.set(r.campaignId, { id: r.campaignId, name: r.campaign, objective: r.objective, adsets: new Map(), sums: emptyTotals() });
+    const c = camps.get(r.campaignId); addRow(c.sums, r);
+    if (!c.adsets.has(r.adsetId)) c.adsets.set(r.adsetId, { id: r.adsetId, name: r.adset, ads: new Map() });
+    const s = c.adsets.get(r.adsetId);
+    if (!s.ads.has(r.adId)) s.ads.set(r.adId, { id: r.adId, name: r.ad, thumb: (pack.thumbs || {})[r.adId] || null });
+  }
+  acc.campaigns = [...camps.values()].map((c) => {
+    /* Meta no tiene objetivo "mensajes" ni "citas": se deduce de los resultados reales. */
+    const t = c.sums; let objective = c.objective;
+    if (t.appointments > 0 && !t.purchases) objective = "APPOINTMENTS";
+    else if (t.messages > 0 && ((objective === "OUTCOME_ENGAGEMENT" || objective === "MESSAGES") || (objective === "OUTCOME_SALES" && !t.purchases && !t.checkouts) || (objective === "OUTCOME_LEADS" && !t.leads) || (objective === "OUTCOME_TRAFFIC" && t.messages > t.landingViews))) objective = "MESSAGES";
+    return { id: c.id, name: c.name, objective, adsets: [...c.adsets.values()].map((s) => ({ id: s.id, name: s.name, ads: [...s.ads.values()] })) };
+  }).sort((a, b) => a.name.localeCompare(b.name));
+  if (state.campaign !== "all" && !camps.has(state.campaign)) state.campaign = "all";
+  data.rows = pack.rows; data.breakdowns[acc.id] = pack.breakdown; REAL.reach = pack.reach;
+}
+
+function codeGate() {
+  const html = `<div class="glass card state"><div class="orb"></div><h3>Código de acceso</h3><p>Escribe el código interno para ver los informes.</p>
+    <form id="code-form" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><input class="search" style="background-image:none;padding-left:14px" type="password" id="code-input" aria-label="Código de acceso" autocomplete="off"><button class="btn primary" type="submit">Entrar</button></form></div>`;
+  document.getElementById("view-overview").innerHTML = html;
+  document.getElementById("subtitle").textContent = "Acceso interno";
+  document.getElementById("code-form").onsubmit = (e) => { e.preventDefault(); REAL.code = document.getElementById("code-input").value.trim(); try { localStorage.setItem("habia_una_vez_beta_code", REAL.code); } catch (err) {} init(); };
+}
+
+async function init() {
+  const foot = document.getElementById("side-foot");
+  try {
+    const options = await metaCall({ action: "options" });
+    if (!options.demo) {
+      let groups = await Promise.all(options.businesses.map(async (b) => ({ id: b.id, name: b.name, accounts: (await metaCall({ action: "options", businessId: b.id })).accounts })));
+      if (!groups.length) groups = [{ id: "all", name: "Todas las cuentas", accounts: options.accounts }];
+      const portfolios = groups.filter((g) => g.accounts.length).map((g) => ({ id: g.id, name: g.name,
+        accounts: g.accounts.map((a) => ({ id: a.id, name: a.name, currency: a.currency || "USD", goals: accountGoals[a.id] || {}, campaigns: [] })) }));
+      if (!portfolios.length) throw new Error("El token de Meta no tiene cuentas publicitarias asignadas.");
+      data.portfolios = portfolios; data.breakdowns = {}; data.rows = []; REAL.on = true;
+      let saved = {}; try { saved = JSON.parse(localStorage.getItem("galadcy_dash2") || "{}"); } catch (e) {}
+      const p = portfolios.find((x) => x.id === saved.portfolio) || portfolios[0];
+      state.portfolio = p.id; state.account = (p.accounts.find((a) => a.id === saved.account) || p.accounts[0]).id;
+      foot.textContent = "Datos reales de Meta Ads. Solo lectura.";
+    }
+  } catch (err) {
+    if (err.needsCode) return codeGate();
+    if (location.protocol.startsWith("http")) {
+      document.getElementById("view-overview").innerHTML = stateHtml("error", "No pudimos conectar con Meta", err.message || "Error inesperado.", "Reintentar");
+      document.getElementById("retry").onclick = init; document.getElementById("subtitle").textContent = "Error al cargar"; return;
+    }
+  }
+  if (!REAL.on) { data.rows = demoRows(); foot.textContent = "Datos de ejemplo ficticios."; }
+  update();
+}
+
+/* =====================================================================
+   9. CAPA DE DATOS (datos reales si hay conexión; si no, ejemplo)
+   ===================================================================== */
+const api = {
+  async load(filters) {
+    if (REAL.on) {
+      const key = [filters.accountId, filters.since, filters.until].join("|");
+      let pack = REAL.cache.get(key);
+      if (!pack) { pack = await metaCall({ action: "adrows", accountId: filters.accountId, since: filters.since, until: filters.until }); REAL.cache.set(key, pack); }
+      applyPack(filters.accountId, pack);
+      return query(filters);
+    }
+    await new Promise((r) => setTimeout(r, reduceMotion ? 0 : 550)); // latencia simulada para ver los skeletons
+    if (new URLSearchParams(location.search).get("error") === "1" && !api._retried) throw new Error("No se pudo conectar con Meta.");
+    return query(filters);
+  },
+};
+
+/* Filtra filas, arma totales, serie diaria, niveles y periodo anterior. */
+function query({ accountId, campaignId, since, until, level, funnelMode }) {
+  const acc = portfolio().accounts.find((a) => a.id === accountId);
+  const adIndex = new Map();
+  acc.campaigns.forEach((c) => c.adsets.forEach((s) => s.ads.forEach((ad) => adIndex.set(ad.id, { campaign: c, adset: s, ad }))));
+  const allowed = (r) => { const m = adIndex.get(r.adId); return m && (campaignId === "all" || m.campaign.id === campaignId); };
+  const days = daysBetween(since, until);
+  const prevUntil = addDays(since, -1), prevSince = addDays(prevUntil, -(days - 1));
+  const totals = emptyTotals(), prev = emptyTotals(); let prevRows = 0;
+  const daily = new Map(); for (let i = 0; i < days; i++) daily.set(addDays(since, i), emptyTotals());
+  const groups = new Map(); const spendByObjective = new Map();
+  const firstDate = data.rows.reduce((m, r) => (r.date < m ? r.date : m), "9999");
+  for (const r of data.rows) {
+    if (!allowed(r)) continue;
+    if (r.date >= prevSince && r.date <= prevUntil) { addRow(prev, r); prevRows++; }
+    if (r.date < since || r.date > until) continue;
+    addRow(totals, r); addRow(daily.get(r.date), r);
+    const m = adIndex.get(r.adId);
+    spendByObjective.set(m.campaign.objective, (spendByObjective.get(m.campaign.objective) || 0) + r.spend + 1e-6);
+    const key = level === "campaign" ? m.campaign.id : level === "adset" ? m.adset.id : m.ad.id;
+    if (!groups.has(key)) groups.set(key, { id: key, campaign: m.campaign.name, adset: level === "campaign" ? "" : m.adset.name, ad: level === "ad" ? m.ad.name : "", thumb: m.ad.thumb || null, totals: emptyTotals() });
+    addRow(groups.get(key).totals, r);
+  }
+  /* Embudo automático: el del objetivo con más inversión en lo filtrado. */
+  let objective = null, best = -1;
+  for (const [o, s] of spendByObjective) if (s > best) { best = s; objective = o; }
+  if (!objective && campaignId !== "all") objective = acc.campaigns.find((c) => c.id === campaignId)?.objective;
+  if (!objective) objective = acc.campaigns[0]?.objective;
+  const autoKey = objectiveToFunnel[objective] || "trafico";
+  /* Con datos reales, el alcance del periodo viene de Meta (sumar días repetiría personas). */
+  if (REAL.on && REAL.reach) {
+    const pair = campaignId === "all" ? REAL.reach.account : REAL.reach.campaigns[campaignId];
+    if (pair) { if (pair.current) totals.reach = pair.current; if (pair.previous) prev.reach = pair.previous; }
+  }
+  return {
+    account: acc, since, until, prevSince, prevUntil, totals, prev,
+    hasPrev: prevRows > 0 && (REAL.on || prevSince >= firstDate),
+    daily: [...daily.entries()].map(([date, t]) => ({ date, t })),
+    rows: [...groups.values()], funnelKey: funnelMode === "auto" ? autoKey : funnelMode, auto: funnelMode === "auto",
+    breakdown: data.breakdowns[acc.id] || null,
+    empty: totals.impressions === 0,
+  };
+}
+
+/* =====================================================================
+   10. RENDER: utilidades de gráficos y animación
+   ===================================================================== */
+const charts = new Map();
+function chart(el, option) {
+  if (!window.echarts) { el.innerHTML = `<div class="nodata" style="padding:40px;text-align:center">No se pudo cargar la librería de gráficos.</div>`; return null; }
+  const old = charts.get(el.id); if (old) old.dispose();
+  const c = echarts.init(el, null, { renderer: "canvas" });
+  c.setOption({ animation: !reduceMotion, animationDuration: 1200, animationEasing: "cubicOut", textStyle: { fontFamily: "Inter" }, ...option });
+  charts.set(el.id, c); return c;
+}
+window.addEventListener("resize", () => charts.forEach((c) => c.resize()));
+const glassTooltip = {
+  backgroundColor: "rgba(16, 20, 44, .72)", borderColor: "rgba(255,255,255,.16)", borderWidth: 1, padding: [10, 14],
+  textStyle: { color: "#F8FAFC", fontSize: 12.5 }, extraCssText: "backdrop-filter: blur(16px) saturate(180%); border-radius: 14px; box-shadow: 0 20px 40px -12px rgba(0,0,0,.7);",
+};
+const axisCommon = { axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: "rgba(248,250,252,.55)", fontSize: 11 }, splitLine: { lineStyle: { color: "rgba(255,255,255,.06)" } } };
+function grad(color, a1 = .45, a2 = 0) {
+  return new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: hexA(color, a1) }, { offset: 1, color: hexA(color, a2) }]);
+}
+function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
+function lineSeries(name, values, color, yAxisIndex = 0) {
+  return { name, type: "line", smooth: .45, yAxisIndex, data: values, showSymbol: values.length <= 31, symbol: "circle", symbolSize: 7,
+    lineStyle: { width: 3, color, shadowColor: color, shadowBlur: 14 }, itemStyle: { color, borderColor: "#fff", borderWidth: 1.5, shadowColor: color, shadowBlur: 12 },
+    areaStyle: { color: grad(color) }, emphasis: { focus: "series" } };
+}
+function dualAxisOption(dates, a, b) {
+  return {
+    tooltip: { ...glassTooltip, trigger: "axis", valueFormatter: undefined, formatter: (ps) => `<b>${ps[0].axisValue}</b><br>` + ps.map((p) => `${p.marker} ${p.seriesName}: <b>${p.seriesIndex === 0 ? a.fmt(p.value) : b.fmt(p.value)}</b>`).join("<br>") },
+    legend: { top: 0, right: 0, icon: "roundRect", itemWidth: 12, itemHeight: 6, textStyle: { color: "rgba(248,250,252,.7)" } },
+    grid: { left: 8, right: 8, top: 40, bottom: 4, containLabel: true },
+    xAxis: { type: "category", data: dates.map(shortDate), boundaryGap: false, ...axisCommon, splitLine: { show: false } },
+    yAxis: [{ type: "value", ...axisCommon, axisLabel: { ...axisCommon.axisLabel, formatter: (v) => a.axis(v) } },
+            { type: "value", ...axisCommon, splitLine: { show: false }, axisLabel: { ...axisCommon.axisLabel, formatter: (v) => b.axis(v) } }],
+    series: [lineSeries(a.name, a.values, a.color, 0), lineSeries(b.name, b.values, b.color, 1)],
+  };
+}
+function donutOption(items, centerTop, centerBottom, colors) {
+  const total = items.reduce((s, i) => s + i.value, 0);
+  return {
+    color: colors, tooltip: { ...glassTooltip, trigger: "item", formatter: (p) => `${p.marker} ${esc(p.name)}<br><b>${fmt.int(p.value)}</b> · ${fmt.dec(p.percent)} %` },
+    legend: { bottom: 0, icon: "circle", itemWidth: 9, itemHeight: 9, textStyle: { color: "rgba(248,250,252,.72)", fontSize: 11.5 }, type: "scroll", pageTextStyle: { color: "#fff" } },
+    graphic: [{ type: "text", left: "center", top: "34%", style: { text: centerTop, fill: "#F8FAFC", font: "600 26px 'Space Grotesk'", textAlign: "center" } },
+              { type: "text", left: "center", top: "47%", style: { text: centerBottom, fill: "rgba(248,250,252,.6)", font: "12px Inter", textAlign: "center" } }],
+    series: [{ type: "pie", radius: ["58%", "78%"], center: ["50%", "43%"], padAngle: 3, itemStyle: { borderRadius: 10, shadowBlur: 18, shadowColor: "rgba(0,0,0,.35)" },
+      label: { show: false }, data: total ? items : [], emphasis: { scale: true, scaleSize: 6 } }],
+  };
+}
+const PALETTE = ["#8B5CF6", "#22D3EE", "#EC4899", "#3B82F6", "#34D399", "#64748B"];
+
+function countUp(el, to, formatter) {
+  if (reduceMotion) { el.textContent = formatter(to); return; }
+  const start = performance.now(), dur = 1100;
+  const tick = (now) => { const p = Math.min(1, (now - start) / dur); const e = 1 - Math.pow(1 - p, 4); el.textContent = formatter(to * e); if (p < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+function revealCascade(root) {
+  const els = root.querySelectorAll(".reveal");
+  els.forEach((el, i) => setTimeout(() => el.classList.add("in"), reduceMotion ? 0 : 70 * i));
+}
+/* Brillo especular que sigue al mouse */
+document.addEventListener("pointermove", (e) => {
+  const card = e.target.closest && e.target.closest(".glass"); if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty("--mx", `${e.clientX - r.left}px`); card.style.setProperty("--my", `${e.clientY - r.top}px`);
+});
+
+/* =====================================================================
+   11. VISTA OVERVIEW
+   ===================================================================== */
+function deltaHtml(now, before, lowerIsBetter, hasPrev) {
+  if (!hasPrev || !before) return `<span class="delta none">Sin periodo anterior</span>`;
+  const ch = (now - before) / before; const good = lowerIsBetter ? ch <= 0 : ch >= 0;
+  return `<span class="delta ${good ? "good" : "bad"}">${ch >= 0 ? "▲" : "▼"} ${fmt.dec(Math.abs(ch * 100))} % <span style="color:var(--faint);font-weight:500">vs. anterior</span></span>`;
+}
+function kpiCard(key, ctx, f, id) {
+  const info = metricInfo(key, f); const t = ctx.totals;
+  const value = metricValue(key, t, f); const before = metricValue(key, ctx.prev, f);
+  const resultLike = key === "result" || key === "cpr" || key === "conv" || ["purchaseValue", "roas", "messagesOrLeads"].includes(key);
+  const missing = resultLike && value === 0;
+  return `<div class="glass hoverable kpi reveal" style="--accent:${info.color || f.color}">
+    <div class="kpi-label"><i></i>${esc(info.label)}</div>
+    <div class="kpi-value" data-count="${missing ? "" : value}" data-key="${key}">${missing ? '<span class="nodata">Sin datos</span>' : formatAny(key, 0, f)}</div>
+    ${missing ? '<span class="delta none">&nbsp;</span>' : deltaHtml(value, before, info.lowerIsBetter, ctx.hasPrev)}
+    <div class="spark" id="${id}"></div></div>`;
+}
+function sparkOption(values, color) {
+  return { grid: { left: 0, right: 0, top: 8, bottom: 0 }, xAxis: { type: "category", show: false, boundaryGap: false, data: values.map((_, i) => i) }, yAxis: { type: "value", show: false, min: (v) => v.min * .85 },
+    series: [{ type: "line", smooth: .5, data: values, symbol: "none", lineStyle: { width: 2, color, shadowColor: color, shadowBlur: 10 }, areaStyle: { color: grad(color, .35, 0) } }] };
+}
+
+function funnelHtml(f, t) {
+  const stages = f.stages.map(([k, label]) => ({ k, label, v: metricValue(k, t, f) }));
+  const n = stages.length;
+  let html = "";
+  stages.forEach((s, i) => {
+    const width = 100 - i * (52 / Math.max(1, n - 1));
+    const empty = s.v === 0 && i > 1;
+    if (i > 0) {
+      const prev = stages[i - 1].v;
+      html += `<div class="step-rate">${prev && s.v ? `↓ <b>${fmt.pct(div(s.v, prev))}</b> pasa a ${esc(s.label.toLowerCase())}` : ""}</div>`;
+    }
+    html += `<div class="layer ${empty ? "empty" : ""}" style="width:${width}%;--cut:${Math.min(28, 260 / n)}px;--accent:${f.color};filter:hue-rotate(${i * -9}deg)">
+      <span class="l-label">${esc(s.label)}</span><span class="l-value">${empty ? "Sin datos" : fmt.compact(s.v)}</span></div>`;
+  });
+  return html;
+}
+function sideMetric(key, ctx, f) {
+  const v = metricValue(key, ctx.totals, f); const info = metricInfo(key, f);
+  return `<div class="side-item"><span>${esc(info.label)}</span><b>${v ? formatAny(key, v, f) : '<span class="nodata">Sin datos</span>'}</b></div>`;
+}
+function costCard(label, value, goal, formatter, accent) {
+  const has = value > 0;
+  let bar = "";
+  if (goal && has) {
+    const ratio = value / goal; const ok = value <= goal;
+    bar = `<div class="meta-line"><span>${fmt.dec(ratio * 100)} % de la meta</span><span>Meta ${formatter(goal)}</span></div>
+      <div class="liquid ${ok ? "good" : "bad"}"><i data-w="${Math.min(100, ratio * 100)}"></i></div>
+      <span class="delta ${ok ? "good" : "bad"}">${ok ? "Cumple la meta" : "Por encima de la meta"}</span>`;
+  } else if (has) bar = `<span class="delta none">Sin meta definida para esta cuenta</span>`;
+  return `<div class="glass hoverable card cost-card reveal span-6" style="--accent:${accent}">
+    <div class="card-title" style="margin:0">${esc(label)}</div>
+    <div class="big num">${has ? formatter(value) : '<span class="nodata">Sin datos</span>'}</div>${bar}</div>`;
+}
+
+let tableState = { sort: "result", dir: -1, page: 0, q: "" };
+function renderOverview(ctx) {
+  const f = funnels[ctx.funnelKey]; const t = ctx.totals; const goals = ctx.account.goals || {};
+  const root = document.getElementById("view-overview");
+  const top = [...ctx.rows].sort((a, b) => resultValue(f, b.totals) - resultValue(f, a.totals));
+  root.innerHTML = `
+  <div class="kpis">${f.kpis.map((k, i) => kpiCard(k, ctx, f, "spark" + i)).join("")}</div>
+  <div class="grid" style="margin-top:22px">
+    <div class="glass card span-7 wide-tablet reveal" style="--accent:${f.color}">
+      <div class="card-title">Embudo de ${esc(f.label)} <small>${ctx.auto ? "Automático según el objetivo" : "Manual"}</small></div>
+      <div class="funnel-wrap"><div class="funnel">${funnelHtml(f, t)}</div><div class="side-list">${f.side.map((k) => sideMetric(k, ctx, f)).join("")}</div></div>
+      <div class="minis">
+        ${[["vvr", "Video View Rate"], ["frequency", "Frecuencia"], ["cpm", "CPM"], ["cpc", "CPC"]].map(([k, l]) => `<div class="mini"><span>${l}</span><b>${metricValue(k, t, f) ? formatMetric(k, metricValue(k, t, f)) : '<span class="nodata">Sin datos</span>'}</b></div>`).join("")}
+      </div>
+    </div>
+    <div class="span-5 wide-tablet" style="display:grid;gap:22px;grid-template-columns:repeat(12,1fr);align-content:start">
+      ${costCard(f.costLabel, costValue(f, t), f.costKey === "cpc" ? goals.cpc : f.costKey === "cpm" ? null : goals.costPerResult, (v) => formatAny("cpr", v, f), f.color).replace("span-6", "span-12")}
+      ${f.costKey === "cpc" ? "" : costCard("Costo por clic (CPC)", metricValue("cpc", t, f), goals.cpc, fmt.money, "#60A5FA").replace("span-6", "span-12")}
+      <div class="glass card reveal span-12" style="--accent:#8B5CF6">
+        <div class="card-title">Mejores anuncios <small>${esc(f.resultLabel.toLowerCase())}</small></div>
+        <div class="chart short" id="donut-ads"></div>
+      </div>
+    </div>
+    <div class="glass card span-12 reveal" style="--accent:#22D3EE">
+      <div class="card-title">Inversión y ${esc(f.resultLabel.toLowerCase())} por día <small>${longDate(ctx.since)} – ${longDate(ctx.until)}</small></div>
+      <div class="chart tall" id="daily-chart"></div>
+    </div>
+    <div class="glass card span-12 reveal" style="--accent:#EC4899">
+      <div class="card-title"><span>Rendimiento por ${LEVELS.find((l) => l[0] === ctx.level)[1].toLowerCase()}</span>
+        <div class="table-tools"><input class="search" id="tsearch" placeholder="Buscar" value="${esc(tableState.q)}" aria-label="Buscar en la tabla"></div></div>
+      <div id="table"></div>
+    </div>
+  </div>`;
+  // KPIs: contador y sparkline
+  f.kpis.forEach((k, i) => {
+    const el = root.querySelectorAll(".kpi-value")[i]; const info = metricInfo(k, f);
+    if (el.dataset.count !== "") countUp(el, +el.dataset.count, (v) => formatAny(k, v, f));
+    chart(root.querySelector("#spark" + i), sparkOption(ctx.daily.map((d) => metricValue(k, d.t, f)), info.color || f.color));
+  });
+  // Gráfico diario
+  chart(root.querySelector("#daily-chart"), dualAxisOption(ctx.daily.map((d) => d.date),
+    { name: "Inversión", values: ctx.daily.map((d) => +d.t.spend.toFixed(2)), color: "#34D399", fmt: fmt.money, axis: (v) => fmt.compact(v) },
+    { name: f.resultLabel, values: ctx.daily.map((d) => resultValue(f, d.t)), color: f.color === "#34D399" ? "#22D3EE" : f.color, fmt: (v) => formatMetric(f.result, v), axis: (v) => fmt.compact(v) }));
+  // Donut top 5 + Otros (siempre por anuncio)
+  const byAd = groupBy(ctx, "ad");
+  const items = byAd.map((r) => ({ name: r.ad, value: resultValue(f, r.totals) })).filter((i) => i.value > 0).sort((a, b) => b.value - a.value);
+  const top5 = items.slice(0, 5); const rest = items.slice(5).reduce((s, i) => s + i.value, 0);
+  if (rest) top5.push({ name: "Otros", value: rest });
+  const totalRes = resultValue(f, t);
+  const donutEl = root.querySelector("#donut-ads");
+  if (!top5.length) donutEl.innerHTML = `<div class="state" style="padding:40px"><p>Sin datos de ${esc(f.resultLabel.toLowerCase())}</p></div>`;
+  else chart(donutEl, donutOption(top5, fmt.compact(totalRes), f.resultLabel.toLowerCase(), PALETTE));
+  // Barras líquidas
+  requestAnimationFrame(() => root.querySelectorAll(".liquid i").forEach((i) => (i.style.width = i.dataset.w + "%")));
+  // Tabla
+  renderTable(ctx, f);
+  root.querySelector("#tsearch").oninput = (e) => { tableState.q = e.target.value; tableState.page = 0; renderTable(ctx, f); };
+  revealCascade(root);
+}
+/* Reagrupa las filas del contexto a nivel de anuncio (para donut y galería). */
+function groupBy(ctx, level) {
+  if (level === ctx.level) return ctx.rows;
+  return query({ accountId: ctx.account.id, campaignId: state.campaign, since: ctx.since, until: ctx.until, level, funnelMode: state.funnel }).rows;
+}
+function renderTable(ctx, f) {
+  const el = document.getElementById("table"); if (!el) return;
+  const level = ctx.level;
+  const cols = [["rank", "#"]];
+  cols.push(["campaign", "Campaña"]);
+  if (level !== "campaign") cols.push(["adset", "Conjunto"]);
+  if (level === "ad") cols.push(["ad", "Anuncio"]);
+  cols.push(["spend", "Inversión"], ["linkClicks", "Clics"], ["result", f.resultLabel], ["cpr", f.costLabel]);
+  const val = (r, k) => k === "result" ? resultValue(f, r.totals) : k === "cpr" ? costValue(f, r.totals) : k === "spend" || k === "linkClicks" ? r.totals[k] : r[k];
+  const q = tableState.q.trim().toLowerCase();
+  let rows = ctx.rows.filter((r) => !q || [r.campaign, r.adset, r.ad].join(" ").toLowerCase().includes(q));
+  const sk = tableState.sort;
+  rows.sort((a, b) => { const x = val(a, sk), y = val(b, sk); return (typeof x === "string" ? x.localeCompare(y) : x - y) * tableState.dir; });
+  const per = 8, pages = Math.max(1, Math.ceil(rows.length / per)); tableState.page = Math.min(tableState.page, pages - 1);
+  const maxSpend = Math.max(...ctx.rows.map((r) => r.totals.spend), 1), maxRes = Math.max(...ctx.rows.map((r) => resultValue(f, r.totals)), 1);
+  const slice = rows.slice(tableState.page * per, tableState.page * per + per);
+  if (!rows.length) { el.innerHTML = `<div class="state" style="padding:40px"><p>No hay filas que coincidan con la búsqueda.</p></div>`; return; }
+  el.innerHTML = `<div class="table-scroll"><table><thead><tr>${cols.map(([k, l]) => `<th class="${k === "rank" ? "" : "sortable"} ${["spend", "linkClicks", "result", "cpr"].includes(k) ? "num-col" : ""}" data-k="${k}">${esc(l)}${sk === k ? (tableState.dir < 0 ? " ▼" : " ▲") : ""}</th>`).join("")}</tr></thead><tbody>
+  ${slice.map((r, i) => `<tr>${cols.map(([k]) => {
+    if (k === "rank") return `<td class="rank">${tableState.page * per + i + 1}</td>`;
+    if (k === "spend") return `<td class="num-col heat num" style="--w:${(r.totals.spend / maxSpend) * 100}%;--hc:#34D399"><span>${fmt.money(r.totals.spend)}</span></td>`;
+    if (k === "result") { const v = resultValue(f, r.totals); return `<td class="num-col heat num" style="--w:${(v / maxRes) * 100}%;--hc:${f.color}"><span>${v ? formatMetric(f.result, v) : '<span class="nodata">Sin datos</span>'}</span></td>`; }
+    if (k === "cpr") { const v = costValue(f, r.totals); return `<td class="num-col num">${v ? formatAny("cpr", v, f) : '<span class="nodata">—</span>'}</td>`; }
+    if (k === "linkClicks") return `<td class="num-col num">${fmt.int(r.totals.linkClicks)}</td>`;
+    return `<td><span class="trunc" title="${esc(r[k])}">${esc(r[k])}</span></td>`;
+  }).join("")}</tr>`).join("")}</tbody></table></div>
+  <div class="pager"><span>${rows.length} ${rows.length === 1 ? "fila" : "filas"} · página ${tableState.page + 1} de ${pages}</span><div class="btns"><button id="pprev" ${tableState.page ? "" : "disabled"} aria-label="Página anterior">‹</button><button id="pnext" ${tableState.page < pages - 1 ? "" : "disabled"} aria-label="Página siguiente">›</button></div></div>`;
+  el.querySelectorAll("th.sortable").forEach((th) => th.onclick = () => { const k = th.dataset.k; tableState.dir = tableState.sort === k ? -tableState.dir : -1; tableState.sort = k; renderTable(ctx, f); });
+  el.querySelector("#pprev").onclick = () => { tableState.page--; renderTable(ctx, f); };
+  el.querySelector("#pnext").onclick = () => { tableState.page++; renderTable(ctx, f); };
+}
+
+/* =====================================================================
+   12. VISTA DETALLE
+   ===================================================================== */
+let worldReady = null;
+function loadWorld() {
+  if (!worldReady) worldReady = fetch("https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/json/world.json").then((r) => { if (!r.ok) throw new Error(); return r.json(); })
+    .then((geo) => { echarts.registerMap("world", geo); return geo; });
+  return worldReady;
+}
+function renderDetail(ctx) {
+  const f = funnels[ctx.funnelKey]; const t = ctx.totals; const goals = ctx.account.goals || {}; const b = ctx.breakdown;
+  const root = document.getElementById("view-detalle");
+  const conv = div(resultValue(f, t), f.result === "reach" ? t.impressions : t.linkClicks);
+  const interGoal = goals.interactions;
+  const byAd = groupBy(ctx, "ad").sort((x, y) => resultValue(f, y.totals) - resultValue(f, x.totals));
+  root.innerHTML = `<div class="grid">
+    <div class="glass card span-4 reveal" style="--accent:${f.color}">
+      <div class="card-title">Tasa de conversión <small>${f.result === "reach" ? "alcance / impresiones" : "clics → " + esc(f.resultLabel.toLowerCase())}</small></div>
+      <div class="chart short" id="gauge"></div>
+    </div>
+    <div class="glass card span-4 reveal interaction" style="--accent:#EC4899">
+      <div class="card-title">Interacción con contenidos</div>
+      <div class="big num" id="inter-count">${t.engagement ? "0" : '<span class="nodata">Sin datos</span>'}</div>
+      ${interGoal && t.engagement ? `<div class="meta-line" style="margin:16px 0 8px"><span>${fmt.dec(div(t.engagement, interGoal) * 100)} % de la meta</span><span>Meta ${fmt.int(interGoal)}</span></div>
+        <div class="liquid info"><i data-w="${Math.min(100, div(t.engagement, interGoal) * 100)}"></i></div>` : `<p class="subtitle">${t.engagement ? "Sin meta definida para esta cuenta." : ""}</p>`}
+      <div class="minis" style="grid-template-columns:repeat(2,1fr)">
+        <div class="mini"><span>Costo por interacción</span><b>${t.engagement ? fmt.money(div(t.spend, t.engagement)) : '<span class="nodata">Sin datos</span>'}</b></div>
+        <div class="mini"><span>Tasa de interacción</span><b>${t.engagement ? fmt.pct(div(t.engagement, t.impressions)) : '<span class="nodata">Sin datos</span>'}</b></div>
+      </div>
+    </div>
+    <div class="glass card span-4 reveal" style="--accent:#3B82F6">
+      <div class="card-title">Género <small>% del alcance</small></div>
+      <div class="chart short" id="gender"></div>
+    </div>
+    <div class="glass card span-8 reveal" style="--accent:#22D3EE">
+      <div class="card-title">${esc(f.resultLabel)} y ${esc(f.costLabel.toLowerCase())} por día</div>
+      <div class="chart" id="detail-daily"></div>
+    </div>
+    <div class="glass card span-4 reveal" style="--accent:#8B5CF6">
+      <div class="card-title">Rango de edad <small>% del alcance</small></div>
+      <div class="chart" id="age"></div>
+    </div>
+    <div class="glass card span-12 reveal" style="--accent:#A78BFA">
+      <div class="card-title">Galería de anuncios <small>ordenados por ${esc(f.resultLabel.toLowerCase())}</small></div>
+      <div class="gallery">${byAd.slice(0, 12).map((r, i) => {
+        const res = resultValue(f, r.totals); const g = [["#8B5CF6", "#EC4899"], ["#22D3EE", "#3B82F6"], ["#34D399", "#22D3EE"], ["#F472B6", "#8B5CF6"]][i % 4];
+        return `<div class="glass hoverable ad-card" style="--accent:${g[0]}"><div class="thumb" style="--g1:${g[0]}55;--g2:${g[1]}22">
+          ${r.thumb ? `<img src="${esc(r.thumb)}" alt="${esc(r.ad)}">` : `<span class="ph">Sin miniatura</span>`}<span class="rank-badge">#${i + 1}</span></div>
+          <h4 title="${esc(r.ad)}">${esc(r.ad)}</h4><div class="ad-stats">
+          <div><span>${esc(f.resultLabel)}</span><b>${res ? formatMetric(f.result, res) : "—"}</b></div>
+          <div><span>Costo</span><b>${res ? formatAny("cpr", costValue(f, r.totals), f) : "—"}</b></div>
+          <div><span>CTR</span><b>${fmt.pct(div(r.totals.linkClicks, r.totals.impressions))}</b></div></div></div>`;
+      }).join("") || '<p class="subtitle">Sin anuncios con datos.</p>'}</div>
+    </div>
+    <div class="glass card span-12 reveal" style="--accent:#22D3EE">
+      <div class="card-title">Alcance por región <small>del total de la cuenta en el periodo</small></div>
+      <div class="regions"><div class="rank-list" id="rank-list"></div><div class="map" id="map"><div class="msg">Cargando mapa…</div></div></div>
+    </div>
+  </div>`;
+  revealCascade(root);
+  if (t.engagement) countUp(root.querySelector("#inter-count"), t.engagement, fmt.int);
+  requestAnimationFrame(() => root.querySelectorAll(".liquid i").forEach((i) => (i.style.width = i.dataset.w + "%")));
+  // Gauge con glow
+  chart(root.querySelector("#gauge"), { series: [{ type: "gauge", startAngle: 220, endAngle: -40, min: 0, max: 100, radius: "92%", center: ["50%", "56%"],
+    progress: { show: true, roundCap: true, width: 16, itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: "#8B5CF6" }, { offset: 1, color: f.color }]), shadowColor: f.color, shadowBlur: 20 } },
+    axisLine: { roundCap: true, lineStyle: { width: 16, color: [[1, "rgba(255,255,255,.08)"]] } }, pointer: { show: false }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false },
+    anchor: { show: false }, title: { offsetCenter: [0, "32%"], color: "rgba(248,250,252,.6)", fontSize: 12 },
+    detail: { valueAnimation: true, offsetCenter: [0, "-2%"], fontSize: 34, fontFamily: "Space Grotesk", fontWeight: 600, color: "#F8FAFC", formatter: (v) => conv ? fmt.dec(v) + " %" : "Sin datos" },
+    data: [{ value: +(conv * 100).toFixed(2), name: f.resultLabel }] }] });
+  // Gráfico diario resultado vs costo
+  chart(root.querySelector("#detail-daily"), dualAxisOption(ctx.daily.map((d) => d.date),
+    { name: f.resultLabel, values: ctx.daily.map((d) => resultValue(f, d.t)), color: f.color, fmt: (v) => formatMetric(f.result, v), axis: fmt.compact },
+    { name: f.costLabel, values: ctx.daily.map((d) => +costValue(f, d.t).toFixed(4)), color: "#F472B6", fmt: (v) => formatAny("cpr", v, f), axis: (v) => fmt.dec(v) }));
+  // Género y edad
+  if (b) {
+    const g = b.gender; chart(root.querySelector("#gender"), donutOption([{ name: "Hombres", value: g.male }, { name: "Mujeres", value: g.female }, { name: "Desconocido", value: g.unknown }].filter((i) => i.value),
+      fmt.dec(Math.max(g.male, g.female)) + " %", g.male >= g.female ? "hombres" : "mujeres", ["#3B82F6", "#EC4899", "#64748B"]));
+    const ages = Object.entries(b.age);
+    chart(root.querySelector("#age"), {
+      tooltip: { ...glassTooltip, formatter: (p) => `${p.name}: <b>${fmt.dec(p.value)} %</b>` },
+      grid: { left: 4, right: 52, top: 6, bottom: 4, containLabel: true },
+      xAxis: { type: "value", show: false, max: Math.max(...ages.map((x) => x[1])) * 1.05 },
+      yAxis: { type: "category", inverse: true, data: ages.map((x) => x[0]), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: "rgba(248,250,252,.7)", fontSize: 12 } },
+      series: [{ type: "bar", barWidth: 12, showBackground: true, backgroundStyle: { color: "rgba(255,255,255,.05)", borderRadius: 999 },
+        itemStyle: { borderRadius: 999, color: (p) => new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: "#8B5CF6" }, { offset: 1, color: PALETTE[(p.dataIndex + 1) % 5] }]), shadowColor: "rgba(139,92,246,.6)", shadowBlur: 12 },
+        data: ages.map((x) => x[1]),
+        label: { show: true, position: "right", formatter: (p) => fmt.dec(p.value) + " %", color: "#F8FAFC", fontSize: 11.5, fontFamily: "Space Grotesk" } }] });
+  } else { root.querySelector("#gender").innerHTML = root.querySelector("#age").innerHTML = `<div class="state" style="padding:40px"><p>Sin datos de audiencia</p></div>`; }
+  // Regiones: ranking y mapa
+  const regions = b ? [...b.regions].sort((x, y) => y.reach - x.reach) : [];
+  const maxR = Math.max(...regions.map((r) => r.reach), 1);
+  root.querySelector("#rank-list").innerHTML = regions.length ? regions.map((r) => `<div class="rank-row"><div class="top"><span title="${esc(r.region)}">${esc(r.region)}${r.country ? " · " + esc(r.country) : ""}</span><b class="num">${fmt.int(r.reach)}</b></div><div class="bar"><i data-w="${(r.reach / maxR) * 100}"></i></div></div>`).join("") : `<p class="subtitle">Sin datos de regiones.</p>`;
+  requestAnimationFrame(() => root.querySelectorAll(".rank-row .bar i").forEach((i) => (i.style.width = i.dataset.w + "%")));
+  const mapEl = root.querySelector("#map");
+  if (!window.echarts) return;
+  loadWorld().then((geo) => {
+    if (!document.body.contains(mapEl)) return;
+    const byCountry = new Map();
+    if (b && b.countries) b.countries.forEach((c) => { const name = countryName(c.code); if (name && c.reach) byCountry.set(name, (byCountry.get(name) || 0) + c.reach); });
+    else regions.forEach((r) => byCountry.set(r.country, (byCountry.get(r.country) || 0) + r.reach));
+    const view = fitCountries(geo, [...byCountry.keys()]);
+    mapEl.innerHTML = "";
+    chart(mapEl, {
+      tooltip: { ...glassTooltip, trigger: "item", formatter: (p) => p.value ? `${esc(p.name)}<br>Alcance: <b>${fmt.int(p.value)}</b>` : esc(p.name) },
+      visualMap: { show: false, min: 0, max: Math.max(...byCountry.values(), 1), inRange: { color: ["#1e1b4b", "#6d28d9", "#c026d3", "#22d3ee"] } },
+      series: [{ type: "map", map: "world", roam: true, center: view.center, zoom: view.zoom, scaleLimit: { min: 1, max: 30 },
+        itemStyle: { areaColor: "rgba(30,36,72,.55)", borderColor: "rgba(255,255,255,.12)", borderWidth: .5 },
+        emphasis: { label: { show: false }, itemStyle: { areaColor: "#22D3EE", shadowColor: "#22D3EE", shadowBlur: 20 } }, select: { disabled: true },
+        data: [...byCountry.entries()].map(([name, value]) => ({ name, value, itemStyle: { shadowColor: "#c026d3", shadowBlur: 25 } })) }],
+    });
+  }).catch(() => { mapEl.innerHTML = `<div class="msg">No se pudo cargar el mapa. Revisa la conexión y vuelve a intentarlo.</div>`; });
+}
+/* Centra el mapa en los países con alcance. */
+function fitCountries(geo, names) {
+  let minX = 180, maxX = -180, minY = 90, maxY = -90;
+  const walk = (c) => { if (typeof c[0] === "number") { minX = Math.min(minX, c[0]); maxX = Math.max(maxX, c[0]); minY = Math.min(minY, c[1]); maxY = Math.max(maxY, c[1]); } else c.forEach(walk); };
+  geo.features.filter((ft) => names.includes(ft.properties.name)).forEach((ft) => {
+    /* Para países enormes (EE. UU., Canadá) se ignoran territorios lejanos usando el polígono más grande. */
+    const g = ft.geometry; let coords = g.coordinates;
+    if (g.type === "MultiPolygon") coords = [coords.reduce((a, b) => (JSON.stringify(b).length > JSON.stringify(a).length ? b : a))];
+    walk(coords);
+  });
+  if (minX > maxX) return { center: [0, 20], zoom: 1.1 };
+  const w = Math.max(8, maxX - minX), h = Math.max(6, maxY - minY);
+  return { center: [(minX + maxX) / 2, (minY + maxY) / 2], zoom: Math.max(1.1, Math.min(14, Math.min(300 / w, 130 / h) * .55)) };
+}
+
+/* =====================================================================
+   13. VISTA MOBILE
+   ===================================================================== */
+function renderMobile(ctx) {
+  const f = funnels[ctx.funnelKey]; const t = ctx.totals;
+  const root = document.getElementById("view-mobile");
+  const top = groupBy(ctx, "ad").sort((x, y) => resultValue(f, y.totals) - resultValue(f, x.totals)).slice(0, 4);
+  root.innerHTML = `<div class="phone-stage"><div class="phone"><div class="notch"></div><div class="phone-screen"><div class="m-inner">
+    <div class="m-head"><small>Informe Meta Ads · GALADCY</small><h3>${esc(ctx.account.name)}</h3><small>${longDate(ctx.since)} – ${longDate(ctx.until)} · Embudo de ${esc(f.label)}</small></div>
+    <div class="carousel">${f.kpis.map((k) => { const v = metricValue(k, t, f); const info = metricInfo(k, f);
+      return `<div class="glass m-kpi" style="--accent:${info.color || f.color}"><div class="kpi-label"><i></i>${esc(info.label)}</div><div class="kpi-value">${v ? formatAny(k, v, f) : '<span class="nodata">Sin datos</span>'}</div>${v ? deltaHtml(v, metricValue(k, ctx.prev, f), info.lowerIsBetter, ctx.hasPrev) : ""}</div>`; }).join("")}</div>
+    <div class="glass m-card" style="--accent:${f.color}"><div class="card-title">Inversión y ${esc(f.resultLabel.toLowerCase())}</div><div class="chart" id="m-chart"></div></div>
+    <div class="glass m-card" style="--accent:${f.color}"><div class="card-title">Embudo de ${esc(f.label)}</div>
+      ${f.stages.map(([k, l]) => { const v = metricValue(k, t, f); return `<div class="m-funnel-row"><span style="color:var(--muted)">${esc(l)}</span><b>${v ? fmt.compact(v) : '<span class="nodata">Sin datos</span>'}</b></div>`; }).join("")}</div>
+    <div class="glass m-card" style="--accent:#8B5CF6"><div class="card-title">Mejores anuncios</div>
+      ${top.map((r, i) => `<div class="m-funnel-row"><span style="color:var(--muted)">#${i + 1} ${esc(r.ad)}</span><b>${formatMetric(f.result, resultValue(f, r.totals))}</b></div>`).join("") || '<p class="subtitle">Sin datos</p>'}</div>
+  </div></div></div></div>`;
+  const opt = dualAxisOption(ctx.daily.map((d) => d.date),
+    { name: "Inversión", values: ctx.daily.map((d) => +d.t.spend.toFixed(2)), color: "#34D399", fmt: fmt.money, axis: fmt.compact },
+    { name: f.resultLabel, values: ctx.daily.map((d) => resultValue(f, d.t)), color: f.color === "#34D399" ? "#22D3EE" : f.color, fmt: (v) => formatMetric(f.result, v), axis: fmt.compact });
+  opt.legend.show = false; opt.grid.top = 12; opt.grid.left = 14; opt.grid.right = 14; opt.yAxis.forEach((y) => (y.axisLabel.show = false));
+  chart(root.querySelector("#m-chart"), opt);
+}
+
+/* =====================================================================
+   14. ESTADOS: skeleton, vacío y error
+   ===================================================================== */
+function skeleton() {
+  const sk = (h, span) => `<div class="glass card ${span}"><div class="skeleton" style="height:14px;width:40%;margin-bottom:18px"></div><div class="skeleton" style="height:${h}px"></div></div>`;
+  const html = `<div class="kpis">${Array(5).fill(`<div class="glass kpi"><div class="skeleton" style="height:12px;width:50%"></div><div class="skeleton" style="height:30px;width:70%;margin:14px 0"></div><div class="skeleton" style="height:40px;margin:auto -22px 0;border-radius:0"></div></div>`).join("")}</div>
+    <div class="grid" style="margin-top:22px">${sk(380, "span-7")}${sk(380, "span-5")}${sk(300, "span-12")}</div>`;
+  ["overview", "detalle", "mobile"].forEach((v) => (document.getElementById("view-" + v).innerHTML = v === "mobile" ? `<div class="phone-stage"><div class="phone"><div class="phone-screen"><div class="m-inner" style="padding-top:80px">${Array(4).fill('<div class="skeleton" style="height:120px;border-radius:22px"></div>').join("")}</div></div></div></div>` : html));
+}
+function stateHtml(kind, title, text, button) {
+  return `<div class="glass card state ${kind}"><div class="orb"></div><h3>${esc(title)}</h3><p>${esc(text)}</p>${button ? `<button class="btn primary" id="retry">${esc(button)}</button>` : ""}</div>`;
+}
+
+/* =====================================================================
+   15. CICLO PRINCIPAL
+   ===================================================================== */
+let lastCtx = null, loadId = 0;
+async function update() {
+  const acc = account(); fmt = makeFormat(acc.currency);
+  const [since, until] = presetRange(state.preset);
+  if (state.preset === "custom") { state.since = since; state.until = until; }
+  renderFilters();
+  const campaignName = state.campaign === "all" ? "Todas las campañas" : acc.campaigns.find((c) => c.id === state.campaign)?.name;
+  renderChips({ since, until, campaignName });
+  document.getElementById("subtitle").textContent = `${acc.name} · ${campaignName} · Cargando…`;
+  skeleton();
+  const id = ++loadId;
+  try {
+    const ctx = await api.load({ accountId: acc.id, campaignId: state.campaign, since, until, level: state.level, funnelMode: state.funnel });
+    if (id !== loadId) return;
+    ctx.level = state.level; lastCtx = ctx;
+    if (REAL.on) { renderFilters(); saveSelection(); }
+    const f = funnels[ctx.funnelKey];
+    document.getElementById("subtitle").textContent = `${acc.name} · ${campaignName} · Embudo de ${f.label} (${ctx.auto ? "automático" : "manual"})`;
+    charts.forEach((c) => c.dispose()); charts.clear();
+    if (ctx.empty) {
+      const html = stateHtml("", "No hay datos para estos filtros", "Prueba con otro rango de fechas, otra campaña u otra cuenta publicitaria.", "Restablecer filtros");
+      ["overview", "detalle", "mobile"].forEach((v) => (document.getElementById("view-" + v).innerHTML = html));
+      document.querySelectorAll("#retry").forEach((b) => (b.onclick = resetFilters));
+      return;
+    }
+    renderOverview(ctx); renderDetail(ctx); renderMobile(ctx);
+    setTimeout(() => charts.forEach((c) => c.resize()), 50);
+  } catch (err) {
+    if (id !== loadId) return;
+    const html = stateHtml("error", "No pudimos cargar el informe", err.message || "Ocurrió un error inesperado.", "Reintentar");
+    ["overview", "detalle", "mobile"].forEach((v) => (document.getElementById("view-" + v).innerHTML = html));
+    document.querySelectorAll("#retry").forEach((b) => (b.onclick = () => { api._retried = true; update(); }));
+    document.getElementById("subtitle").textContent = `${acc.name} · ${campaignName} · Error al cargar`;
+  }
+}
+function resetFilters() { Object.assign(state, DEFAULTS, { since: "", until: "" }); tableState = { sort: "result", dir: -1, page: 0, q: "" }; update(); }
+
+/* Navegación entre vistas sin recargar */
+document.querySelectorAll(".nav-btn").forEach((b) => (b.onclick = () => {
+  document.querySelectorAll(".nav-btn").forEach((x) => x.classList.toggle("active", x === b));
+  document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + b.dataset.view));
+  state.view = b.dataset.view;
+  requestAnimationFrame(() => charts.forEach((c) => c.resize()));
+  window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+}));
+document.getElementById("collapse").onclick = () => { document.getElementById("app").classList.toggle("collapsed"); setTimeout(() => charts.forEach((c) => c.resize()), 520); };
+document.getElementById("refresh").onclick = () => { REAL.cache.clear(); update(); };
+document.getElementById("reset").onclick = resetFilters;
+/* Descargar: CSV de la tabla con los filtros actuales */
+document.getElementById("download").onclick = () => {
+  if (!lastCtx) return;
+  const f = funnels[lastCtx.funnelKey];
+  const head = ["Campaña", "Conjunto", "Anuncio", "Inversión", "Impresiones", "Alcance", "Clics", f.resultLabel, f.costLabel];
+  const lines = lastCtx.rows.map((r) => [r.campaign, r.adset, r.ad, r.totals.spend.toFixed(2), r.totals.impressions, r.totals.reach, r.totals.linkClicks, resultValue(f, r.totals), costValue(f, r.totals).toFixed(4)]);
+  const csv = [head, ...lines].map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `informe-meta-${lastCtx.account.name.replace(/\s+/g, "-").toLowerCase()}-${lastCtx.since}_${lastCtx.until}.csv`; a.click();
+};
+
+init();
+</script>
+</body>
+</html>

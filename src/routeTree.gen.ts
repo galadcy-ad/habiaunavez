@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as Dashboard2RouteImport } from './routes/dashboard-2'
 import { Route as EstudioRouteImport } from './routes/estudio'
 import { Route as MiLibroRouteImport } from './routes/mi-libro'
 import { Route as PagoRouteImport } from './routes/pago'
@@ -37,6 +38,11 @@ const IndexRoute = IndexRouteImport.update({
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Dashboard2Route = Dashboard2RouteImport.update({
+  id: '/dashboard-2',
+  path: '/dashboard-2',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EstudioRoute = EstudioRouteImport.update({
@@ -128,6 +134,7 @@ const ApiHotmartWebhookRoute = ApiHotmartWebhookRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
+  '/dashboard-2': typeof Dashboard2Route
   '/estudio': typeof EstudioRoute
   '/mi-libro': typeof MiLibroRoute
   '/pago': typeof PagoRoute
@@ -149,6 +156,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
+  '/dashboard-2': typeof Dashboard2Route
   '/estudio': typeof EstudioRoute
   '/mi-libro': typeof MiLibroRoute
   '/pago': typeof PagoRoute
@@ -171,6 +179,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
+  '/dashboard-2': typeof Dashboard2Route
   '/estudio': typeof EstudioRoute
   '/mi-libro': typeof MiLibroRoute
   '/pago': typeof PagoRoute
@@ -194,6 +203,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/dashboard'
+    | '/dashboard-2'
     | '/estudio'
     | '/mi-libro'
     | '/pago'
@@ -215,6 +225,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/dashboard'
+    | '/dashboard-2'
     | '/estudio'
     | '/mi-libro'
     | '/pago'
@@ -236,6 +247,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/dashboard'
+    | '/dashboard-2'
     | '/estudio'
     | '/mi-libro'
     | '/pago'
@@ -258,6 +270,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DashboardRoute: typeof DashboardRoute
+  Dashboard2Route: typeof Dashboard2Route
   EstudioRoute: typeof EstudioRoute
   MiLibroRoute: typeof MiLibroRoute
   PagoRoute: typeof PagoRoute
@@ -291,6 +304,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard-2': {
+      id: '/dashboard-2'
+      path: '/dashboard-2'
+      fullPath: '/dashboard-2'
+      preLoaderRoute: typeof Dashboard2RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/estudio': {
@@ -418,6 +438,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DashboardRoute: DashboardRoute,
+  Dashboard2Route: Dashboard2Route,
   EstudioRoute: EstudioRoute,
   MiLibroRoute: MiLibroRoute,
   PagoRoute: PagoRoute,
