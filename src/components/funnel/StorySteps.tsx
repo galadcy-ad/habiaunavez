@@ -238,7 +238,9 @@ export function StorySteps({ screen, state, onUpdate, onNavigate }: StoryStepsPr
 
   if (screen === "step-10") {
     const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email.trim());
-    const canFinish = validEmail && state.dedicationFrom.trim().length > 0;
+    const phoneDigits = state.phone.replace(/\D/g, "");
+    const validPhone = phoneDigits.length >= 7 && phoneDigits.length <= 15;
+    const canFinish = validEmail && validPhone && state.dedicationFrom.trim().length > 0;
 
     function handleSubmit(e: React.FormEvent) {
       e.preventDefault();
@@ -283,6 +285,28 @@ export function StorySteps({ screen, state, onUpdate, onNavigate }: StoryStepsPr
             {emailError && (
               <p className="mt-1.5 text-xs font-medium text-destructive">{emailError}</p>
             )}
+          </div>
+
+          <div>
+            <label
+              htmlFor="parent-phone"
+              className="block text-xs font-bold tracking-wider uppercase text-foreground"
+            >
+              TU NÚMERO DE WHATSAPP
+            </label>
+            <input
+              id="parent-phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              value={state.phone}
+              onChange={(e) => onUpdate({ phone: e.target.value.slice(0, 20) })}
+              placeholder="Ej: +593 98 123 4567"
+              className="mt-2 w-full rounded-2xl border border-input bg-muted/45 px-4 py-3.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+            />
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              Con el código de tu país. Lo usamos para ayudarte con tu libro o tu pago.
+            </p>
           </div>
 
           <div>

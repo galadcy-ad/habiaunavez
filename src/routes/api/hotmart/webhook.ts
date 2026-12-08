@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { createFileRoute } from "@tanstack/react-router";
 import { extrasForOffer } from "@/lib/checkout-config";
-import { recordPayment, revokePayment } from "@/server/orders";
+import { normalizePhone, recordPayment, revokePayment } from "@/server/orders";
 
 const APPROVED_EVENTS = new Set(["PURCHASE_APPROVED", "PURCHASE_COMPLETE"]);
 const REVOKED_EVENTS = new Set(["PURCHASE_REFUNDED", "PURCHASE_CHARGEBACK"]);
@@ -44,7 +44,13 @@ export const Route = createFileRoute("/api/hotmart/webhook")({
         const event = asString(payload["event"]);
         const data = asObject(payload["data"]);
         const purchase = asObject(data["purchase"]);
-        const buyerEmail = asString(asObject(data["buyer"])["email"]);
+        const buyer = asObject(data["buyer"]);
+        const buyerEmail = asString(buyer["email"]);
+        // Hotmart envía el teléfono del checkout con o sin el código de país por separado.
+        const buyerPhone = normalizePhone(
+          asString(buyer["checkout_phone_code"]) +
+            (asString(buyer["checkout_phone"]) || asString(buyer["phone"])),
+        );
         const transaction = asString(purchase["transaction"]);
         const productId = asString(asObject(data["product"])["id"]);
 
@@ -60,6 +66,7 @@ export const Route = createFileRoute("/api/hotmart/webhook")({
             const result = await recordPayment(orderId, buyerEmail, {
               transaction,
               paidExtras: extrasForOffer(offerCode),
+              ...(buyerPhone ? { buyerPhone } : {}),
             });
             return Response.json({ ok: true, result });
           }

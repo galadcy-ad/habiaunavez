@@ -137,8 +137,53 @@ function describeRequest(req: StoryRequest): string {
     .join("\n");
 }
 
-export async function generateStory(req: StoryRequest): Promise<Book> {
-  if (!process.env["ANTHROPIC_API_KEY"]) return mockStory(req);
+/** Precio por millón de tokens (entrada, salida) en USD, según el modelo que respondió. */
+const MODEL_PRICES: Array<[RegExp, number, number]> = [
+  [/haiku/, 0.1, 0.5],
+  [/sonnet/, 2, 10],
+  [/opus-5-5/, 4, 20],
+  [/opus/, 5, 25],
+  [/fable|mythos/, 8, 40],
+];
+
+export interface StoryCost {
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+  /** Costo calculado con el precio de lista del modelo. */
+  usd: number;
+}
+
+function storyCost(
+  model: string,
+  usage: {
+    input_tokens?: number | null;
+    output_tokens?: number | null;
+    cache_creation_input_tokens?: number | null;
+    cache_read_input_tokens?: number | null;
+  } | null,
+): StoryCost {
+  const inputTokens =
+    (usage?.input_tokens ?? 0) +
+    (usage?.cache_creation_input_tokens ?? 0) +
+    (usage?.cache_read_input_tokens ?? 0);
+  const outputTokens = usage?.output_tokens ?? 0;
+  const [, priceIn, priceOut] = MODEL_PRICES.find(([pattern]) => pattern.test(model)) ?? [
+    /./,
+    2,
+    10,
+  ];
+  const usd = (inputTokens * priceIn + outputTokens * priceOut) / 1_000_000;
+  return { model, inputTokens, outputTokens, usd: Math.round(usd * 10000) / 10000 };
+}
+
+export async function generateStory(req: StoryRequest): Promise<{ book: Book; cost: StoryCost }> {
+  if (!process.env["ANTHROPIC_API_KEY"]) {
+    return {
+      book: mockStory(req),
+      cost: { model: "demo", inputTokens: 0, outputTokens: 0, usd: 0 },
+    };
+  }
 
   const client = new Anthropic();
   const response = await client.beta.messages.parse({
@@ -159,7 +204,8 @@ export async function generateStory(req: StoryRequest): Promise<Book> {
     throw new Error("story_incomplete");
   }
 
-  return {
+  const cost = storyCost(response.model, response.usage);
+  const book: Book = {
     titleEs: story.title_es,
     titleEn: story.title_en,
     characterSheet: story.character_sheet,
@@ -169,6 +215,7 @@ export async function generateStory(req: StoryRequest): Promise<Book> {
     dedicationEn: story.dedication_en,
     pages: story.pages.map((p) => ({ textEs: p.text_es, textEn: p.text_en, scene: p.scene })),
   };
+  return { book, cost };
 }
 
 /** Cuento de demostración para probar el flujo sin claves de IA. */

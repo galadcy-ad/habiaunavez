@@ -9,8 +9,17 @@ import {
   type StoryRequest,
 } from "@/lib/book-types";
 import { COLORING_EXTRA_ID } from "@/lib/checkout-config";
-import { sendToSheet } from "./sheets";
-import { getHash, getJson, listKeys, pushUnique, setHashField, setJson } from "./store";
+import { sendToSheet, updateSheetCosts } from "./sheets";
+import type { StoryCost } from "./story";
+import {
+  getHash,
+  getJson,
+  increment,
+  listKeys,
+  pushUnique,
+  setHashField,
+  setJson,
+} from "./store";
 
 export interface Order {
   id: string;
@@ -26,11 +35,48 @@ export interface Order {
   transaction?: string;
   /** Reserva extendida a mano desde la página de pedidos (ISO). */
   holdUntil?: string;
+  /** WhatsApp o teléfono escrito en el quiz. */
+  phone?: string;
+  /** Teléfono que el comprador dio en el checkout de Hotmart. */
+  buyerPhone?: string;
+  /** Lo que costó escribir el cuento con Claude. */
+  storyCost?: StoryCost;
 }
 
 interface PendingPayment {
   transaction: string;
   paidExtras: string[];
+  buyerPhone?: string;
+}
+
+/** Costo aproximado de cada imagen de Gemini en USD (se cambia con GEMINI_IMAGE_COST_USD). */
+function imageCostUsd(): number {
+  const value = Number(process.env["GEMINI_IMAGE_COST_USD"]);
+  return Number.isFinite(value) && value > 0 ? value : 0.034;
+}
+
+export interface OrderCosts {
+  claudeUsd: number;
+  geminiUsd: number;
+  images: number;
+}
+
+/** Costo de IA de un pedido: el cuento (real, por tokens) y las imágenes creadas (estimado). */
+export function orderCosts(order: Order, imageCount: number): OrderCosts {
+  const real = process.env["GEMINI_API_KEY"] ? imageCount : 0;
+  return {
+    claudeUsd: order.storyCost?.usd ?? 0,
+    geminiUsd: Math.round(real * imageCostUsd() * 1000) / 1000,
+    images: imageCount,
+  };
+}
+
+/** Solo dígitos y el signo + inicial, para guardar el teléfono limpio. */
+export function normalizePhone(phone: string): string {
+  const trimmed = phone.trim();
+  const digits = trimmed.replace(/\D/g, "").slice(0, 15);
+  if (digits.length < 7) return "";
+  return (trimmed.startsWith("+") ? "+" : "") + digits;
 }
 
 const orderKey = (id: string) => `order:${id}`;
@@ -47,6 +93,8 @@ export async function createOrder(
   request: StoryRequest,
   extras: string[],
   book: Book,
+  phone = "",
+  storyCost?: StoryCost,
 ): Promise<Order> {
   const order: Order = {
     id: randomBytes(12).toString("hex"),
@@ -57,10 +105,12 @@ export async function createOrder(
     book,
     paid: false,
     paidExtras: [],
+    ...(normalizePhone(phone) ? { phone: normalizePhone(phone) } : {}),
+    ...(storyCost ? { storyCost } : {}),
   };
   await setJson(orderKey(order.id), order);
   if (order.email) await pushUnique(emailKey(order.email), order.id);
-  await sendToSheet("Libros creados", order);
+  await sendToSheet("Libros creados", order, orderCosts(order, 0));
   return order;
 }
 
@@ -76,16 +126,47 @@ export function setOrderImage(id: string, key: string, url: string): Promise<voi
   return setHashField(imagesKey(id), key, url);
 }
 
+/**
+ * Tras crear una imagen, actualiza el costo del pedido en la hoja. Para no llamar
+ * a la hoja en cada imagen, avisa en la vista previa, cada 5 imágenes y al terminar.
+ */
+export async function reportImageCost(order: Order): Promise<void> {
+  try {
+    const count = Object.keys(await getOrderImages(order.id)).length;
+    const coloring = order.paid && order.paidExtras.includes(COLORING_EXTRA_ID);
+    const total = 1 + order.book.pages.length * (coloring ? 2 : 1);
+    const cover = 1 + PREVIEW_ART_PAGES;
+    const milestone =
+      count >= total
+        ? "fin"
+        : count >= 5
+          ? `b${Math.floor(count / 5)}`
+          : count >= cover
+            ? "previa"
+            : "";
+    if (!milestone) return;
+    const first = await increment(`cost-sent:${order.id}:${milestone}`, 30 * 24 * 3600);
+    if (first !== 1) return;
+    await updateSheetCosts(order, orderCosts(order, count));
+  } catch (error) {
+    console.error("cost report failed", error);
+  }
+}
+
 async function markPaid(order: Order, payment: PendingPayment): Promise<void> {
   const paidOrder: Order = {
     ...order,
     paid: true,
     paidExtras: payment.paidExtras,
     transaction: payment.transaction,
+    ...(payment.buyerPhone ? { buyerPhone: payment.buyerPhone } : {}),
   };
   await setJson(orderKey(order.id), paidOrder);
   // Hotmart puede repetir el aviso: la compra se anota en la hoja una sola vez.
-  if (!order.paid) await sendToSheet("Compras", paidOrder);
+  if (!order.paid) {
+    const images = Object.keys(await getOrderImages(order.id)).length;
+    await sendToSheet("Compras", paidOrder, orderCosts(paidOrder, images));
+  }
 }
 
 /**
@@ -245,7 +326,9 @@ export async function listOrders(limit = 300): Promise<OrderSummary[]> {
   const counts = await Promise.all(
     recent.map(async (order) => Object.keys(await getOrderImages(order.id)).length),
   );
-  return recent.map((order, index) => ({
+  return recent.map((order, index) => {
+    const costs = orderCosts(order, counts[index] ?? 0);
+    return {
     orderId: order.id,
     createdAt: order.createdAt,
     email: order.email,
@@ -258,5 +341,9 @@ export async function listOrders(limit = 300): Promise<OrderSummary[]> {
     imagesReady: counts[index] ?? 0,
     transaction: order.transaction ?? "",
     expiresAt: holdExpiry(order),
-  }));
+    phone: order.phone || order.buyerPhone || "",
+    costClaudeUsd: costs.claudeUsd,
+    costGeminiUsd: costs.geminiUsd,
+    };
+  });
 }

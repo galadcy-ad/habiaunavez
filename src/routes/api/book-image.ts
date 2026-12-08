@@ -2,7 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import type { ImageRequest } from "@/lib/book-types";
 import { hasBetaAccess } from "@/server/access";
 import { generateImage } from "@/server/image";
-import { canAccessImage, getOrder, getOrderImages, setOrderImage, type Order } from "@/server/orders";
+import {
+  canAccessImage,
+  getOrder,
+  getOrderImages,
+  reportImageCost,
+  setOrderImage,
+  type Order,
+} from "@/server/orders";
 import { loadImageAsDataUrl, saveImage } from "@/server/store";
 
 /** Arma el encargo de ilustración a partir del pedido guardado, nunca de datos del navegador. */
@@ -56,6 +63,7 @@ export const Route = createFileRoute("/api/book-image")({
           const generated = await generateImage(imageRequest);
           const url = await saveImage(`libros/${order.id}/${key}`, generated.image);
           await setOrderImage(order.id, key, url);
+          if (!generated.mock) await reportImageCost(order);
           return Response.json({ image: url });
         } catch (error) {
           console.error("book image failed", error);

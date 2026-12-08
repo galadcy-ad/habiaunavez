@@ -225,11 +225,14 @@ function Orders() {
                     <p className="truncate text-base font-bold text-foreground">{order.title}</p>
                     <p className="truncate text-xs text-muted-foreground">
                       {order.childName || "Sin nombre"} · {order.email || "Sin correo"}
+                      {order.phone ? " · " + order.phone : ""}
                     </p>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">
                       {formatDate(order.createdAt)} · {order.imagesReady} ilustraciones ·{" "}
                       {order.pages} páginas
                       {order.transaction ? ` · Hotmart ${order.transaction}` : ""}
+                      {" · IA: Claude US$" + order.costClaudeUsd.toFixed(3)}
+                      {" + Gemini US$" + order.costGeminiUsd.toFixed(2)}
                     </p>
                     {!order.paid && (
                       <p className="mt-0.5 text-[11px] font-semibold text-muted-foreground">

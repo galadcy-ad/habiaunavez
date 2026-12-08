@@ -27,8 +27,15 @@ export const Route = createFileRoute("/api/story")({
           const extras = (Array.isArray(body.extras) ? body.extras : []).filter(
             (extra) => typeof extra === "string" && (beta || isExtraAvailable(extra)),
           );
-          const book = await generateStory(story);
-          const order = await createOrder(String(body.email ?? ""), story, extras, book);
+          const { book, cost } = await generateStory(story);
+          const order = await createOrder(
+            String(body.email ?? ""),
+            story,
+            extras,
+            book,
+            String(body.phone ?? ""),
+            cost,
+          );
           return Response.json(await toOrderView(order, false));
         } catch (error) {
           console.error("story generation failed", error);

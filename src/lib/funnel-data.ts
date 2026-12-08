@@ -56,6 +56,8 @@ export interface FunnelState {
   personality: string;
   extraCharacters: ExtraCharacter[];
   email: string;
+  /** WhatsApp de quien crea el libro. */
+  phone: string;
   dedicationFrom: string;
   discountActivated: boolean;
   step11Extras: string[];
@@ -97,6 +99,7 @@ export const INITIAL_FUNNEL_STATE: FunnelState = {
   personality: "",
   extraCharacters: [],
   email: "",
+  phone: "",
   dedicationFrom: "",
   discountActivated: false,
   step11Extras: [],

@@ -99,6 +99,7 @@ export function getSavedOrderId(): string {
 export async function createOrder(state: FunnelState): Promise<OrderView> {
   const body: CreateOrderRequest = {
     email: state.email,
+    phone: state.phone,
     extras: state.step11Extras,
     story: toStoryRequest(state),
   };

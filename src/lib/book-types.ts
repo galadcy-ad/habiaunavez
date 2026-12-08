@@ -89,6 +89,8 @@ export interface OrderView {
 
 export interface CreateOrderRequest {
   email: string;
+  /** WhatsApp o teléfono que la persona escribió en el quiz. */
+  phone?: string;
   extras: string[];
   story: StoryRequest;
 }
@@ -108,4 +110,8 @@ export interface OrderSummary {
   transaction: string;
   /** Hasta cuándo queda reservado un pedido sin pagar (ISO). */
   expiresAt: string;
+  phone: string;
+  /** Costo del cuento (Claude) y de las imágenes (Gemini, estimado) en USD. */
+  costClaudeUsd: number;
+  costGeminiUsd: number;
 }

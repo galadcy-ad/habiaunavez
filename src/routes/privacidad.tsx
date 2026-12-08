@@ -30,11 +30,11 @@ function Privacy() {
         </li>
         <li>
           <strong>Datos de contacto:</strong> tu correo electrónico, para entregarte el libro y que
-          puedas volver a abrirlo.
+          puedas volver a abrirlo, y tu número de WhatsApp, para ayudarte con tu libro o tu pago.
         </li>
         <li>
-          <strong>Datos de compra:</strong> Hotmart nos confirma el pago, el correo del comprador y
-          la oferta comprada. No recibimos datos de tu tarjeta.
+          <strong>Datos de compra:</strong> Hotmart nos confirma el pago, el correo y el teléfono
+          del comprador y la oferta comprada. No recibimos datos de tu tarjeta.
         </li>
         <li>
           <strong>Datos de navegación:</strong> dirección IP (para evitar abusos del servicio) y
