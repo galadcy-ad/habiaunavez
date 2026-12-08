@@ -48,8 +48,9 @@ export const Route = createFileRoute("/api/hotmart/webhook")({
         const buyerEmail = asString(buyer["email"]);
         // Hotmart envía el teléfono del checkout con o sin el código de país por separado.
         const buyerPhone = normalizePhone(
-          asString(buyer["checkout_phone_code"]) +
-            (asString(buyer["checkout_phone"]) || asString(buyer["phone"])),
+          (asString(buyer["checkout_phone_code"])
+            ? "+" + asString(buyer["checkout_phone_code"])
+            : "") + (asString(buyer["checkout_phone"]) || asString(buyer["phone"])),
         );
         const transaction = asString(purchase["transaction"]);
         const productId = asString(asObject(data["product"])["id"]);

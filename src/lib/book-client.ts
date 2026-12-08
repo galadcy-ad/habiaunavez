@@ -99,7 +99,6 @@ export function getSavedOrderId(): string {
 export async function createOrder(state: FunnelState): Promise<OrderView> {
   const body: CreateOrderRequest = {
     email: state.email,
-    phone: state.phone,
     extras: state.step11Extras,
     story: toStoryRequest(state),
   };
@@ -115,7 +114,10 @@ export async function fetchOrderById(orderId: string): Promise<OrderView | null>
 }
 
 export async function fetchOrdersByEmail(email: string): Promise<OrderView[]> {
-  const result = await postJson<{ orders: OrderView[] }>("/api/my-book", { email });
+  const result = await postJson<{ orders: OrderView[] }>("/api/my-book", {
+    email,
+    claimOrderId: getSavedOrderId(),
+  });
   return result.orders;
 }
 

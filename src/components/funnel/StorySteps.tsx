@@ -21,7 +21,6 @@ interface StoryStepsProps {
 export function StorySteps({ screen, state, onUpdate, onNavigate }: StoryStepsProps) {
   const [customMode, setCustomMode] = useState(state.scenario === "otro");
   const [readyBtn, setReadyBtn] = useState(false);
-  const [emailError, setEmailError] = useState("");
   const displayName = state.childName.trim() || "tu pequeño";
 
   useEffect(() => {
@@ -237,18 +236,11 @@ export function StorySteps({ screen, state, onUpdate, onNavigate }: StoryStepsPr
   }
 
   if (screen === "step-10") {
-    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email.trim());
-    const phoneDigits = state.phone.replace(/\D/g, "");
-    const validPhone = phoneDigits.length >= 7 && phoneDigits.length <= 15;
-    const canFinish = validEmail && validPhone && state.dedicationFrom.trim().length > 0;
+    const canFinish = state.dedicationFrom.trim().length > 0;
 
     function handleSubmit(e: React.FormEvent) {
       e.preventDefault();
-      if (!validEmail) {
-        setEmailError("Ingresa un correo electrónico válido para recibir tu libro.");
-        return;
-      }
-      setEmailError("");
+      if (!canFinish) return;
       onNavigate("fb-final");
     }
 
@@ -256,59 +248,14 @@ export function StorySteps({ screen, state, onUpdate, onNavigate }: StoryStepsPr
       <div className="animate-step-in flex flex-col items-center">
         <BrandHeader stepNumber={11} compact />
         <h1 className="mt-4 text-center text-2xl sm:text-3xl font-bold leading-snug text-foreground">
-          ¡Falta poco! ¿Dónde enviamos el libro{" "}
-          <span className="text-primary">de {displayName}?</span>
+          ¡Falta poco! ¿Quién le regala este libro{" "}
+          <span className="text-primary">a {displayName}?</span>
         </h1>
         <p className="mt-2 text-center text-sm text-muted-foreground">
-          Recibirás el enlace de descarga y tu libro terminado en este correo electrónico.
+          Tu nombre aparecerá en la dedicatoria del libro.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 w-full space-y-4">
-          <div>
-            <label
-              htmlFor="parent-email"
-              className="block text-xs font-bold tracking-wider uppercase text-foreground"
-            >
-              TU MEJOR CORREO ELECTRÓNICO
-            </label>
-            <input
-              id="parent-email"
-              type="email"
-              value={state.email}
-              onChange={(e) => {
-                onUpdate({ email: e.target.value });
-                if (emailError) setEmailError("");
-              }}
-              placeholder="tucorreo@ejemplo.com"
-              className="mt-2 w-full rounded-2xl border border-input bg-muted/45 px-4 py-3.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
-            />
-            {emailError && (
-              <p className="mt-1.5 text-xs font-medium text-destructive">{emailError}</p>
-            )}
-          </div>
-
-          <div>
-            <label
-              htmlFor="parent-phone"
-              className="block text-xs font-bold tracking-wider uppercase text-foreground"
-            >
-              TU NÚMERO DE WHATSAPP
-            </label>
-            <input
-              id="parent-phone"
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              value={state.phone}
-              onChange={(e) => onUpdate({ phone: e.target.value.slice(0, 20) })}
-              placeholder="Ej: +593 98 123 4567"
-              className="mt-2 w-full rounded-2xl border border-input bg-muted/45 px-4 py-3.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
-            />
-            <p className="mt-1.5 text-xs text-muted-foreground">
-              Con el código de tu país. Lo usamos para ayudarte con tu libro o tu pago.
-            </p>
-          </div>
-
           <div>
             <label
               htmlFor="dedication-from"

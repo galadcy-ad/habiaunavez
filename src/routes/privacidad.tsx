@@ -29,8 +29,8 @@ function Privacy() {
           dedicatoria y, si los agregas, nombres y descripción de personajes extra.
         </li>
         <li>
-          <strong>Datos de contacto:</strong> tu correo electrónico, para entregarte el libro y que
-          puedas volver a abrirlo, y tu número de WhatsApp, para ayudarte con tu libro o tu pago.
+          <strong>Datos de contacto:</strong> el correo electrónico y el teléfono que escribes al
+          pagar, para entregarte el libro, que puedas volver a abrirlo y ayudarte con tu pedido.
         </li>
         <li>
           <strong>Datos de compra:</strong> Hotmart nos confirma el pago, el correo y el teléfono

@@ -9,17 +9,9 @@ import {
   type StoryRequest,
 } from "@/lib/book-types";
 import { COLORING_EXTRA_ID } from "@/lib/checkout-config";
-import { sendToSheet, updateSheetCosts } from "./sheets";
+import { sendToSheet, updateSheetRow } from "./sheets";
 import type { StoryCost } from "./story";
-import {
-  getHash,
-  getJson,
-  increment,
-  listKeys,
-  pushUnique,
-  setHashField,
-  setJson,
-} from "./store";
+import { getHash, getJson, increment, listKeys, pushUnique, setHashField, setJson } from "./store";
 
 export interface Order {
   id: string;
@@ -47,6 +39,7 @@ interface PendingPayment {
   transaction: string;
   paidExtras: string[];
   buyerPhone?: string;
+  buyerEmail?: string;
 }
 
 /** Costo aproximado de cada imagen de Gemini en USD (se cambia con GEMINI_IMAGE_COST_USD). */
@@ -147,7 +140,7 @@ export async function reportImageCost(order: Order): Promise<void> {
     if (!milestone) return;
     const first = await increment(`cost-sent:${order.id}:${milestone}`, 30 * 24 * 3600);
     if (first !== 1) return;
-    await updateSheetCosts(order, orderCosts(order, count));
+    await updateSheetRow(order, orderCosts(order, count));
   } catch (error) {
     console.error("cost report failed", error);
   }
@@ -160,12 +153,17 @@ async function markPaid(order: Order, payment: PendingPayment): Promise<void> {
     paidExtras: payment.paidExtras,
     transaction: payment.transaction,
     ...(payment.buyerPhone ? { buyerPhone: payment.buyerPhone } : {}),
+    // El correo ya no se pide en el quiz: se toma el del checkout.
+    ...(!order.email && payment.buyerEmail ? { email: normalizeEmail(payment.buyerEmail) } : {}),
   };
   await setJson(orderKey(order.id), paidOrder);
   // Hotmart puede repetir el aviso: la compra se anota en la hoja una sola vez.
   if (!order.paid) {
     const images = Object.keys(await getOrderImages(order.id)).length;
-    await sendToSheet("Compras", paidOrder, orderCosts(paidOrder, images));
+    const costs = orderCosts(paidOrder, images);
+    await sendToSheet("Compras", paidOrder, costs);
+    // Completa el correo y el teléfono en la fila de "Libros creados".
+    await updateSheetRow(paidOrder, costs, ["Libros creados"], true);
   }
 }
 
@@ -191,10 +189,10 @@ export async function recordPayment(
   }
   if (!order) {
     // El pago llegó antes que el pedido o con otro correo: se aplica al consultar.
-    if (buyerEmail) await setJson(pendingKey(buyerEmail), payment);
+    if (buyerEmail) await setJson(pendingKey(buyerEmail), { ...payment, buyerEmail });
     return "pending";
   }
-  await markPaid(order, payment);
+  await markPaid(order, { ...payment, buyerEmail });
   // El comprador puede haber pagado con un correo distinto al del quiz.
   if (buyerEmail) await pushUnique(emailKey(buyerEmail), order.id);
   return "matched";
@@ -209,6 +207,24 @@ export async function revokePayment(transaction: string, buyerEmail: string): Pr
       await setJson(orderKey(id), { ...order, paid: false, paidExtras: [] } satisfies Order);
     }
   }
+}
+
+/**
+ * Respaldo: el pago llegó sin el número de pedido y quedó en espera con el correo
+ * del comprador. Quien abre "Mi libro" desde el navegador donde creó el libro y
+ * escribe ese correo, recibe el pago en su pedido.
+ */
+export async function claimPendingPayment(email: string, orderId: string): Promise<void> {
+  const pending = await getJson<PendingPayment>(pendingKey(email));
+  if (!pending) return;
+  const ids = (await getJson<string[]>(emailKey(email))) ?? [];
+  for (const id of ids) {
+    if ((await getOrder(id))?.transaction === pending.transaction) return;
+  }
+  const order = await getOrder(orderId);
+  if (!order || order.paid) return;
+  await markPaid(order, { ...pending, buyerEmail: email });
+  await pushUnique(emailKey(email), order.id);
 }
 
 export async function findOrdersByEmail(email: string): Promise<Order[]> {
@@ -329,21 +345,21 @@ export async function listOrders(limit = 300): Promise<OrderSummary[]> {
   return recent.map((order, index) => {
     const costs = orderCosts(order, counts[index] ?? 0);
     return {
-    orderId: order.id,
-    createdAt: order.createdAt,
-    email: order.email,
-    childName: order.request.childName,
-    title: order.book.titleEs,
-    paid: order.paid,
-    extras: order.extras,
-    paidExtras: order.paidExtras,
-    pages: order.book.pages.length,
-    imagesReady: counts[index] ?? 0,
-    transaction: order.transaction ?? "",
-    expiresAt: holdExpiry(order),
-    phone: order.phone || order.buyerPhone || "",
-    costClaudeUsd: costs.claudeUsd,
-    costGeminiUsd: costs.geminiUsd,
+      orderId: order.id,
+      createdAt: order.createdAt,
+      email: order.email,
+      childName: order.request.childName,
+      title: order.book.titleEs,
+      paid: order.paid,
+      extras: order.extras,
+      paidExtras: order.paidExtras,
+      pages: order.book.pages.length,
+      imagesReady: counts[index] ?? 0,
+      transaction: order.transaction ?? "",
+      expiresAt: holdExpiry(order),
+      phone: order.phone || order.buyerPhone || "",
+      costClaudeUsd: costs.claudeUsd,
+      costGeminiUsd: costs.geminiUsd,
     };
   });
 }

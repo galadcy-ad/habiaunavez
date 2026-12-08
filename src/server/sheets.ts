@@ -93,21 +93,28 @@ export async function sendToSheet(tab: SheetTab, order: Order, costs: OrderCosts
 }
 
 /**
- * Actualiza los costos de un pedido ya anotado (busca su fila por el número de pedido).
+ * Actualiza la fila de un pedido ya anotado (la busca por el número de pedido): los
+ * costos y, si se pide, el correo y el teléfono que llegaron con el pago.
  * Requiere la versión 2 del script de la hoja; la versión anterior ignora este aviso.
  */
-export async function updateSheetCosts(order: Order, costs: OrderCosts): Promise<void> {
+export async function updateSheetRow(
+  order: Order,
+  costs: OrderCosts,
+  tabs: SheetTab[] = order.paid ? ["Libros creados", "Compras"] : ["Libros creados"],
+  withContact = false,
+): Promise<void> {
   const url = process.env["SHEETS_WEBHOOK_URL"];
   if (!url) return;
+  const contact: Record<string, string> = {};
+  if (withContact && order.email) contact["Correo"] = order.email;
+  if (withContact && (order.phone || order.buyerPhone)) {
+    contact["Teléfono"] = order.phone || order.buyerPhone || "";
+  }
   try {
     await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        tabs: order.paid ? ["Libros creados", "Compras"] : ["Libros creados"],
-        key: order.id,
-        update: costFields(costs),
-      }),
+      body: JSON.stringify({ tabs, key: order.id, update: { ...contact, ...costFields(costs) } }),
       signal: AbortSignal.timeout(5000),
     });
   } catch (error) {
