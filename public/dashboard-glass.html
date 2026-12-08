@@ -527,6 +527,52 @@ tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--violet); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; filter: none; }
 }
+
+/* =====================================================================
+   6b. MODO COMPACTO: todo lo principal en una sola pantalla
+   ===================================================================== */
+:root { --radius: 20px; --sidebar: 190px; }
+.app { gap: 14px; padding: 14px; } .app.collapsed { --sidebar: 72px; }
+.sidebar { top: 14px; height: calc(100vh - 28px); padding: 14px 10px; }
+.brand { padding: 2px 8px 12px; } .nav-btn { padding: 10px 12px; font-size: 13.5px; gap: 10px; border-radius: 13px; }
+.side-foot { padding: 8px; font-size: 11px; }
+main { gap: 14px; }
+header.top { padding: 14px 20px; gap: 10px; }
+h1 { font-size: clamp(18px, 1.6vw, 22px); } .subtitle { margin: 2px 0 0; font-size: 12.5px; }
+.btn { height: 34px; padding: 0 13px; font-size: 12.5px; border-radius: 11px; }
+.filters { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
+.field, .field.small { grid-column: span 1; gap: 4px; } .field > span { font-size: 9.5px; }
+.select-btn, .date-input { height: 36px; padding: 0 30px 0 12px; font-size: 12.5px; border-radius: 11px; }
+.select-btn::after { right: 12px; width: 6px; height: 6px; } .date-input { padding-right: 6px; }
+.menu { min-width: 220px; } .menu button { padding: 8px 10px; font-size: 13px; }
+.chips { min-height: 0; } .chips .hint { font-size: 11px; } .chip { font-size: 11.5px; padding: 3px 6px 3px 10px; }
+.grid, .kpis { gap: 14px; } .grid.tight { gap: 14px; }
+.stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; } .stack .grow { flex: 1; }
+.card { padding: 14px 16px; } .card-title { margin-bottom: 8px; font-size: 13px; } .card-title small { font-size: 11px; }
+.kpi { padding: 12px 14px 0; min-height: 104px; } .kpi-label { font-size: 12px; }
+.kpi-value { font-size: clamp(19px, 1.6vw, 24px); margin: 4px 0 1px; } .delta { font-size: 11px; }
+.spark { height: 30px; margin: auto -14px 0; }
+.funnel-wrap { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 12px; }
+.funnel { gap: 2px; padding: 0; } .layer { height: 40px; } .layer .l-label { font-size: 10px; line-height: 1; } .layer .l-value { font-size: 15px; line-height: 1.1; }
+.layer.empty .l-value { font-size: 11px; } .step-rate { font-size: 9.5px; height: 11px; white-space: nowrap; }
+.side-list { gap: 8px; } .side-item { padding: 7px 10px; border-radius: 12px; } .side-item span { font-size: 10.5px; } .side-item b { font-size: 15px; }
+.minis { margin-top: 0; gap: 8px; grid-template-columns: repeat(2, 1fr); } .mini { padding: 7px 10px; border-radius: 12px; } .mini span { font-size: 10.5px; } .mini b { font-size: 14px; }
+.cost-card { gap: 4px; } .cost-card .big { font-size: 22px; } .meta-line { font-size: 11px; } .liquid { height: 8px; }
+.chart { height: 190px; } .chart.tall { height: 230px; } .chart.short { height: 150px; }
+.search { height: 32px; width: 200px; font-size: 12.5px; }
+table { font-size: 12.5px; border-spacing: 0 4px; } td { padding: 8px 12px; } th { padding: 4px 12px; font-size: 10.5px; }
+.heat::before { top: 5px; bottom: 5px; } .pager { margin-top: 6px; font-size: 12px; } .pager button { width: 30px; height: 30px; }
+.interaction .big { font-size: 28px; } .interaction .minis { margin-top: 10px; }
+.gallery { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; } .thumb { aspect-ratio: 1/1; } .ad-card { padding: 8px; border-radius: 16px; }
+.ad-card h4 { margin: 8px 2px 4px; font-size: 12.5px; } .ad-stats b { font-size: 12.5px; }
+.regions { gap: 14px; } .rank-list { gap: 9px; } .rank-row .top { font-size: 12px; margin-bottom: 4px; } .rank-row .bar { height: 6px; }
+.map { height: 230px; border-radius: 14px; }
+.state { padding: 40px 24px; }
+.field > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#daily-chart { height: 150px; }
+@media (max-width: 1280px) { .filters { grid-template-columns: repeat(4, minmax(0, 1fr)); } .kpis { grid-template-columns: repeat(5, 1fr); } }
+@media (max-width: 1024px) { .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpis { grid-template-columns: repeat(2, 1fr); } .sidebar { height: auto; top: 8px; padding: 8px; } .stack .grid.tight > * { grid-column: span 6 !important; } }
+@media (max-width: 640px) { .filters, .kpis { grid-template-columns: 1fr; } .stack .grid.tight > * { grid-column: span 12 !important; } }
 </style>
 </head>
 <body>
@@ -657,7 +703,7 @@ function formatAny(key, value, f) {
    ===================================================================== */
 const PRESETS = [
   ["today", "Hoy"], ["yesterday", "Ayer"], ["7", "Últimos 7 días"], ["14", "Últimos 14 días"],
-  ["30", "Últimos 30 días"], ["month", "Este mes"], ["lastmonth", "Mes pasado"], ["custom", "Rango propio"],
+  ["30", "Últimos 30 días"], ["month", "Este mes"], ["lastmonth", "Mes pasado"], ["90", "Últimos 90 días"], ["year", "Este año"], ["max", "Máximo (36 meses)"], ["custom", "Rango propio"],
 ];
 const LEVELS = [["campaign", "Campañas"], ["adset", "Conjuntos de anuncios"], ["ad", "Anuncios"]];
 const DEFAULTS = { campaign: "all", level: "ad", preset: "7", funnel: "auto" };
@@ -670,6 +716,8 @@ function presetRange(p) {
   if (p === "yesterday") return [addDays(t, -1), addDays(t, -1)];
   if (p === "month") return [t.slice(0, 8) + "01", t];
   if (p === "lastmonth") { const first = t.slice(0, 8) + "01"; const end = addDays(first, -1); return [end.slice(0, 8) + "01", end]; }
+  if (p === "year") return [t.slice(0, 4) + "-01-01", t];
+  if (p === "max") return [addDays(t, -1094), t];
   if (p === "custom") return [state.since || addDays(t, -6), state.until || t];
   const n = +p; return [addDays(t, -(n - 1)), t];
 }
@@ -769,7 +817,7 @@ const META_ERRORS = {
   meta_token_invalid: "El token de Meta venció o no es válido. Hay que generar uno nuevo y pegarlo en Vercel.",
   meta_permission: "El token de Meta no tiene permiso para leer esta cuenta.",
   meta_rate_limit: "Meta pidió esperar un momento por exceso de consultas. Intenta en unos minutos.",
-  bad_range: "El rango de fechas no es válido (máximo 93 días).",
+  bad_range: "El rango de fechas no es válido.",
 };
 async function metaCall(body) {
   const r = await fetch("/api/admin/meta", { method: "POST", headers: { "Content-Type": "application/json", "x-beta-code": REAL.code }, body: JSON.stringify(body) });
@@ -805,7 +853,7 @@ function applyPack(accountId, pack) {
     return { id: c.id, name: c.name, objective, adsets: [...c.adsets.values()].map((s) => ({ id: s.id, name: s.name, ads: [...s.ads.values()] })) };
   }).sort((a, b) => a.name.localeCompare(b.name));
   if (state.campaign !== "all" && !camps.has(state.campaign)) state.campaign = "all";
-  data.rows = pack.rows; data.breakdowns[acc.id] = pack.breakdown; REAL.reach = pack.reach;
+  data.rows = pack.rows; data.breakdowns[acc.id] = pack.breakdown; REAL.reach = pack.reach; REAL.step = pack.step || "1";
 }
 
 function codeGate() {
@@ -818,6 +866,7 @@ function codeGate() {
 
 async function init() {
   const foot = document.getElementById("side-foot");
+  skeleton(); document.getElementById("subtitle").textContent = "Conectando con Meta…";
   try {
     const options = await metaCall({ action: "options" });
     if (!options.demo) {
@@ -870,13 +919,16 @@ function query({ accountId, campaignId, since, until, level, funnelMode }) {
   const days = daysBetween(since, until);
   const prevUntil = addDays(since, -1), prevSince = addDays(prevUntil, -(days - 1));
   const totals = emptyTotals(), prev = emptyTotals(); let prevRows = 0;
-  const daily = new Map(); for (let i = 0; i < days; i++) daily.set(addDays(since, i), emptyTotals());
+  /* Rangos largos llegan agrupados por semana o mes: los puntos del gráfico salen de las filas. */
+  const bucketed = REAL.on && REAL.step && REAL.step !== "1";
+  const daily = new Map(); if (!bucketed) for (let i = 0; i < days; i++) daily.set(addDays(since, i), emptyTotals());
   const groups = new Map(); const spendByObjective = new Map();
   const firstDate = data.rows.reduce((m, r) => (r.date < m ? r.date : m), "9999");
   for (const r of data.rows) {
     if (!allowed(r)) continue;
     if (r.date >= prevSince && r.date <= prevUntil) { addRow(prev, r); prevRows++; }
     if (r.date < since || r.date > until) continue;
+    if (!daily.has(r.date)) daily.set(r.date, emptyTotals());
     addRow(totals, r); addRow(daily.get(r.date), r);
     const m = adIndex.get(r.adId);
     spendByObjective.set(m.campaign.objective, (spendByObjective.get(m.campaign.objective) || 0) + r.spend + 1e-6);
@@ -898,7 +950,7 @@ function query({ accountId, campaignId, since, until, level, funnelMode }) {
   return {
     account: acc, since, until, prevSince, prevUntil, totals, prev,
     hasPrev: prevRows > 0 && (REAL.on || prevSince >= firstDate),
-    daily: [...daily.entries()].map(([date, t]) => ({ date, t })),
+    daily: [...daily.entries()].sort((x, y) => x[0].localeCompare(y[0])).map(([date, t]) => ({ date, t })),
     rows: [...groups.values()], funnelKey: funnelMode === "auto" ? autoKey : funnelMode, auto: funnelMode === "auto",
     breakdown: data.breakdowns[acc.id] || null,
     empty: totals.impressions === 0,
@@ -936,7 +988,7 @@ function dualAxisOption(dates, a, b) {
     tooltip: { ...glassTooltip, trigger: "axis", valueFormatter: undefined, formatter: (ps) => `<b>${ps[0].axisValue}</b><br>` + ps.map((p) => `${p.marker} ${p.seriesName}: <b>${p.seriesIndex === 0 ? a.fmt(p.value) : b.fmt(p.value)}</b>`).join("<br>") },
     legend: { top: 0, right: 0, icon: "roundRect", itemWidth: 12, itemHeight: 6, textStyle: { color: "rgba(248,250,252,.7)" } },
     grid: { left: 8, right: 8, top: 40, bottom: 4, containLabel: true },
-    xAxis: { type: "category", data: dates.map(shortDate), boundaryGap: false, ...axisCommon, splitLine: { show: false } },
+    xAxis: { type: "category", data: dates.map(dates.length && dates[0].slice(0, 4) !== dates[dates.length - 1].slice(0, 4) ? (d) => `${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(2, 4)}` : shortDate), boundaryGap: false, ...axisCommon, splitLine: { show: false } },
     yAxis: [{ type: "value", ...axisCommon, axisLabel: { ...axisCommon.axisLabel, formatter: (v) => a.axis(v) } },
             { type: "value", ...axisCommon, splitLine: { show: false }, axisLabel: { ...axisCommon.axisLabel, formatter: (v) => b.axis(v) } }],
     series: [lineSeries(a.name, a.values, a.color, 0), lineSeries(b.name, b.values, b.color, 1)],
@@ -947,8 +999,8 @@ function donutOption(items, centerTop, centerBottom, colors) {
   return {
     color: colors, tooltip: { ...glassTooltip, trigger: "item", formatter: (p) => `${p.marker} ${esc(p.name)}<br><b>${fmt.int(p.value)}</b> · ${fmt.dec(p.percent)} %` },
     legend: { bottom: 0, icon: "circle", itemWidth: 9, itemHeight: 9, textStyle: { color: "rgba(248,250,252,.72)", fontSize: 11.5 }, type: "scroll", pageTextStyle: { color: "#fff" } },
-    graphic: [{ type: "text", left: "center", top: "34%", style: { text: centerTop, fill: "#F8FAFC", font: "600 26px 'Space Grotesk'", textAlign: "center" } },
-              { type: "text", left: "center", top: "47%", style: { text: centerBottom, fill: "rgba(248,250,252,.6)", font: "12px Inter", textAlign: "center" } }],
+    graphic: [{ type: "text", left: "center", top: "34%", style: { text: centerTop, fill: "#F8FAFC", font: "600 20px 'Space Grotesk'", textAlign: "center" } },
+              { type: "text", left: "center", top: "48%", style: { text: centerBottom, fill: "rgba(248,250,252,.6)", font: "11px Inter", textAlign: "center" } }],
     series: [{ type: "pie", radius: ["58%", "78%"], center: ["50%", "43%"], padAngle: 3, itemStyle: { borderRadius: 10, shadowBlur: 18, shadowColor: "rgba(0,0,0,.35)" },
       label: { show: false }, data: total ? items : [], emphasis: { scale: true, scaleSize: 6 } }],
   };
@@ -1037,25 +1089,31 @@ function renderOverview(ctx) {
   const top = [...ctx.rows].sort((a, b) => resultValue(f, b.totals) - resultValue(f, a.totals));
   root.innerHTML = `
   <div class="kpis">${f.kpis.map((k, i) => kpiCard(k, ctx, f, "spark" + i)).join("")}</div>
-  <div class="grid" style="margin-top:22px">
-    <div class="glass card span-7 wide-tablet reveal" style="--accent:${f.color}">
-      <div class="card-title">Embudo de ${esc(f.label)} <small>${ctx.auto ? "Automático según el objetivo" : "Manual"}</small></div>
+  <div class="grid" style="margin-top:14px">
+    <div class="glass card span-4 wide-tablet reveal" style="--accent:${f.color}">
+      <div class="card-title">Embudo de ${esc(f.label)} <small>${ctx.auto ? "Automático" : "Manual"}</small></div>
       <div class="funnel-wrap"><div class="funnel">${funnelHtml(f, t)}</div><div class="side-list">${f.side.map((k) => sideMetric(k, ctx, f)).join("")}</div></div>
-      <div class="minis">
-        ${[["vvr", "Video View Rate"], ["frequency", "Frecuencia"], ["cpm", "CPM"], ["cpc", "CPC"]].map(([k, l]) => `<div class="mini"><span>${l}</span><b>${metricValue(k, t, f) ? formatMetric(k, metricValue(k, t, f)) : '<span class="nodata">Sin datos</span>'}</b></div>`).join("")}
+    </div>
+    <div class="span-5 wide-tablet stack">
+      <div class="glass card reveal grow" style="--accent:#22D3EE">
+        <div class="card-title">Inversión y ${esc(f.resultLabel.toLowerCase())} por día <small>${longDate(ctx.since)} – ${longDate(ctx.until)}</small></div>
+        <div class="chart" id="daily-chart"></div>
+      </div>
+      <div class="grid tight">
+        ${f.costKey === "cpc" ? costCard(f.costLabel, costValue(f, t), goals.cpc, (v) => formatAny("cpr", v, f), f.color).replace("span-6", "span-12")
+          : costCard(f.costLabel, costValue(f, t), f.costKey === "cpm" ? null : goals.costPerResult, (v) => formatAny("cpr", v, f), f.color) + costCard("Costo por clic (CPC)", metricValue("cpc", t, f), goals.cpc, fmt.money, "#60A5FA")}
       </div>
     </div>
-    <div class="span-5 wide-tablet" style="display:grid;gap:22px;grid-template-columns:repeat(12,1fr);align-content:start">
-      ${costCard(f.costLabel, costValue(f, t), f.costKey === "cpc" ? goals.cpc : f.costKey === "cpm" ? null : goals.costPerResult, (v) => formatAny("cpr", v, f), f.color).replace("span-6", "span-12")}
-      ${f.costKey === "cpc" ? "" : costCard("Costo por clic (CPC)", metricValue("cpc", t, f), goals.cpc, fmt.money, "#60A5FA").replace("span-6", "span-12")}
-      <div class="glass card reveal span-12" style="--accent:#8B5CF6">
+    <div class="span-3 wide-tablet stack">
+      <div class="glass card reveal grow" style="--accent:#8B5CF6">
         <div class="card-title">Mejores anuncios <small>${esc(f.resultLabel.toLowerCase())}</small></div>
         <div class="chart short" id="donut-ads"></div>
       </div>
-    </div>
-    <div class="glass card span-12 reveal" style="--accent:#22D3EE">
-      <div class="card-title">Inversión y ${esc(f.resultLabel.toLowerCase())} por día <small>${longDate(ctx.since)} – ${longDate(ctx.until)}</small></div>
-      <div class="chart tall" id="daily-chart"></div>
+      <div class="glass card reveal" style="--accent:#3B82F6">
+        <div class="minis">
+          ${[["vvr", "Video View Rate"], ["frequency", "Frecuencia"], ["cpm", "CPM"], ["cpc", "CPC"]].map(([k, l]) => `<div class="mini"><span>${l}</span><b>${metricValue(k, t, f) ? formatMetric(k, metricValue(k, t, f)) : '<span class="nodata">Sin datos</span>'}</b></div>`).join("")}
+        </div>
+      </div>
     </div>
     <div class="glass card span-12 reveal" style="--accent:#EC4899">
       <div class="card-title"><span>Rendimiento por ${LEVELS.find((l) => l[0] === ctx.level)[1].toLowerCase()}</span>
@@ -1107,7 +1165,7 @@ function renderTable(ctx, f) {
   let rows = ctx.rows.filter((r) => !q || [r.campaign, r.adset, r.ad].join(" ").toLowerCase().includes(q));
   const sk = tableState.sort;
   rows.sort((a, b) => { const x = val(a, sk), y = val(b, sk); return (typeof x === "string" ? x.localeCompare(y) : x - y) * tableState.dir; });
-  const per = 8, pages = Math.max(1, Math.ceil(rows.length / per)); tableState.page = Math.min(tableState.page, pages - 1);
+  const per = 6, pages = Math.max(1, Math.ceil(rows.length / per)); tableState.page = Math.min(tableState.page, pages - 1);
   const maxSpend = Math.max(...ctx.rows.map((r) => r.totals.spend), 1), maxRes = Math.max(...ctx.rows.map((r) => resultValue(f, r.totals)), 1);
   const slice = rows.slice(tableState.page * per, tableState.page * per + per);
   if (!rows.length) { el.innerHTML = `<div class="state" style="padding:40px"><p>No hay filas que coincidan con la búsqueda.</p></div>`; return; }
@@ -1142,11 +1200,11 @@ function renderDetail(ctx) {
   const interGoal = goals.interactions;
   const byAd = groupBy(ctx, "ad").sort((x, y) => resultValue(f, y.totals) - resultValue(f, x.totals));
   root.innerHTML = `<div class="grid">
-    <div class="glass card span-4 reveal" style="--accent:${f.color}">
+    <div class="glass card span-3 reveal" style="--accent:${f.color}">
       <div class="card-title">Tasa de conversión <small>${f.result === "reach" ? "alcance / impresiones" : "clics → " + esc(f.resultLabel.toLowerCase())}</small></div>
       <div class="chart short" id="gauge"></div>
     </div>
-    <div class="glass card span-4 reveal interaction" style="--accent:#EC4899">
+    <div class="glass card span-3 reveal interaction" style="--accent:#EC4899">
       <div class="card-title">Interacción con contenidos</div>
       <div class="big num" id="inter-count">${t.engagement ? "0" : '<span class="nodata">Sin datos</span>'}</div>
       ${interGoal && t.engagement ? `<div class="meta-line" style="margin:16px 0 8px"><span>${fmt.dec(div(t.engagement, interGoal) * 100)} % de la meta</span><span>Meta ${fmt.int(interGoal)}</span></div>
@@ -1156,17 +1214,21 @@ function renderDetail(ctx) {
         <div class="mini"><span>Tasa de interacción</span><b>${t.engagement ? fmt.pct(div(t.engagement, t.impressions)) : '<span class="nodata">Sin datos</span>'}</b></div>
       </div>
     </div>
-    <div class="glass card span-4 reveal" style="--accent:#3B82F6">
+    <div class="glass card span-3 reveal" style="--accent:#3B82F6">
       <div class="card-title">Género <small>% del alcance</small></div>
       <div class="chart short" id="gender"></div>
     </div>
-    <div class="glass card span-8 reveal" style="--accent:#22D3EE">
-      <div class="card-title">${esc(f.resultLabel)} y ${esc(f.costLabel.toLowerCase())} por día</div>
-      <div class="chart" id="detail-daily"></div>
-    </div>
-    <div class="glass card span-4 reveal" style="--accent:#8B5CF6">
+    <div class="glass card span-3 reveal" style="--accent:#8B5CF6">
       <div class="card-title">Rango de edad <small>% del alcance</small></div>
-      <div class="chart" id="age"></div>
+      <div class="chart short" id="age"></div>
+    </div>
+    <div class="glass card span-6 reveal" style="--accent:#22D3EE">
+      <div class="card-title">${esc(f.resultLabel)} y ${esc(f.costLabel.toLowerCase())} por día</div>
+      <div class="chart tall" id="detail-daily"></div>
+    </div>
+    <div class="glass card span-6 reveal" style="--accent:#22D3EE">
+      <div class="card-title">Alcance por región <small>total de la cuenta en el periodo</small></div>
+      <div class="regions"><div class="rank-list" id="rank-list"></div><div class="map" id="map"><div class="msg">Cargando mapa…</div></div></div>
     </div>
     <div class="glass card span-12 reveal" style="--accent:#A78BFA">
       <div class="card-title">Galería de anuncios <small>ordenados por ${esc(f.resultLabel.toLowerCase())}</small></div>
@@ -1180,20 +1242,16 @@ function renderDetail(ctx) {
           <div><span>CTR</span><b>${fmt.pct(div(r.totals.linkClicks, r.totals.impressions))}</b></div></div></div>`;
       }).join("") || '<p class="subtitle">Sin anuncios con datos.</p>'}</div>
     </div>
-    <div class="glass card span-12 reveal" style="--accent:#22D3EE">
-      <div class="card-title">Alcance por región <small>del total de la cuenta en el periodo</small></div>
-      <div class="regions"><div class="rank-list" id="rank-list"></div><div class="map" id="map"><div class="msg">Cargando mapa…</div></div></div>
-    </div>
   </div>`;
   revealCascade(root);
   if (t.engagement) countUp(root.querySelector("#inter-count"), t.engagement, fmt.int);
   requestAnimationFrame(() => root.querySelectorAll(".liquid i").forEach((i) => (i.style.width = i.dataset.w + "%")));
   // Gauge con glow
   chart(root.querySelector("#gauge"), { series: [{ type: "gauge", startAngle: 220, endAngle: -40, min: 0, max: 100, radius: "92%", center: ["50%", "56%"],
-    progress: { show: true, roundCap: true, width: 16, itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: "#8B5CF6" }, { offset: 1, color: f.color }]), shadowColor: f.color, shadowBlur: 20 } },
-    axisLine: { roundCap: true, lineStyle: { width: 16, color: [[1, "rgba(255,255,255,.08)"]] } }, pointer: { show: false }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false },
+    progress: { show: true, roundCap: true, width: 11, itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: "#8B5CF6" }, { offset: 1, color: f.color }]), shadowColor: f.color, shadowBlur: 20 } },
+    axisLine: { roundCap: true, lineStyle: { width: 11, color: [[1, "rgba(255,255,255,.08)"]] } }, pointer: { show: false }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false },
     anchor: { show: false }, title: { offsetCenter: [0, "32%"], color: "rgba(248,250,252,.6)", fontSize: 12 },
-    detail: { valueAnimation: true, offsetCenter: [0, "-2%"], fontSize: 34, fontFamily: "Space Grotesk", fontWeight: 600, color: "#F8FAFC", formatter: (v) => conv ? fmt.dec(v) + " %" : "Sin datos" },
+    detail: { valueAnimation: true, offsetCenter: [0, "-2%"], fontSize: 24, fontFamily: "Space Grotesk", fontWeight: 600, color: "#F8FAFC", formatter: (v) => conv ? fmt.dec(v) + " %" : "Sin datos" },
     data: [{ value: +(conv * 100).toFixed(2), name: f.resultLabel }] }] });
   // Gráfico diario resultado vs costo
   chart(root.querySelector("#detail-daily"), dualAxisOption(ctx.daily.map((d) => d.date),
@@ -1217,7 +1275,7 @@ function renderDetail(ctx) {
   // Regiones: ranking y mapa
   const regions = b ? [...b.regions].sort((x, y) => y.reach - x.reach) : [];
   const maxR = Math.max(...regions.map((r) => r.reach), 1);
-  root.querySelector("#rank-list").innerHTML = regions.length ? regions.map((r) => `<div class="rank-row"><div class="top"><span title="${esc(r.region)}">${esc(r.region)}${r.country ? " · " + esc(r.country) : ""}</span><b class="num">${fmt.int(r.reach)}</b></div><div class="bar"><i data-w="${(r.reach / maxR) * 100}"></i></div></div>`).join("") : `<p class="subtitle">Sin datos de regiones.</p>`;
+  root.querySelector("#rank-list").innerHTML = regions.length ? regions.slice(0, 6).map((r) => `<div class="rank-row"><div class="top"><span title="${esc(r.region)}">${esc(r.region)}${r.country ? " · " + esc(r.country) : ""}</span><b class="num">${fmt.int(r.reach)}</b></div><div class="bar"><i data-w="${(r.reach / maxR) * 100}"></i></div></div>`).join("") : `<p class="subtitle">Sin datos de regiones.</p>`;
   requestAnimationFrame(() => root.querySelectorAll(".rank-row .bar i").forEach((i) => (i.style.width = i.dataset.w + "%")));
   const mapEl = root.querySelector("#map");
   if (!window.echarts) return;

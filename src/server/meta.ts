@@ -408,7 +408,8 @@ export async function loadAdRows(accountId: string, since: string, until: string
   const account = onlyDigits(accountId);
   if (!account) throw new MetaError("Falta la cuenta publicitaria", "account_missing");
   const days = Math.round((Date.parse(until) - Date.parse(since)) / DAY) + 1;
-  if (days > 93) throw new MetaError("El rango máximo es de 93 días", "bad_range");
+  // Rangos largos: se agrupa por semana o por mes para no traer miles de filas.
+  const step = days <= 93 ? "1" : days <= 370 ? "7" : "monthly";
   const previousUntil = shiftDate(since, -1);
   const previousSince = shiftDate(previousUntil, -(days - 1));
   const range = (from: string, to: string) => JSON.stringify({ since: from, until: to });
@@ -417,19 +418,19 @@ export async function loadAdRows(accountId: string, since: string, until: string
   const previous = range(previousSince, previousUntil);
   const quiet = () => [] as Json[];
 
-  const [daily, ageGender, regions, countries, accNow, accPrev, campNow, campPrev, ads] =
+  const adFields = `campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,objective,${METRIC_FIELDS}`;
+  const [daily, before, ageGender, regions, countries, accNow, accPrev, campNow, campPrev, ads] =
     await Promise.all([
       graphAll(
         path,
-        {
-          fields: `campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,objective,${METRIC_FIELDS}`,
-          time_range: range(previousSince, until),
-          time_increment: "1",
-          level: "ad",
-          limit: "500",
-        },
-        30,
+        { fields: adFields, time_range: current, time_increment: step, level: "ad", limit: "500" },
+        40,
       ),
+      graphAll(
+        path,
+        { fields: adFields, time_range: previous, level: "ad", limit: "500" },
+        10,
+      ).catch(quiet),
       graphAll(path, {
         fields: "reach",
         time_range: current,
@@ -469,7 +470,7 @@ export async function loadAdRows(accountId: string, since: string, until: string
       ).catch(quiet),
     ]);
 
-  const rows = daily.map((row) => {
+  const rows = [...before, ...daily].map((row) => {
     const metrics = toMetrics(row);
     const actions = actionMap(row["actions"]);
     return {
@@ -549,6 +550,7 @@ export async function loadAdRows(accountId: string, since: string, until: string
     until,
     previousSince,
     previousUntil,
+    step,
     rows,
     breakdown: audience
       ? {
