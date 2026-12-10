@@ -67,9 +67,26 @@ export const Route = createFileRoute("/api/book-image")({
           return Response.json({ image: url });
         } catch (error) {
           console.error("book image failed", error);
-          return Response.json({ error: "image_failed" }, { status: 502 });
+          return Response.json(
+            { error: "image_failed", reason: failureReason(error) },
+            { status: 502 },
+          );
         }
       },
     },
   },
 });
+
+/** Código corto del motivo del fallo, sin datos sensibles, para diagnosticar. */
+function failureReason(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error);
+  const api = /image_api_(\d+): ([\s\S]*)/.exec(message);
+  if (api) {
+    const status = /"status":\s*"([A-Z_]+)"/.exec(api[2] ?? "")?.[1] ?? "";
+    const text = /"message":\s*"([^"]{0,160})/.exec(api[2] ?? "")?.[1] ?? "";
+    return `ia-${api[1]} ${status} ${text}`.trim();
+  }
+  if (/image_missing/.test(message)) return "ia-sin-imagen";
+  if (/blob|redis|upstash|kv/i.test(message)) return "almacenamiento";
+  return "interno";
+}
