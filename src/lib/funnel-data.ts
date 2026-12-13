@@ -274,7 +274,7 @@ export const SOCIAL_GALLERY = [
  */
 export const CHECKOUT_BONUSES: readonly { title: string; url: string }[] = [
   {
-    title: "40 actividades para estimular y conectar con tu hijo",
+    title: "40 actividades para estimular y conectar con {nombre}",
     url: "https://drive.google.com/file/d/1Wy8Skp5ZkkP2gECAyKVWA19gPF90-sR3/view",
   },
   {
@@ -286,6 +286,11 @@ export const CHECKOUT_BONUSES: readonly { title: string; url: string }[] = [
     url: "https://docs.google.com/document/d/1SkRYtkmknvkJofnAnq5i-lHAOj4MbWTG/view",
   },
 ];
+
+/** Título de un bonus con el nombre del niño o niña. */
+export function bonusTitle(title: string, childName: string): string {
+  return title.replace("{nombre}", childName.trim() || "tu peque");
+}
 
 export const FREE_BONUSES = [
   { title: "+67 Libros Infantiles Clásicos", desc: "PDF bono con historias ilustradas listas" },

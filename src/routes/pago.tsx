@@ -13,7 +13,13 @@ import {
 } from "@/lib/book-client";
 import type { OrderView } from "@/lib/book-types";
 import { buildCheckoutUrl, HOTMART_OFFERS, offerKey } from "@/lib/checkout-config";
-import { calculateOrderTotals, CHECKOUT_BONUSES, formatUsd, PRICING } from "@/lib/funnel-data";
+import {
+  bonusTitle,
+  calculateOrderTotals,
+  CHECKOUT_BONUSES,
+  formatUsd,
+  PRICING,
+} from "@/lib/funnel-data";
 import { trackPixelOnce } from "@/lib/pixel";
 
 export const Route = createFileRoute("/pago")({
@@ -166,7 +172,8 @@ function Payment() {
                 >
                   <Gift className="mt-0.5 h-4 w-4 shrink-0 text-cta" />
                   <span>
-                    {bonus.title} <span className="font-bold uppercase text-cta">Gratis</span>
+                    {bonusTitle(bonus.title, name)}{" "}
+                    <span className="font-bold uppercase text-cta">Gratis</span>
                   </span>
                 </li>
               ))}

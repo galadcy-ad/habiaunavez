@@ -4,7 +4,9 @@ import extraColorir from "@/assets/extra-colorir.webp";
 import extraChars from "@/assets/extra-chars.webp";
 import { BrandHeader } from "./BrandHeader";
 import {
+  bonusTitle,
   calculateOrderTotals,
+  CHECKOUT_BONUSES,
   formatUsd,
   PRICING,
   STEP11_EXTRAS,
@@ -121,6 +123,26 @@ export function UpsellStep({ screen, state, onUpdate, onNavigate }: UpsellStepPr
       <div className="mt-4 w-full rounded-2xl border border-warm-border bg-warm-surface px-4 py-3 text-center text-xs font-semibold text-foreground">
         ✓ Ya incluido: 1 Libro Personalizado Ilustrado y Bilingüe (español e inglés) · PDF
         descargable para leer e imprimir
+      </div>
+
+      <div className="mt-3 w-full rounded-2xl border-2 border-dashed border-primary/45 bg-primary/10 px-4 py-3 text-left">
+        <p className="text-center text-sm font-bold text-foreground">
+          Con el libro de {displayName} te llevas estos bonus de regalo:
+        </p>
+        <ul className="mt-2 space-y-1.5">
+          {CHECKOUT_BONUSES.map((bonus) => (
+            <li
+              key={bonus.title}
+              className="flex items-start gap-2 text-sm font-semibold text-foreground"
+            >
+              <Gift className="mt-0.5 h-4 w-4 shrink-0 text-cta" />
+              <span>
+                {bonusTitle(bonus.title, state.childName)}{" "}
+                <span className="font-bold uppercase text-cta">Gratis</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div className="mt-3 w-full space-y-3.5">

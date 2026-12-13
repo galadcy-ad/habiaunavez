@@ -14,7 +14,7 @@ import {
   getSavedOrderName,
 } from "@/lib/book-client";
 import { BOOK_PAGES, HOLD_HOURS, type OrderView } from "@/lib/book-types";
-import { CHECKOUT_BONUSES } from "@/lib/funnel-data";
+import { bonusTitle, CHECKOUT_BONUSES } from "@/lib/funnel-data";
 import { orderPriceUsd } from "@/lib/checkout-config";
 import { trackPixel, trackPixelOnce } from "@/lib/pixel";
 import { WhatsAppButton } from "@/components/book/WhatsAppButton";
@@ -147,7 +147,7 @@ function MyBook() {
           coloring={view.order.coloring}
           onStartNew={() => window.location.assign("/")}
         />
-        <BonusCard title={view.order.book.titleEs} />
+        <BonusCard title={view.order.book.titleEs} childName={childName} />
       </Shell>
     );
   }
@@ -343,7 +343,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 }
 
 /** Bonus de la compra: se descargan aquí o se piden por WhatsApp si aún no tienen enlace. */
-function BonusCard({ title }: { title: string }) {
+function BonusCard({ title, childName }: { title: string; childName: string }) {
   const pending = CHECKOUT_BONUSES.some((bonus) => !bonus.url);
   return (
     <div className="mt-6 w-full rounded-2xl border-2 border-primary/35 bg-primary/10 p-5 text-left print:hidden">
@@ -353,10 +353,10 @@ function BonusCard({ title }: { title: string }) {
           <li key={bonus.title}>
             {bonus.url ? (
               <a href={bonus.url} target="_blank" rel="noreferrer" className="underline">
-                {bonus.title}
+                {bonusTitle(bonus.title, childName)}
               </a>
             ) : (
-              bonus.title
+              bonusTitle(bonus.title, childName)
             )}
           </li>
         ))}
