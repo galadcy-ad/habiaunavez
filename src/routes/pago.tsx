@@ -4,7 +4,13 @@ import { Lock } from "lucide-react";
 import { WhatsAppFloat } from "@/components/book/WhatsAppFloat";
 import { BrandHeader } from "@/components/funnel/BrandHeader";
 import { LegalFooter } from "@/components/legal/LegalPage";
-import { COVER_KEY, fetchOrderById, getSavedOrderId, getSavedOrderName } from "@/lib/book-client";
+import {
+  COVER_KEY,
+  fetchOrderById,
+  getBetaCode,
+  getSavedOrderId,
+  getSavedOrderName,
+} from "@/lib/book-client";
 import type { OrderView } from "@/lib/book-types";
 import { buildCheckoutUrl, HOTMART_OFFERS, offerKey } from "@/lib/checkout-config";
 import { calculateOrderTotals, formatUsd, PRICING } from "@/lib/funnel-data";
@@ -51,16 +57,19 @@ function Payment() {
   const [missing, setMissing] = useState(false);
   const [widgetFailed, setWidgetFailed] = useState(false);
   const [widgetReady, setWidgetReady] = useState(false);
+  const [testMode, setTestMode] = useState(false);
   const formRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setName(getSavedOrderName());
+    setTestMode(Boolean(getBetaCode()));
     const id = new URLSearchParams(window.location.search).get("pedido") || getSavedOrderId();
     if (!id) return setMissing(true);
     fetchOrderById(id)
       .then((found) => {
         if (!found) return setMissing(true);
-        if (found.paid) {
+        // En modo de pruebas el pedido figura como pagado: igual se muestra el checkout.
+        if (found.paid && !getBetaCode()) {
           window.location.replace("/mi-libro?estado=aprobado");
           return;
         }
@@ -181,6 +190,14 @@ function Payment() {
             <Lock className="h-3.5 w-3.5 text-cta" /> Pago seguro con Hotmart. Al confirmar tu pago,
             tu libro se termina de crear y lo podrás descargar en PDF.
           </p>
+          {testMode && (
+            <a
+              href="/mi-libro?estado=aprobado"
+              className="mt-3 text-xs font-semibold text-muted-foreground underline"
+            >
+              Modo de pruebas: abrir el libro sin pagar
+            </a>
+          )}
           {!widgetFailed && (
             <a href={directUrl} className="mt-3 text-xs text-muted-foreground underline">
               ¿No ves el formulario de pago? Ábrelo aquí
