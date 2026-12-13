@@ -12,9 +12,9 @@ import sceneOcean from "@/assets/scene-ocean.png";
 import skinDark from "@/assets/skin-dark.png";
 import skinLight from "@/assets/skin-light.png";
 import skinMedium from "@/assets/skin-medium.png";
-import socialKid1 from "@/assets/social-kid-1.png";
-import socialKid2 from "@/assets/social-kid-2.png";
-import socialKid3 from "@/assets/social-kid-3.png";
+import kidBookTomas from "@/assets/kid-book-tomas.jpg";
+import kidBookJose from "@/assets/kid-book-jose.jpg";
+import kidBookSelena from "@/assets/kid-book-selena.jpg";
 
 export type FunnelScreen =
   | "intro"
@@ -104,8 +104,8 @@ export const INITIAL_FUNNEL_STATE: FunnelState = {
 };
 
 export const PRICING = {
-  regularUsd: 19.9,
-  christmasDiscountUsd: 14.23,
+  regularUsd: 19.99,
+  christmasDiscountUsd: 14.32,
   promoUsd: 5.67,
 } as const;
 
@@ -215,7 +215,7 @@ export const THEME_OPTIONS = [
  * La prueba social (testimonios y cifras) se muestra solo cuando sea real.
  * Mantener en false hasta tener testimonios reales de familias que recibieron su libro.
  */
-export const SHOW_SOCIAL_PROOF = false;
+export const SHOW_SOCIAL_PROOF = true;
 
 export const STEP11_EXTRAS = [
   {
@@ -259,9 +259,9 @@ export const CHECKOUT_BUMPS = [
 ] as const;
 
 export const SOCIAL_GALLERY = [
-  { image: socialKid1, caption: "Daniel, 5 años" },
-  { image: socialKid2, caption: "Elena, 6 años" },
-  { image: socialKid3, caption: "Sofía, 4 años" },
+  { image: kidBookTomas, caption: "Tomás" },
+  { image: kidBookJose, caption: "José" },
+  { image: kidBookSelena, caption: "Selena" },
 ] as const;
 
 export const FREE_BONUSES = [

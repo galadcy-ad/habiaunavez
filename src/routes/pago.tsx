@@ -7,6 +7,8 @@ import { LegalFooter } from "@/components/legal/LegalPage";
 import { COVER_KEY, fetchOrderById, getSavedOrderId, getSavedOrderName } from "@/lib/book-client";
 import type { OrderView } from "@/lib/book-types";
 import { buildCheckoutUrl, HOTMART_OFFERS, offerKey } from "@/lib/checkout-config";
+import { calculateOrderTotals, formatUsd, PRICING } from "@/lib/funnel-data";
+import { trackPixelOnce } from "@/lib/pixel";
 
 export const Route = createFileRoute("/pago")({
   head: () => ({
@@ -63,6 +65,17 @@ function Payment() {
           return;
         }
         setOrder(found);
+        const { totalUsd } = calculateOrderTotals(true, found.extras, []);
+        trackPixelOnce(`view_${found.orderId}`, "ViewContent", {
+          content_name: "Portada del libro",
+          value: totalUsd,
+          currency: "USD",
+        });
+        trackPixelOnce(`checkout_${found.orderId}`, "InitiateCheckout", {
+          value: totalUsd,
+          currency: "USD",
+          num_items: 1,
+        });
       })
       .catch(() => setMissing(true));
   }, []);
@@ -118,25 +131,36 @@ function Payment() {
 
       {order && (
         <>
-          <div className="mt-5 flex w-full items-center gap-4 rounded-2xl border-2 border-cta/35 bg-card p-4 text-left shadow-sm">
-            {cover && (
-              <img
-                src={cover}
-                alt={`Portada del libro de ${displayName}`}
-                className="h-32 w-24 shrink-0 rounded-xl object-cover shadow-md sm:h-40 sm:w-30"
-              />
-            )}
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Tu libro está listo para terminarse
-              </p>
-              <p className="mt-1 text-lg font-bold leading-snug text-foreground">
-                {order.book.titleEs}
-              </p>
-              <p className="mt-2 text-sm font-semibold text-foreground">
-                Completa los datos para hacer feliz a {displayName} con su librito.
-              </p>
-            </div>
+          <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            ¡El libro de {displayName} está listo!
+          </p>
+          <h1 className="mt-1 text-xl font-bold leading-snug text-foreground sm:text-2xl">
+            {order.book.titleEs}
+          </h1>
+          {cover && (
+            <img
+              src={cover}
+              alt={`Portada del libro de ${displayName}`}
+              className="mt-4 w-64 rounded-2xl border-4 border-card object-cover shadow-xl sm:w-72"
+            />
+          )}
+          <div className="mt-4 w-full rounded-2xl border-2 border-cta/35 bg-card p-4 shadow-sm">
+            <p className="text-sm text-muted-foreground">
+              Libro completo de 15 páginas, ilustrado, en español e inglés y en PDF
+            </p>
+            <p className="mt-1 text-base font-semibold text-foreground">
+              De{" "}
+              <span className="text-muted-foreground line-through">
+                {formatUsd(PRICING.regularUsd)}
+              </span>{" "}
+              por solo{" "}
+              <span className="text-2xl font-extrabold text-cta">
+                {formatUsd(calculateOrderTotals(true, order.extras, []).totalUsd)}
+              </span>
+            </p>
+            <p className="mt-2 text-sm font-semibold text-foreground">
+              Completa tus datos para hacer feliz a {displayName} con su librito.
+            </p>
           </div>
 
           {!widgetFailed && !widgetReady && (

@@ -125,7 +125,8 @@ function HabiaUnaVezFunnel() {
         setStatus((prev) => ({ ...prev, artDone: prev.artDone + 1 }));
       });
       setStatus((prev) => ({ ...prev, phase: "preview-ready" }));
-      setScreen("result");
+      // La portada se muestra directo en el checkout (sin pantalla de vista previa).
+      window.location.assign(`/pago?pedido=${encodeURIComponent(current.orderId)}`);
     } catch (error) {
       setStatus((prev) => ({
         ...prev,

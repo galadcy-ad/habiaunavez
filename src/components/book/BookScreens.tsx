@@ -5,7 +5,7 @@ import { BookViewer } from "./BookViewer";
 import { PREVIEW_ART_PAGES, PREVIEW_PAGES, type Book, type OrderView } from "@/lib/book-types";
 import { WaitingQuestions } from "@/components/book/WaitingQuestions";
 import { setBetaCode } from "@/lib/book-client";
-import { trackPixel, trackPixelOnce } from "@/lib/pixel";
+import { trackPixel, trackPixelCustom, trackPixelOnce } from "@/lib/pixel";
 import { LegalFooter } from "@/components/legal/LegalPage";
 import { calculateOrderTotals, formatUsd, PRICING, type FunnelState } from "@/lib/funnel-data";
 
@@ -110,6 +110,7 @@ export function BuildingScreen({
 }) {
   const displayName = state.childName.trim() || "tu pequeño";
   const [elapsed, setElapsed] = useState(0);
+  const [committed, setCommitted] = useState(false);
   useEffect(() => {
     const timer = window.setInterval(() => setElapsed((s) => s + 1), 1000);
     return () => window.clearInterval(timer);
@@ -157,6 +158,39 @@ export function BuildingScreen({
       </div>
       {!status.error && <WaitingQuestions displayName={displayName} />}
       {status.error && <BuildError status={status} onRetry={onRetry} />}
+      {!committed && !status.error && elapsed >= 12 && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/45 px-5">
+          <div className="animate-step-in w-full max-w-sm rounded-3xl bg-card p-6 text-center shadow-2xl">
+            <p className="text-lg font-bold leading-snug text-foreground">
+              Estamos escribiendo e ilustrando un libro único, solo para {displayName}. ¿Te
+              comprometes a completar su regalo?
+            </p>
+            <p className="mt-2 text-xs font-semibold text-primary">
+              Cada historia se crea una sola vez y no se repite
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                trackPixelCustom("Compromiso", { respuesta: "si" });
+                setCommitted(true);
+              }}
+              className="cta-3d mt-5 w-full rounded-2xl px-6 py-3.5 text-base font-bold"
+            >
+              Sí, me comprometo
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                trackPixelCustom("Compromiso", { respuesta: "no" });
+                setCommitted(true);
+              }}
+              className="mt-3 w-full rounded-2xl bg-muted px-6 py-3.5 text-base font-semibold text-foreground"
+            >
+              No
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
