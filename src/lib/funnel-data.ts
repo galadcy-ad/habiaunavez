@@ -272,11 +272,20 @@ export const SOCIAL_GALLERY = [
  * Bonus que se regalan con la compra. Con "url" se descargan desde el libro pagado;
  * sin "url" el comprador los pide por WhatsApp.
  */
-export const CHECKOUT_BONUSES = [
-  { title: "40 actividades para estimular y conectar con tu hijo", url: "" },
-  { title: "28 manualidades con papel y cinta", url: "" },
-  { title: "+100 experimentos científicos", url: "" },
-] as const;
+export const CHECKOUT_BONUSES: readonly { title: string; url: string }[] = [
+  {
+    title: "40 actividades para estimular y conectar con tu hijo",
+    url: "https://drive.google.com/file/d/1Wy8Skp5ZkkP2gECAyKVWA19gPF90-sR3/view",
+  },
+  {
+    title: "28 manualidades con papel y cinta",
+    url: "https://drive.google.com/file/d/11BrEza0u0liwgc5XPxf8rPxgTgeevlpX/view",
+  },
+  {
+    title: "+100 experimentos científicos",
+    url: "https://docs.google.com/document/d/1SkRYtkmknvkJofnAnq5i-lHAOj4MbWTG/view",
+  },
+];
 
 export const FREE_BONUSES = [
   { title: "+67 Libros Infantiles Clásicos", desc: "PDF bono con historias ilustradas listas" },
