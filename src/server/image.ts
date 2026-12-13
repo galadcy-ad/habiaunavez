@@ -93,7 +93,10 @@ async function generateWithVertex(req: ImageRequest, apiKey: string): Promise<Im
       imageConfig: { aspectRatio: aspectRatio(req), imageSize: "1K" },
     },
   });
-  const url = `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  // Los modelos de imagen nuevos solo están en la ubicación "global", que exige el proyecto en la ruta.
+  const project = process.env["VERTEX_PROJECT"] || "766356194201";
+  const location = process.env["VERTEX_LOCATION"] || "global";
+  const url = `https://aiplatform.googleapis.com/v1/projects/${encodeURIComponent(project)}/locations/${encodeURIComponent(location)}/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
   let response: Response | null = null;
   let detail = "";
