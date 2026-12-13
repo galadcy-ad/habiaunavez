@@ -16,7 +16,7 @@ export const HOTMART_OFFERS: Record<string, string> = {
   "": "m18iuvt1", // solo el libro, US$5,87
   colorir: "kzx3zkp9", // libro + colorear, US$10,57
   "extras-chars": "i9343ocw", // libro + personajes extra, US$9,57
-  "colorir+extras-chars": "le7wsmog", // libro + ambos, US$14,47
+  "colorir+extras-chars": "le7wsmog", // libro + ambos, US$14,27
 };
 
 export function offerKey(extras: readonly string[]): string {
@@ -54,7 +54,7 @@ const OFFER_PRICE_USD: Record<string, number> = {
   "": 5.87,
   colorir: 10.57,
   "extras-chars": 9.57,
-  "colorir+extras-chars": 14.47,
+  "colorir+extras-chars": 14.27,
 };
 
 export function orderPriceUsd(extras: readonly string[]): number {
