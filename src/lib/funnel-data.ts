@@ -15,6 +15,7 @@ import skinMedium from "@/assets/skin-medium.png";
 import kidBookTomas from "@/assets/kid-book-tomas.jpg";
 import kidBookJose from "@/assets/kid-book-jose.jpg";
 import kidBookSelena from "@/assets/kid-book-selena.jpg";
+import { offerPriceUsd } from "./checkout-config";
 
 export type FunnelScreen =
   | "intro"
@@ -108,8 +109,8 @@ export const INITIAL_FUNNEL_STATE: FunnelState = {
 
 export const PRICING = {
   regularUsd: 19.99,
-  christmasDiscountUsd: 14.32,
-  promoUsd: 5.67,
+  christmasDiscountUsd: 14.12,
+  promoUsd: 5.87,
 } as const;
 
 export const AGE_OPTIONS = [
@@ -228,7 +229,7 @@ export const STEP11_EXTRAS = [
     title: "Versión para Colorear",
     desc: "Las mismas escenas en trazos para que el niño pinte. Ideal para imprimir y jugar.",
     originalUsd: 9.9,
-    priceUsd: 4.9,
+    priceUsd: 4.7,
     checkLabel: "Quiero la versión para colorear también",
   },
   {
@@ -236,7 +237,7 @@ export const STEP11_EXTRAS = [
     title: "Hasta 2 personajes extra",
     desc: "Incluye a personas especiales (hermanos, abuelos o mascotas) en la historia e ilustraciones.",
     originalUsd: 8.9,
-    priceUsd: 3.9,
+    priceUsd: 3.7,
     checkLabel: "Quiero agregar personas a la historia también",
   },
 ] as const;
@@ -335,7 +336,10 @@ export function calculateOrderTotals(
     (sum, item) => sum + item.priceUsd,
     0,
   );
-  const totalUsd = Number((baseUsd - discountUsd + step11Usd + bumpsUsd).toFixed(2));
+  // Con descuento se cobra una oferta de Hotmart: el total mostrado es el de esa oferta.
+  const offerUsd =
+    discountActivated && checkoutBumpIds.length === 0 ? offerPriceUsd(step11Ids) : undefined;
+  const totalUsd = offerUsd ?? Number((baseUsd - discountUsd + step11Usd + bumpsUsd).toFixed(2));
   return {
     baseUsd,
     discountUsd,

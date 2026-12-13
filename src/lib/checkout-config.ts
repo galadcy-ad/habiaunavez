@@ -13,7 +13,7 @@ export const CHARACTERS_EXTRA_ID = "extras-chars";
  * no tenga código, ese extra no se ofrece en el quiz.
  */
 export const HOTMART_OFFERS: Record<string, string> = {
-  "": "m18iuvt1", // solo el libro, US$5,67
+  "": "m18iuvt1", // solo el libro, US$5,87
   colorir: "kzx3zkp9", // libro + colorear, US$10,57
   "extras-chars": "i9343ocw", // libro + personajes extra, US$9,57
   "colorir+extras-chars": "le7wsmog", // libro + ambos, US$14,47
@@ -51,12 +51,17 @@ export function buildCheckoutUrl(
 
 /** Precio en dólares de cada oferta de Hotmart, para medir la compra en el píxel. */
 const OFFER_PRICE_USD: Record<string, number> = {
-  "": 5.67,
+  "": 5.87,
   colorir: 10.57,
   "extras-chars": 9.57,
   "colorir+extras-chars": 14.47,
 };
 
 export function orderPriceUsd(extras: readonly string[]): number {
-  return OFFER_PRICE_USD[offerKey(extras)] ?? 5.67;
+  return OFFER_PRICE_USD[offerKey(extras)] ?? 5.87;
+}
+
+/** Precio de la oferta para una combinación de extras, si existe esa oferta. */
+export function offerPriceUsd(extras: readonly string[]): number | undefined {
+  return OFFER_PRICE_USD[offerKey(extras)];
 }
