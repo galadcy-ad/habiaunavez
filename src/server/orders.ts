@@ -10,7 +10,7 @@ import {
 } from "@/lib/book-types";
 import { COLORING_EXTRA_ID } from "@/lib/checkout-config";
 import { sendToSheet, updateSheetRow } from "./sheets";
-import type { StoryCost } from "./story";
+import { sumCosts, writePages, type StoryCost } from "./story";
 import { getHash, getJson, increment, listKeys, pushUnique, setHashField, setJson } from "./store";
 
 export interface Order {
@@ -280,6 +280,53 @@ export async function extendHold(id: string, hours: number): Promise<Order | nul
   return order;
 }
 
+/** El libro sin las notas internas (fichas de ilustración y plan de la historia). */
+function publicBook(book: Book): Book {
+  const { outline: _outline, ...rest } = book;
+  return { ...rest, characterSheet: "", supportingCast: "", coverScene: "" };
+}
+
+/**
+ * Escribe las páginas de un libro pagado que aún no las tiene. Si otra petición ya las
+ * está escribiendo, espera a que termine. Devuelve null si siguen sin estar listas.
+ */
+export async function finishStory(id: string): Promise<Order | null> {
+  const lockKey = `story-lock:${id}`;
+  let order = await getOrder(id);
+  if (!order || order.book.pages.length > 0) return order;
+
+  if ((await increment(lockKey, 240)) !== 1) {
+    for (let i = 0; i < 40; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      order = await getOrder(id);
+      if (!order || order.book.pages.length > 0) return order;
+    }
+    return null;
+  }
+  try {
+    const { pages, cost } = await writePages(order.request, order.book);
+    // Se vuelve a leer el pedido: mientras se escribía pudo llegar el aviso de pago.
+    const latest = (await getOrder(id)) ?? order;
+    const finished: Order = {
+      ...latest,
+      book: { ...latest.book, pages },
+      storyCost: sumCosts(latest.storyCost, cost),
+    };
+    await setJson(orderKey(id), finished);
+    try {
+      const images = Object.keys(await getOrderImages(id)).length;
+      await updateSheetRow(finished, orderCosts(finished, images));
+    } catch (error) {
+      console.error("cost report failed", error);
+    }
+    return finished;
+  } catch (error) {
+    // Libera el candado para que el siguiente intento pueda escribir.
+    await setJson(lockKey, 0);
+    throw error;
+  }
+}
+
 export async function toOrderView(order: Order, beta: boolean): Promise<OrderView> {
   const access = entitlement(order, beta);
   if (!access.paid) {
@@ -293,11 +340,8 @@ export async function toOrderView(order: Order, beta: boolean): Promise<OrderVie
         paid: false,
         coloring: false,
         book: {
-          ...order.book,
+          ...publicBook(order.book),
           pages: order.book.pages.map(() => ({ textEs: "", textEn: "", scene: "" })),
-          characterSheet: "",
-          supportingCast: "",
-          coverScene: "",
         },
         images: {},
         expiresAt,
@@ -323,7 +367,7 @@ export async function toOrderView(order: Order, beta: boolean): Promise<OrderVie
     extras: order.extras,
     paid: access.paid,
     coloring: access.coloring,
-    book: { ...book, characterSheet: "", supportingCast: "", coverScene: "" },
+    book: publicBook(book),
     images: visible,
     ...(access.paid ? {} : { expiresAt: holdExpiry(order) }),
   };

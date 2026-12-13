@@ -35,7 +35,10 @@ export interface Book {
   coverScene: string;
   dedicationEs: string;
   dedicationEn: string;
+  /** Vacío mientras el libro no está pagado: las páginas se escriben después del pago. */
   pages: BookPage[];
+  /** Plan de la historia, para escribir las páginas después. Nunca se envía al navegador. */
+  outline?: string;
   /** true cuando faltan claves de IA y el contenido es de demostración. */
   mock?: boolean;
 }

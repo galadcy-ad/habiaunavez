@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Lock } from "lucide-react";
+import { Gift, Lock } from "lucide-react";
 import { WhatsAppFloat } from "@/components/book/WhatsAppFloat";
 import { BrandHeader } from "@/components/funnel/BrandHeader";
 import { LegalFooter } from "@/components/legal/LegalPage";
@@ -13,7 +13,7 @@ import {
 } from "@/lib/book-client";
 import type { OrderView } from "@/lib/book-types";
 import { buildCheckoutUrl, HOTMART_OFFERS, offerKey } from "@/lib/checkout-config";
-import { calculateOrderTotals, formatUsd, PRICING } from "@/lib/funnel-data";
+import { calculateOrderTotals, CHECKOUT_BONUSES, formatUsd, PRICING } from "@/lib/funnel-data";
 import { trackPixelOnce } from "@/lib/pixel";
 
 export const Route = createFileRoute("/pago")({
@@ -153,6 +153,26 @@ function Payment() {
               className="mt-4 w-64 rounded-2xl border-4 border-card object-cover shadow-xl sm:w-72"
             />
           )}
+          <div className="mt-4 w-full rounded-2xl border-2 border-dashed border-primary/45 bg-primary/10 p-4 text-left">
+            <p className="text-center text-sm font-bold text-foreground">
+              Está listo el libro personalizado para {displayName} y, adicional, ganaste estos
+              bonus:
+            </p>
+            <ul className="mt-3 space-y-2">
+              {CHECKOUT_BONUSES.map((bonus) => (
+                <li
+                  key={bonus.title}
+                  className="flex items-start gap-2 text-sm font-semibold text-foreground"
+                >
+                  <Gift className="mt-0.5 h-4 w-4 shrink-0 text-cta" />
+                  <span>
+                    {bonus.title} <span className="font-bold uppercase text-cta">Gratis</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
           <div className="mt-4 w-full rounded-2xl border-2 border-cta/35 bg-card p-4 shadow-sm">
             <p className="text-sm text-muted-foreground">
               Libro completo de 15 páginas, ilustrado, en español e inglés y en PDF

@@ -1,9 +1,10 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import { pageCountForAge, type Book, type StoryRequest } from "@/lib/book-types";
+import { pageCountForAge, type Book, type BookPage, type StoryRequest } from "@/lib/book-types";
 
-const StorySchema = z.object({
+/** Primera parte: lo que hace falta para la portada. Es corta, por eso sale rápido. */
+const ConceptSchema = z.object({
   title_es: z.string(),
   title_en: z.string(),
   character_sheet: z.string(),
@@ -11,6 +12,11 @@ const StorySchema = z.object({
   cover_scene: z.string(),
   dedication_es: z.string(),
   dedication_en: z.string(),
+  plot_outline: z.string(),
+});
+
+/** Segunda parte: las páginas, que se escriben cuando el libro ya está pagado. */
+const PagesSchema = z.object({
   pages: z.array(
     z.object({
       text_es: z.string(),
@@ -72,6 +78,7 @@ const HAIR_COLOR: Record<string, string> = {
 };
 const HAIR_TYPE: Record<string, string> = {
   liso: "straight",
+  ondulado: "wavy",
   rizado: "curly",
   crespo: "afro-textured coily",
 };
@@ -96,10 +103,27 @@ Story craft:
 - Everything must be safe and kind for young children: no real danger shown graphically, nothing frightening that is left unresolved, no brands, no existing characters from films, books or games.
 
 Illustration notes (all in English, they go to an illustrator who cannot read the story):
-- character_sheet: a precise, fixed visual description of the hero used on every page so the child looks identical throughout: age, skin, hair color and texture and hairstyle, eye color, face details, and one specific outfit with colors that stays the same for the whole book.
+- character_sheet: a precise, fixed visual description of the hero used on every page so the child looks identical throughout. Start it with "A boy" or "A girl" as given, and make the hairstyle and outfit unmistakably match that: age, skin, hair color and texture and hairstyle, eye color, face details, and one specific outfit with colors that stays the same for the whole book.
 - supporting_cast: the same kind of fixed description for every recurring secondary character (people, animals, creatures), each with a name. Use an empty string if there are none.
 - cover_scene: a striking cover composition featuring the hero in the story's world.
+- plot_outline: the whole story planned in 6 to 8 short sentences, from the opening hook to the ending, so the pages can be written later exactly as planned.
 - Each page's scene: one clear moment to illustrate, naming who is in it, what they are doing, their expressions, the setting, time of day and mood. Describe it fully on its own, because the illustrator sees one page at a time. Never ask for text, letters or signs inside the picture.`;
+
+/** Cabello según lo elegido; en niños siempre un corte corto de niño. */
+function hairLook(req: StoryRequest): string {
+  const hair =
+    `${HAIR_TYPE[req.hairType] ?? ""} ${HAIR_COLOR[req.hairColor] ?? "brown"} hair`.trim();
+  if (req.gender === "nino") return `${hair} in a short boy's haircut (ears visible, never long)`;
+  if (req.gender === "nina") return `${hair} in a girl's hairstyle`;
+  return hair;
+}
+
+/** Refuerza en la ficha del personaje si es niño o niña, para que la portada no lo confunda. */
+function withGender(req: StoryRequest, sheet: string): string {
+  if (req.gender === "nino") return `A young boy with a short boy's haircut. ${sheet}`;
+  if (req.gender === "nina") return `A young girl. ${sheet}`;
+  return sheet;
+}
 
 function describeRequest(req: StoryRequest): string {
   const name = req.childName.trim() || "the child";
@@ -121,7 +145,7 @@ function describeRequest(req: StoryRequest): string {
     `Name: ${name}`,
     `Gender: ${gender}`,
     `Age group: ${AGE_GUIDE[req.ageRange] ?? AGE_GUIDE["4-5"]}`,
-    `Looks: ${SKIN[req.skinTone] ?? "warm skin"}, ${HAIR_TYPE[req.hairType] ?? ""} ${HAIR_COLOR[req.hairColor] ?? "brown"} hair, ${EYES[req.eyeColor] ?? "brown"} eyes`,
+    `Looks: ${SKIN[req.skinTone] ?? "warm skin"}, ${hairLook(req)}, ${EYES[req.eyeColor] ?? "brown"} eyes`,
     `Personality, in the parent's words (Spanish): ${req.personality.trim() || "not provided, so invent a vivid, lovable personality"}`,
     `Setting: ${setting}`,
     `Tone: ${THEME_GUIDE[req.theme] ?? THEME_GUIDE["aventura"]}`,
@@ -131,7 +155,7 @@ function describeRequest(req: StoryRequest): string {
       : ``,
     `Dedication from: ${req.dedicationFrom.trim() || "the family"} (write one short, heartfelt dedication line in each language)`,
     ``,
-    `Write exactly ${pages} pages: the "pages" array must have ${pages} items, no fewer. Count them before answering.`,
+    `The finished book will have exactly ${pages} pages.`,
   ]
     .filter((line) => line !== ``)
     .join("\n");
@@ -177,45 +201,119 @@ function storyCost(
   return { model, inputTokens, outputTokens, usd: Math.round(usd * 10000) / 10000 };
 }
 
+function storyModel(): string {
+  return process.env["STORY_MODEL"] || "claude-sonnet-5-5";
+}
+
+export function sumCosts(a: StoryCost | undefined, b: StoryCost): StoryCost {
+  if (!a) return b;
+  return {
+    model: b.model,
+    inputTokens: a.inputTokens + b.inputTokens,
+    outputTokens: a.outputTokens + b.outputTokens,
+    usd: Math.round((a.usd + b.usd) * 10000) / 10000,
+  };
+}
+
+/**
+ * Primera parte del libro: título, personaje, portada, dedicatoria y el plan de la historia.
+ * Las páginas quedan vacías y se escriben con writePages cuando el libro está pagado.
+ */
 export async function generateStory(req: StoryRequest): Promise<{ book: Book; cost: StoryCost }> {
   if (!process.env["ANTHROPIC_API_KEY"]) {
     return {
-      book: mockStory(req),
+      book: { ...mockStory(req), pages: [], outline: "demo" },
       cost: { model: "demo", inputTokens: 0, outputTokens: 0, usd: 0 },
     };
   }
 
   const client = new Anthropic();
   const response = await client.beta.messages.parse({
-    model: process.env["STORY_MODEL"] || "claude-sonnet-5-5",
-    max_tokens: 16000,
+    model: storyModel(),
+    max_tokens: 4000,
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
-    output_config: { effort: "low", format: zodOutputFormat(StorySchema) },
+    output_config: { effort: "low", format: zodOutputFormat(ConceptSchema) },
     system: SYSTEM_PROMPT,
-    messages: [{ role: "user", content: describeRequest(req) }],
+    messages: [
+      {
+        role: "user",
+        content:
+          describeRequest(req) +
+          "\n\nFor now plan the book only: give the titles, the illustration notes for the hero, the cast and the cover, the dedication and the plot_outline. Do not write the pages yet.",
+      },
+    ],
   });
 
   if (response.stop_reason === "refusal") {
     throw new Error("story_refused");
   }
-  const story = response.parsed_output;
-  if (!story || story.pages.length < 1) {
+  const concept = response.parsed_output;
+  if (!concept || !concept.title_es.trim() || !concept.cover_scene.trim()) {
     throw new Error("story_incomplete");
   }
 
-  const cost = storyCost(response.model, response.usage);
   const book: Book = {
-    titleEs: story.title_es,
-    titleEn: story.title_en,
-    characterSheet: story.character_sheet,
-    supportingCast: story.supporting_cast,
-    coverScene: story.cover_scene,
-    dedicationEs: story.dedication_es,
-    dedicationEn: story.dedication_en,
-    pages: story.pages.map((p) => ({ textEs: p.text_es, textEn: p.text_en, scene: p.scene })),
+    titleEs: concept.title_es,
+    titleEn: concept.title_en,
+    characterSheet: withGender(req, concept.character_sheet),
+    supportingCast: concept.supporting_cast,
+    coverScene: concept.cover_scene,
+    dedicationEs: concept.dedication_es,
+    dedicationEn: concept.dedication_en,
+    pages: [],
+    outline: concept.plot_outline,
   };
-  return { book, cost };
+  return { book, cost: storyCost(response.model, response.usage) };
+}
+
+/** Segunda parte: escribe las páginas de un libro ya planeado, siguiendo su plan. */
+export async function writePages(
+  req: StoryRequest,
+  book: Book,
+): Promise<{ pages: BookPage[]; cost: StoryCost }> {
+  const total = pageCountForAge(req.ageRange);
+  if (!process.env["ANTHROPIC_API_KEY"] || book.mock) {
+    return {
+      pages: mockStory(req).pages,
+      cost: { model: "demo", inputTokens: 0, outputTokens: 0, usd: 0 },
+    };
+  }
+
+  const plan = [
+    `The book is already planned and its cover is already illustrated, so keep all of this exactly as it is:`,
+    `Title (Spanish): ${book.titleEs}`,
+    `Title (English): ${book.titleEn}`,
+    `Hero (character_sheet): ${book.characterSheet}`,
+    `Recurring characters (supporting_cast): ${book.supportingCast || "none"}`,
+    `Cover: ${book.coverScene}`,
+    `Plot outline: ${book.outline || "not available, so invent a plot that fits the title and the cover"}`,
+    ``,
+    `Now write the pages. Write exactly ${total} pages: the "pages" array must have ${total} items, no fewer. Count them before answering.`,
+  ].join("\n");
+
+  const client = new Anthropic();
+  const response = await client.beta.messages.parse({
+    model: storyModel(),
+    max_tokens: 16000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "low", format: zodOutputFormat(PagesSchema) },
+    system: SYSTEM_PROMPT,
+    messages: [{ role: "user", content: `${describeRequest(req)}\n\n${plan}` }],
+  });
+
+  if (response.stop_reason === "refusal") {
+    throw new Error("story_refused");
+  }
+  const pages = response.parsed_output?.pages ?? [];
+  if (pages.length < 1) {
+    throw new Error("story_incomplete");
+  }
+  return {
+    pages: pages.map((p) => ({ textEs: p.text_es, textEn: p.text_en, scene: p.scene })),
+    cost: storyCost(response.model, response.usage),
+  };
 }
 
 /** Cuento de demostración para probar el flujo sin claves de IA. */

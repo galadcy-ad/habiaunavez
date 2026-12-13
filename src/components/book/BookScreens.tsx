@@ -115,10 +115,10 @@ export function BuildingScreen({
     const timer = window.setInterval(() => setElapsed((s) => s + 1), 1000);
     return () => window.clearInterval(timer);
   }, []);
-  // La escritura no informa su avance real: la barra se acerca a 95% en unos 90 segundos.
+  // La escritura no informa su avance real: la barra se acerca a 95% en unos 15 segundos.
   const storyPct =
     status.phase === "story"
-      ? Math.min(95, 95 * (1 - Math.exp(-elapsed / 35)))
+      ? Math.min(95, 95 * (1 - Math.exp(-elapsed / 6)))
       : status.phase === "idle"
         ? 0
         : 100;
@@ -146,7 +146,7 @@ export function BuildingScreen({
         Creando el libro <span className="text-primary">de {displayName}</span>
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Estamos escribiendo una historia única. Puede tardar hasta 2 minutos, no cierres esta
+        Estamos creando una historia única y su portada. Tarda menos de un minuto, no cierres esta
         pantalla.
       </p>
       {!status.error && (
@@ -158,7 +158,7 @@ export function BuildingScreen({
       </div>
       {!status.error && <WaitingQuestions displayName={displayName} />}
       {status.error && <BuildError status={status} onRetry={onRetry} />}
-      {!committed && !status.error && elapsed >= 12 && (
+      {!committed && !status.error && elapsed >= 5 && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/45 px-5">
           <div className="animate-step-in w-full max-w-sm rounded-3xl bg-card p-6 text-center shadow-2xl">
             <p className="text-lg font-bold leading-snug text-foreground">

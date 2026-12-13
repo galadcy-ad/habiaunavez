@@ -15,14 +15,28 @@ import eyeVerdes from "@/assets/eye-verdes.webp";
 import eyeCastanos from "@/assets/eye-castanos.webp";
 import eyeAzules from "@/assets/eye-azules.webp";
 import eyeNegros from "@/assets/eye-negros.webp";
-import hairLiso from "@/assets/hair-liso.webp";
-import hairRizado from "@/assets/hair-rizado.webp";
-import hairCrespo from "@/assets/hair-crespo.webp";
+import hairNinoLiso from "@/assets/hair-nino-liso.webp";
+import hairNinoOndulado from "@/assets/hair-nino-ondulado.webp";
+import hairNinoRizado from "@/assets/hair-nino-rizado.webp";
+import hairNinoCrespo from "@/assets/hair-nino-crespo.webp";
+import hairNinaLiso from "@/assets/hair-nina-liso.webp";
+import hairNinaOndulado from "@/assets/hair-nina-ondulado.webp";
+import hairNinaRizado from "@/assets/hair-nina-rizado.webp";
+import hairNinaCrespo from "@/assets/hair-nina-crespo.webp";
 
-const HAIR_TYPE_IMAGES: Record<string, string> = {
-  liso: hairLiso,
-  rizado: hairRizado,
-  crespo: hairCrespo,
+const HAIR_TYPE_IMAGES: Record<"nino" | "nina", Record<string, string>> = {
+  nino: {
+    liso: hairNinoLiso,
+    ondulado: hairNinoOndulado,
+    rizado: hairNinoRizado,
+    crespo: hairNinoCrespo,
+  },
+  nina: {
+    liso: hairNinaLiso,
+    ondulado: hairNinaOndulado,
+    rizado: hairNinaRizado,
+    crespo: hairNinaCrespo,
+  },
 };
 
 const EYE_IMAGES: Record<string, string> = {
@@ -269,7 +283,7 @@ export function CharacterSteps({ screen, state, onUpdate, onNavigate }: Characte
         <p className="mt-2 text-center text-sm text-muted-foreground">
           Elige el tipo más parecido al de {displayName}.
         </p>
-        <div className="mt-6 grid w-full grid-cols-3 gap-2.5">
+        <div className="mt-6 grid w-full grid-cols-2 gap-2.5 sm:grid-cols-4">
           {HAIR_TYPE_OPTIONS.map((type) => (
             <button
               key={type.id}
@@ -281,7 +295,7 @@ export function CharacterSteps({ screen, state, onUpdate, onNavigate }: Characte
               className="group overflow-hidden rounded-2xl border-2 border-border/70 bg-card text-center shadow-xs transition-all hover:border-cta hover:-translate-y-0.5 cursor-pointer"
             >
               <img
-                src={HAIR_TYPE_IMAGES[type.id]}
+                src={HAIR_TYPE_IMAGES[state.gender === "nino" ? "nino" : "nina"][type.id]}
                 alt={`Cabello ${type.label}`}
                 className="aspect-[10/11] w-full object-cover transition-transform group-hover:scale-105"
               />

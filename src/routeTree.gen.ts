@@ -25,6 +25,7 @@ import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiImageRouteImport } from './routes/api/image'
 import { Route as ApiMyBookRouteImport } from './routes/api/my-book'
 import { Route as ApiStoryRouteImport } from './routes/api/story'
+import { Route as ApiStoryFinishRouteImport } from './routes/api/story-finish'
 import { Route as ApiAdminMetaRouteImport } from './routes/api/admin/meta'
 import { Route as ApiAdminOrdersRouteImport } from './routes/api/admin/orders'
 import { Route as ApiAdminSheetTestRouteImport } from './routes/api/admin/sheet-test'
@@ -110,6 +111,11 @@ const ApiStoryRoute = ApiStoryRouteImport.update({
   path: '/api/story',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiStoryFinishRoute = ApiStoryFinishRouteImport.update({
+  id: '/api/story-finish',
+  path: '/api/story-finish',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminMetaRoute = ApiAdminMetaRouteImport.update({
   id: '/api/admin/meta',
   path: '/api/admin/meta',
@@ -148,6 +154,7 @@ export interface FileRoutesByFullPath {
   '/api/image': typeof ApiImageRoute
   '/api/my-book': typeof ApiMyBookRoute
   '/api/story': typeof ApiStoryRoute
+  '/api/story-finish': typeof ApiStoryFinishRoute
   '/api/admin/meta': typeof ApiAdminMetaRoute
   '/api/admin/orders': typeof ApiAdminOrdersRoute
   '/api/admin/sheet-test': typeof ApiAdminSheetTestRoute
@@ -170,6 +177,7 @@ export interface FileRoutesByTo {
   '/api/image': typeof ApiImageRoute
   '/api/my-book': typeof ApiMyBookRoute
   '/api/story': typeof ApiStoryRoute
+  '/api/story-finish': typeof ApiStoryFinishRoute
   '/api/admin/meta': typeof ApiAdminMetaRoute
   '/api/admin/orders': typeof ApiAdminOrdersRoute
   '/api/admin/sheet-test': typeof ApiAdminSheetTestRoute
@@ -193,6 +201,7 @@ export interface FileRoutesById {
   '/api/image': typeof ApiImageRoute
   '/api/my-book': typeof ApiMyBookRoute
   '/api/story': typeof ApiStoryRoute
+  '/api/story-finish': typeof ApiStoryFinishRoute
   '/api/admin/meta': typeof ApiAdminMetaRoute
   '/api/admin/orders': typeof ApiAdminOrdersRoute
   '/api/admin/sheet-test': typeof ApiAdminSheetTestRoute
@@ -217,6 +226,7 @@ export interface FileRouteTypes {
     | '/api/image'
     | '/api/my-book'
     | '/api/story'
+    | '/api/story-finish'
     | '/api/admin/meta'
     | '/api/admin/orders'
     | '/api/admin/sheet-test'
@@ -239,6 +249,7 @@ export interface FileRouteTypes {
     | '/api/image'
     | '/api/my-book'
     | '/api/story'
+    | '/api/story-finish'
     | '/api/admin/meta'
     | '/api/admin/orders'
     | '/api/admin/sheet-test'
@@ -261,6 +272,7 @@ export interface FileRouteTypes {
     | '/api/image'
     | '/api/my-book'
     | '/api/story'
+    | '/api/story-finish'
     | '/api/admin/meta'
     | '/api/admin/orders'
     | '/api/admin/sheet-test'
@@ -284,6 +296,7 @@ export interface RootRouteChildren {
   ApiImageRoute: typeof ApiImageRoute
   ApiMyBookRoute: typeof ApiMyBookRoute
   ApiStoryRoute: typeof ApiStoryRoute
+  ApiStoryFinishRoute: typeof ApiStoryFinishRoute
   ApiAdminMetaRoute: typeof ApiAdminMetaRoute
   ApiAdminOrdersRoute: typeof ApiAdminOrdersRoute
   ApiAdminSheetTestRoute: typeof ApiAdminSheetTestRoute
@@ -404,6 +417,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiStoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/story-finish': {
+      id: '/api/story-finish'
+      path: '/api/story-finish'
+      fullPath: '/api/story-finish'
+      preLoaderRoute: typeof ApiStoryFinishRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/meta': {
       id: '/api/admin/meta'
       path: '/api/admin/meta'
@@ -452,6 +472,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiImageRoute: ApiImageRoute,
   ApiMyBookRoute: ApiMyBookRoute,
   ApiStoryRoute: ApiStoryRoute,
+  ApiStoryFinishRoute: ApiStoryFinishRoute,
   ApiAdminMetaRoute: ApiAdminMetaRoute,
   ApiAdminOrdersRoute: ApiAdminOrdersRoute,
   ApiAdminSheetTestRoute: ApiAdminSheetTestRoute,

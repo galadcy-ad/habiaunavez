@@ -237,13 +237,14 @@ export function StorySteps({ screen, state, onUpdate, onNavigate }: StoryStepsPr
   }
 
   if (screen === "step-10") {
-    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.email.trim());
-    const canFinish = validEmail && state.dedicationFrom.trim().length > 0;
+    const phoneDigits = state.phone.replace(/\D/g, "");
+    const validPhone = phoneDigits.length >= 7 && phoneDigits.length <= 15;
+    const canFinish = validPhone && state.dedicationFrom.trim().length > 0;
 
     function handleSubmit(e: React.FormEvent) {
       e.preventDefault();
-      if (!validEmail) {
-        setEmailError("Ingresa un correo electrónico válido para recibir tu libro.");
+      if (!validPhone) {
+        setEmailError("Escribe un número de WhatsApp válido.");
         return;
       }
       setEmailError("");
@@ -254,30 +255,32 @@ export function StorySteps({ screen, state, onUpdate, onNavigate }: StoryStepsPr
       <div className="animate-step-in flex flex-col items-center">
         <BrandHeader stepNumber={11} compact />
         <h1 className="mt-4 text-center text-2xl sm:text-3xl font-bold leading-snug text-foreground">
-          ¡Falta poco! ¿Dónde enviamos el libro{" "}
-          <span className="text-primary">de {displayName}?</span>
+          ¡Falta poco para ver el libro <span className="text-primary">de {displayName}!</span>
         </h1>
         <p className="mt-2 text-center text-sm text-muted-foreground">
-          Recibirás el enlace de descarga y tu libro terminado en este correo electrónico.
+          Déjanos tu WhatsApp para ayudarte con tu libro si lo necesitas.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 w-full space-y-4">
           <div>
             <label
-              htmlFor="parent-email"
+              htmlFor="parent-phone"
               className="block text-xs font-bold tracking-wider uppercase text-foreground"
             >
-              TU MEJOR CORREO ELECTRÓNICO
+              TU NÚMERO DE WHATSAPP
             </label>
             <input
-              id="parent-email"
-              type="email"
-              value={state.email}
+              id="parent-phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              value={state.phone}
               onChange={(e) => {
-                onUpdate({ email: e.target.value });
+                onUpdate({ phone: e.target.value });
                 if (emailError) setEmailError("");
               }}
-              placeholder="tucorreo@ejemplo.com"
+              placeholder="Ej: 099 123 4567"
+              maxLength={20}
               className="mt-2 w-full rounded-2xl border border-input bg-muted/45 px-4 py-3.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
             />
             {emailError && (

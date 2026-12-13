@@ -6,13 +6,15 @@ import { BrandHeader } from "@/components/funnel/BrandHeader";
 import {
   fetchOrderById,
   fetchOrdersByEmail,
+  finishStory,
   fullImageKeys,
   getBetaCode,
   generateImages,
   getSavedOrderId,
   getSavedOrderName,
 } from "@/lib/book-client";
-import { HOLD_HOURS, type OrderView } from "@/lib/book-types";
+import { BOOK_PAGES, HOLD_HOURS, type OrderView } from "@/lib/book-types";
+import { CHECKOUT_BONUSES } from "@/lib/funnel-data";
 import { orderPriceUsd } from "@/lib/checkout-config";
 import { trackPixel, trackPixelOnce } from "@/lib/pixel";
 import { WhatsAppButton } from "@/components/book/WhatsAppButton";
@@ -72,11 +74,17 @@ function MyBook() {
     setImages(imagesRef.current);
     setView({ kind: "building", order, failed: false });
     try {
-      await generateImages(order.orderId, fullImageKeys(order), imagesRef.current, (key, image) => {
+      // Antes del pago solo existe la portada: las páginas se escriben ahora.
+      let full = order;
+      if (full.book.pages.length === 0) {
+        full = await finishStory(order.orderId);
+        setView({ kind: "building", order: full, failed: false });
+      }
+      await generateImages(full.orderId, fullImageKeys(full), imagesRef.current, (key, image) => {
         imagesRef.current = { ...imagesRef.current, [key]: image };
         setImages(imagesRef.current);
       });
-      setView({ kind: "ready", order });
+      setView({ kind: "ready", order: full });
     } catch {
       setView({ kind: "building", order, failed: true });
     } finally {
@@ -139,6 +147,7 @@ function MyBook() {
           coloring={view.order.coloring}
           onStartNew={() => window.location.assign("/")}
         />
+        <BonusCard title={view.order.book.titleEs} />
       </Shell>
     );
   }
@@ -333,6 +342,35 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** Bonus de la compra: se descargan aquí o se piden por WhatsApp si aún no tienen enlace. */
+function BonusCard({ title }: { title: string }) {
+  const pending = CHECKOUT_BONUSES.some((bonus) => !bonus.url);
+  return (
+    <div className="mt-6 w-full rounded-2xl border-2 border-primary/35 bg-primary/10 p-5 text-left print:hidden">
+      <p className="text-base font-bold text-foreground">🎁 Tus bonus de regalo</p>
+      <ul className="mt-2 space-y-1.5 text-sm font-semibold text-foreground/90">
+        {CHECKOUT_BONUSES.map((bonus) => (
+          <li key={bonus.title}>
+            {bonus.url ? (
+              <a href={bonus.url} target="_blank" rel="noreferrer" className="underline">
+                {bonus.title}
+              </a>
+            ) : (
+              bonus.title
+            )}
+          </li>
+        ))}
+      </ul>
+      {pending && (
+        <WhatsAppButton
+          label="Recibir mis bonus por WhatsApp"
+          message={`Hola, compré el libro "${title}" y quiero recibir mis bonus`}
+        />
+      )}
+    </div>
+  );
+}
+
 function BuildingBook({
   order,
   done,
@@ -344,7 +382,8 @@ function BuildingBook({
   failed: boolean;
   onRetry: () => void;
 }) {
-  const total = fullImageKeys(order).length;
+  const writing = order.book.pages.length === 0;
+  const total = writing ? 1 + BOOK_PAGES * (order.coloring ? 2 : 1) : fullImageKeys(order).length;
   const pct = Math.round((done / total) * 100);
   return (
     <>
@@ -352,14 +391,16 @@ function BuildingBook({
         ¡Pago confirmado! Terminando tu libro
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Estamos ilustrando &ldquo;{order.book.titleEs}&rdquo;
+        {writing ? "Estamos escribiendo" : "Estamos ilustrando"} &ldquo;{order.book.titleEs}&rdquo;
         {order.coloring ? " y su versión para colorear" : ""}. Tarda unos minutos, no cierres esta
         página.
       </p>
       <div className="mt-6 w-full text-left">
         <div className="flex items-center justify-between text-sm font-semibold text-foreground">
           <span>
-            Ilustraciones listas: {done} de {total}
+            {writing && !failed
+              ? "Escribiendo las 15 páginas de la historia…"
+              : `Ilustraciones listas: ${done} de ${total}`}
           </span>
           <span className="text-primary">{pct}%</span>
         </div>

@@ -56,6 +56,8 @@ export interface FunnelState {
   personality: string;
   extraCharacters: ExtraCharacter[];
   email: string;
+  /** WhatsApp escrito en el quiz. */
+  phone: string;
   dedicationFrom: string;
   discountActivated: boolean;
   step11Extras: string[];
@@ -97,6 +99,7 @@ export const INITIAL_FUNNEL_STATE: FunnelState = {
   personality: "",
   extraCharacters: [],
   email: "",
+  phone: "",
   dedicationFrom: "",
   discountActivated: false,
   step11Extras: [],
@@ -141,8 +144,9 @@ export const HAIR_COLOR_OPTIONS = [
 
 export const HAIR_TYPE_OPTIONS = [
   { id: "liso", label: "Liso", desc: "Suave y recto" },
-  { id: "rizado", label: "Rizado", desc: "Ondas y rizos definidos" },
-  { id: "crespo", label: "Afro / Crespo", desc: "Volumen y textura natural" },
+  { id: "ondulado", label: "Ondulado", desc: "Ondas suaves" },
+  { id: "rizado", label: "Rizado", desc: "Rizos definidos" },
+  { id: "crespo", label: "Crespo", desc: "Volumen y textura natural" },
 ] as const;
 
 export const EYE_COLOR_OPTIONS = [
@@ -262,6 +266,16 @@ export const SOCIAL_GALLERY = [
   { image: kidBookTomas, caption: "Tomás" },
   { image: kidBookJose, caption: "José" },
   { image: kidBookSelena, caption: "Selena" },
+] as const;
+
+/**
+ * Bonus que se regalan con la compra. Con "url" se descargan desde el libro pagado;
+ * sin "url" el comprador los pide por WhatsApp.
+ */
+export const CHECKOUT_BONUSES = [
+  { title: "40 actividades para estimular y conectar con tu hijo", url: "" },
+  { title: "28 manualidades con papel y cinta", url: "" },
+  { title: "+100 experimentos científicos", url: "" },
 ] as const;
 
 export const FREE_BONUSES = [

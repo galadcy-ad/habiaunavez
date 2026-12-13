@@ -99,6 +99,7 @@ export function getSavedOrderId(): string {
 export async function createOrder(state: FunnelState): Promise<OrderView> {
   const body: CreateOrderRequest = {
     email: state.email,
+    phone: state.phone,
     extras: state.step11Extras,
     story: toStoryRequest(state),
   };
@@ -106,6 +107,23 @@ export async function createOrder(state: FunnelState): Promise<OrderView> {
   window.localStorage.setItem(ORDER_ID_KEY, order.orderId);
   window.localStorage.setItem(ORDER_NAME_KEY, state.childName.trim());
   return order;
+}
+
+/** Pide escribir las páginas de un libro pagado; reintenta si aún no terminan. */
+export async function finishStory(orderId: string): Promise<OrderView> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await postJson<OrderView>("/api/story-finish", { orderId });
+    } catch (error) {
+      if (
+        error instanceof BetaCodeRequiredError ||
+        error instanceof PaymentRequiredError ||
+        attempt >= 2
+      )
+        throw error;
+      await new Promise((resolve) => setTimeout(resolve, 4000));
+    }
+  }
 }
 
 export async function fetchOrderById(orderId: string): Promise<OrderView | null> {
