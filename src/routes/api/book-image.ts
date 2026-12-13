@@ -83,7 +83,7 @@ function failureReason(error: unknown): string {
   const api = /image_api_(\d+): ([\s\S]*)/.exec(message);
   if (api) {
     const status = /"status":\s*"([A-Z_]+)"/.exec(api[2] ?? "")?.[1] ?? "";
-    const text = /"message":\s*"([^"]{0,160})/.exec(api[2] ?? "")?.[1] ?? "";
+    const text = /"message":\s*"([^"]{0,400})/.exec(api[2] ?? "")?.[1] ?? "";
     return `ia-${api[1]} ${status} ${text}`.trim();
   }
   if (/image_missing/.test(message)) return "ia-sin-imagen";
