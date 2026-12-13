@@ -53,6 +53,12 @@ function findImage(node: unknown): { mimeType: string; data: string } | null {
     if (obj["type"] === "image" && typeof data === "string" && data.length > 100) {
       found = { mimeType: typeof mimeType === "string" ? mimeType : "image/jpeg", data };
     }
+    // Formato de Vertex AI: { inlineData: { mimeType, data } }
+    const inline = obj["inlineData"] as Record<string, unknown> | undefined;
+    if (inline && typeof inline["data"] === "string" && inline["data"].length > 100) {
+      const type = inline["mimeType"];
+      found = { mimeType: typeof type === "string" ? type : "image/png", data: inline["data"] };
+    }
     Object.values(obj).forEach(visit);
   };
   visit(node);
@@ -62,7 +68,58 @@ function findImage(node: unknown): { mimeType: string; data: string } | null {
 const RETRY_STATUS = new Set([429, 500, 502, 503, 504]);
 const RETRY_WAITS_MS = [3000, 8000, 15000];
 
+/** true si las imágenes salen por Vertex AI (créditos de Google Cloud) en vez de AI Studio. */
+export function usesVertex(): boolean {
+  return Boolean(process.env["VERTEX_API_KEY"]);
+}
+
+function aspectRatio(req: ImageRequest): string {
+  return req.kind === "cover" ? "3:4" : req.kind === "asset" ? "1:1" : "4:3";
+}
+
+/** Llama a Gemini por Vertex AI con una clave de API (sirve para usar los créditos de Google Cloud). */
+async function generateWithVertex(req: ImageRequest, apiKey: string): Promise<ImageResponse> {
+  const model =
+    process.env["VERTEX_IMAGE_MODEL"] ||
+    process.env["GEMINI_IMAGE_MODEL"] ||
+    "gemini-nano-banana-2.1";
+  const parts: Array<Record<string, unknown>> = [{ text: buildPrompt(req) }];
+  const reference = req.reference ? parseDataUrl(req.reference) : null;
+  if (reference) parts.push({ inlineData: { mimeType: reference.mimeType, data: reference.data } });
+  const body = JSON.stringify({
+    contents: [{ role: "user", parts }],
+    generationConfig: {
+      responseModalities: ["IMAGE"],
+      imageConfig: { aspectRatio: aspectRatio(req), imageSize: "1K" },
+    },
+  });
+  const url = `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  let response: Response | null = null;
+  let detail = "";
+  for (let attempt = 0; attempt <= RETRY_WAITS_MS.length; attempt++) {
+    response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+    });
+    if (response.ok) break;
+    detail = (await response.text()).slice(0, 500);
+    const wait = RETRY_WAITS_MS[attempt];
+    if (!RETRY_STATUS.has(response.status) || wait === undefined) break;
+    await new Promise((resolve) => setTimeout(resolve, wait));
+  }
+  if (!response?.ok) {
+    throw new Error(`image_api_${response?.status ?? 0}: ${detail}`);
+  }
+  const image = findImage(await response.json());
+  if (!image) throw new Error("image_missing");
+  return { image: `data:${image.mimeType};base64,${image.data}` };
+}
+
 export async function generateImage(req: ImageRequest): Promise<ImageResponse> {
+  const vertexKey = process.env["VERTEX_API_KEY"];
+  if (vertexKey) return generateWithVertex(req, vertexKey);
   const apiKey = process.env["GEMINI_API_KEY"];
   if (!apiKey) return { image: mockImage(req), mock: true };
 
@@ -78,7 +135,7 @@ export async function generateImage(req: ImageRequest): Promise<ImageResponse> {
     response_format: {
       type: "image",
       mime_type: "image/jpeg",
-      aspect_ratio: req.kind === "cover" ? "3:4" : req.kind === "asset" ? "1:1" : "4:3",
+      aspect_ratio: aspectRatio(req),
       image_size: "1K",
     },
   });

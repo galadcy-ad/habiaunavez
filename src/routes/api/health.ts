@@ -11,6 +11,7 @@ export const Route = createFileRoute("/api/health")({
           blob: Boolean(process.env["BLOB_READ_WRITE_TOKEN"]),
           anthropic: Boolean(process.env["ANTHROPIC_API_KEY"]),
           gemini: Boolean(process.env["GEMINI_API_KEY"]),
+          vertex: Boolean(process.env["VERTEX_API_KEY"]),
           hottok: Boolean(process.env["HOTMART_HOTTOK"]),
           betaCode: Boolean(process.env["BETA_ACCESS_CODE"]),
           sheets: Boolean(process.env["SHEETS_WEBHOOK_URL"]),

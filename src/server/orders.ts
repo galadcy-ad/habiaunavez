@@ -56,7 +56,7 @@ export interface OrderCosts {
 
 /** Costo de IA de un pedido: el cuento (real, por tokens) y las imágenes creadas (estimado). */
 export function orderCosts(order: Order, imageCount: number): OrderCosts {
-  const real = process.env["GEMINI_API_KEY"] ? imageCount : 0;
+  const real = process.env["GEMINI_API_KEY"] || process.env["VERTEX_API_KEY"] ? imageCount : 0;
   return {
     claudeUsd: order.storyCost?.usd ?? 0,
     geminiUsd: Math.round(real * imageCostUsd() * 1000) / 1000,
