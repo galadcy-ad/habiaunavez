@@ -59,9 +59,9 @@ export interface ImageResponse {
 }
 
 /** Cuántas páginas se muestran gratis antes de la compra. */
-export const PREVIEW_PAGES = 2;
+export const PREVIEW_PAGES = 0;
 /** De esas páginas de muestra, cuántas se ilustran antes del pago (más la portada). */
-export const PREVIEW_ART_PAGES = 1;
+export const PREVIEW_ART_PAGES = 0;
 /** Todas las historias tienen el mismo número de páginas. */
 export const BOOK_PAGES = 15;
 /** Horas que un libro sin pagar queda reservado. */

@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import { pageCountForAge, PREVIEW_PAGES, type Book, type StoryRequest } from "@/lib/book-types";
+import { pageCountForAge, type Book, type StoryRequest } from "@/lib/book-types";
 
 const StorySchema = z.object({
   title_es: z.string(),
@@ -91,7 +91,7 @@ Story craft:
 - Follow the tone the parent chose. Only include a comic sidekick, a villain or magic when it suits that tone and this particular story.
 - Be genuinely funny and surprising where the tone allows it. Favor specific, concrete, slightly odd details over generic ones.
 - Write for reading aloud: rhythm matters, and each page should end in a way that makes the listener want the page turned.
-- The first ${PREVIEW_PAGES} pages are shown as a free preview before purchase. They must hook hard: open in the middle of something intriguing, and end page ${PREVIEW_PAGES} on an irresistible open question or cliffhanger, so the reader has to know what happens next. Do not resolve anything important in those pages.
+- Before purchase the buyer only sees the cover and title, so the title must spark curiosity. The first pages must still hook hard: open in the middle of something intriguing so the reader has to know what happens next.
 - The Spanish should be neutral Latin American Spanish that sounds natural, and the English should be a natural retelling of the same page, not a word-for-word translation.
 - Everything must be safe and kind for young children: no real danger shown graphically, nothing frightening that is left unresolved, no brands, no existing characters from films, books or games.
 
@@ -200,7 +200,7 @@ export async function generateStory(req: StoryRequest): Promise<{ book: Book; co
     throw new Error("story_refused");
   }
   const story = response.parsed_output;
-  if (!story || story.pages.length < PREVIEW_PAGES + 1) {
+  if (!story || story.pages.length < 1) {
     throw new Error("story_incomplete");
   }
 

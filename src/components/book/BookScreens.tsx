@@ -153,7 +153,7 @@ export function BuildingScreen({
       )}
       <div className="mt-7 w-full space-y-5 text-left">
         <ProgressBar label="Escribiendo la aventura" pct={storyPct} />
-        <ProgressBar label="Ilustrando la portada y la primera página" pct={artPct} />
+        <ProgressBar label="Ilustrando la portada" pct={artPct} />
       </div>
       {!status.error && <WaitingQuestions displayName={displayName} />}
       {status.error && <BuildError status={status} onRetry={onRetry} />}
@@ -161,7 +161,7 @@ export function BuildingScreen({
   );
 }
 
-/** Vista previa gratuita: portada y primeras páginas, con el botón de compra. */
+/** Vista previa gratuita: solo la portada real, con el botón de compra. */
 export function PreviewScreen({
   state,
   order,
@@ -186,10 +186,10 @@ export function PreviewScreen({
     <div className="animate-step-in flex flex-col items-center text-center">
       <BrandHeader compact />
       <h1 className="mt-4 text-2xl font-bold leading-snug text-foreground sm:text-3xl">
-        Así empieza el libro <span className="text-primary">de {displayName}</span>
+        Esta es la portada del libro <span className="text-primary">de {displayName}</span>
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Lee las primeras páginas. El resto de la historia te espera al final.
+        Su historia de 15 páginas ya está escrita. Desbloquéala para leerla completa.
       </p>
       {order.book.mock && (
         <p className="mt-3 w-full rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-foreground">
