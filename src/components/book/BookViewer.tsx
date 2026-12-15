@@ -67,11 +67,11 @@ export function BookViewer({
           alt={`Portada: ${book.titleEs}`}
           ratio="aspect-[3/4]"
         />
-        <div className="absolute inset-x-0 top-0 bg-gradient-to-b from-foreground/75 via-foreground/35 to-transparent px-5 pt-6 pb-16 text-center text-scrim-text">
-          <h2 className="text-3xl font-bold leading-tight drop-shadow-md">{book.titleEs}</h2>
-          <p className="mt-1.5 text-sm font-semibold italic text-scrim-text/90 drop-shadow">
-            {book.titleEn}
-          </p>
+        <div className="cover-scrim absolute inset-x-0 top-0 px-5 pt-6 pb-16 text-center">
+          <h2 className="cover-title text-3xl font-bold leading-tight sm:text-4xl">
+            {book.titleEs}
+          </h2>
+          <p className="cover-subtitle mt-1.5 text-sm font-semibold italic">{book.titleEn}</p>
         </div>
       </article>
 

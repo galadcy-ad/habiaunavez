@@ -307,6 +307,37 @@
   animation-play-state: paused;
 }
 
+/* Título de la portada: amarillo vivo con borde oscuro, se lee igual en pantalla y en el PDF. */
+.cover-scrim {
+  background: linear-gradient(
+    to bottom,
+    rgb(20 30 60 / 0.82) 0%,
+    rgb(20 30 60 / 0.45) 60%,
+    rgb(20 30 60 / 0) 100%
+  );
+}
+.cover-title {
+  color: #ffd84a;
+  text-shadow:
+    -2px -2px 0 #1b2550,
+    2px -2px 0 #1b2550,
+    -2px 2px 0 #1b2550,
+    2px 2px 0 #1b2550,
+    0 -2px 0 #1b2550,
+    0 2px 0 #1b2550,
+    -2px 0 0 #1b2550,
+    2px 0 0 #1b2550,
+    0 5px 0 #1b2550;
+}
+.cover-subtitle {
+  color: #ffffff;
+  text-shadow:
+    -1px -1px 0 #1b2550,
+    1px -1px 0 #1b2550,
+    -1px 1px 0 #1b2550,
+    1px 1px 0 #1b2550;
+}
+
 /* Sin márgenes de hoja, el navegador no imprime su encabezado (título y fecha) ni la URL. */
 @page {
   margin: 0;
@@ -329,7 +360,8 @@
     break-inside: avoid;
     box-shadow: none !important;
   }
-  .book img {
+  .book,
+  .book * {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
