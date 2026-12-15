@@ -146,7 +146,7 @@ export function BuildingScreen({
         Creando el libro <span className="text-primary">de {displayName}</span>
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Estamos creando una historia única y su portada. Tarda menos de un minuto, no cierres esta
+        Estamos creando una historia única. Tarda menos de un minuto, no cierres esta
         pantalla.
       </p>
       {!status.error && (
@@ -154,7 +154,7 @@ export function BuildingScreen({
       )}
       <div className="mt-7 w-full space-y-5 text-left">
         <ProgressBar label="Escribiendo la aventura" pct={storyPct} />
-        <ProgressBar label="Ilustrando la portada" pct={artPct} />
+        {status.artTotal > 0 && <ProgressBar label="Ilustrando la portada" pct={artPct} />}
       </div>
       {!status.error && <WaitingQuestions displayName={displayName} />}
       {status.error && <BuildError status={status} onRetry={onRetry} />}

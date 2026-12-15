@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Gift, Lock } from "lucide-react";
+import { Gift, Lock, Sparkles } from "lucide-react";
 import { WhatsAppFloat } from "@/components/book/WhatsAppFloat";
 import { BrandHeader } from "@/components/funnel/BrandHeader";
 import { LegalFooter } from "@/components/legal/LegalPage";
 import {
-  COVER_KEY,
   fetchOrderById,
   getBetaCode,
   getSavedOrderId,
@@ -19,6 +18,7 @@ import {
   CHECKOUT_BONUSES,
   formatUsd,
   PRICING,
+  SOCIAL_GALLERY,
 } from "@/lib/funnel-data";
 import { trackPixelOnce } from "@/lib/pixel";
 
@@ -54,6 +54,54 @@ function loadWidget(): Promise<CheckoutElements> {
     script.onerror = () => reject(new Error("widget"));
     document.head.appendChild(script);
   });
+}
+
+/** Separa el título en el nombre del niño (grande) y el resto de la aventura (pequeño). */
+function splitTitle(title: string, name: string): { lead: string; rest: string } {
+  const clean = title.trim();
+  const child = name.trim();
+  if (child && clean.toLowerCase().startsWith(child.toLowerCase()))
+    return { lead: clean.slice(0, child.length), rest: clean.slice(child.length).trim() };
+  const cut = clean.indexOf(" y ");
+  return cut > 0
+    ? { lead: clean.slice(0, cut), rest: clean.slice(cut + 1) }
+    : { lead: clean, rest: "" };
+}
+
+/** Portada básica del checkout: nombre del niño y título del libro, sin ilustración. */
+function BasicCover({ title, name }: { title: string; name: string }) {
+  const { lead, rest } = splitTitle(title, name);
+  return (
+    <div
+      className="basic-cover mt-4 flex aspect-[3/4] w-52 flex-col items-center justify-center rounded-r-2xl rounded-l-md px-5 text-center shadow-xl sm:w-60"
+      role="img"
+      aria-label={`Portada del libro: ${title}`}
+    >
+      <Sparkles className="h-7 w-7 text-cta" />
+      <p className="mt-3 text-3xl font-bold leading-tight text-primary">{lead}</p>
+      {rest && (
+        <p className="mt-2 text-xs font-bold uppercase leading-snug tracking-widest text-primary/80">
+          {rest}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Niños con su cuento (imágenes ilustrativas), igual que en la pantalla previa al quiz. */
+function KidsStrip() {
+  return (
+    <div className="mt-4 grid w-full grid-cols-3 gap-2">
+      {SOCIAL_GALLERY.slice(0, 3).map((item) => (
+        <figure key={item.caption}>
+          <div className="aspect-[5/6] overflow-hidden rounded-2xl border border-border/60 shadow-sm">
+            <img src={item.image} alt="Niño feliz con su cuento" className="h-full w-full object-cover" />
+          </div>
+          <figcaption className="mt-1 text-[11px] text-muted-foreground">Ilustrativa</figcaption>
+        </figure>
+      ))}
+    </div>
+  );
 }
 
 /** Página de pago propia: portada del libro arriba y el formulario de Hotmart debajo. */
@@ -124,7 +172,6 @@ function Payment() {
   }, [order]);
 
   const displayName = name || "tu pequeño";
-  const cover = order?.images[COVER_KEY];
   const directUrl = order ? buildCheckoutUrl(order.orderId, order.email, order.extras) : "";
 
   return (
@@ -149,16 +196,7 @@ function Payment() {
           <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             ¡El libro de {displayName} está listo!
           </p>
-          <h1 className="mt-1 text-xl font-bold leading-snug text-foreground sm:text-2xl">
-            {order.book.titleEs}
-          </h1>
-          {cover && (
-            <img
-              src={cover}
-              alt={`Portada del libro de ${displayName}`}
-              className="mt-4 w-64 rounded-2xl border-4 border-card object-cover shadow-xl sm:w-72"
-            />
-          )}
+          <BasicCover title={order.book.titleEs} name={name} />
           <div className="mt-4 w-full rounded-2xl border-2 border-dashed border-primary/45 bg-primary/10 p-4 text-left">
             <p className="text-center text-sm font-bold text-foreground">
               Está listo el libro personalizado para {displayName} y, adicional, ganaste estos
@@ -198,6 +236,8 @@ function Payment() {
               Completa tus datos para hacer feliz a {displayName} con su librito.
             </p>
           </div>
+
+          <KidsStrip />
 
           {!widgetFailed && !widgetReady && (
             <p className="mt-4 text-sm text-muted-foreground">Cargando el pago seguro...</p>

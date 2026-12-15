@@ -1,5 +1,6 @@
 import {
   PREVIEW_ART_PAGES,
+  PREVIEW_COVER,
   type OrderSummary,
   type CreateOrderRequest,
   type ImageRequest,
@@ -168,7 +169,8 @@ export { COLORING_EXTRA_ID };
 
 /** Portada y páginas de muestra, en el orden en que deben ilustrarse. */
 export function previewImageKeys(): string[] {
-  return [COVER_KEY, ...Array.from({ length: PREVIEW_ART_PAGES }, (_, i) => String(i))];
+  const pages = Array.from({ length: PREVIEW_ART_PAGES }, (_, i) => String(i));
+  return PREVIEW_COVER ? [COVER_KEY, ...pages] : pages;
 }
 
 /** Todas las imágenes de un libro pagado: portada, páginas y luego las de colorear. */

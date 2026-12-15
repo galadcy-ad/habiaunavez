@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import {
   HOLD_HOURS,
   PREVIEW_ART_PAGES,
+  PREVIEW_COVER,
   PREVIEW_PAGES,
   type Book,
   type OrderSummary,
@@ -252,7 +253,7 @@ export function canAccessImage(order: Order, key: string, beta: boolean): boolea
   const access = entitlement(order, beta);
   // Reserva vencida y sin pagar: no se muestran ni se generan imágenes.
   if (!access.paid && new Date(holdExpiry(order)).getTime() < Date.now()) return false;
-  if (key === "cover") return true;
+  if (key === "cover") return PREVIEW_COVER || access.paid;
   if (/^\d+$/.test(key)) {
     const index = Number(key);
     return index < order.book.pages.length && (index < PREVIEW_ART_PAGES || access.paid);
