@@ -307,8 +307,16 @@
   animation-play-state: paused;
 }
 
+/* Sin márgenes de hoja, el navegador no imprime su encabezado (título y fecha) ni la URL. */
+@page {
+  margin: 0;
+}
+
 /* Libro: al imprimir o guardar como PDF, una hoja por página del cuento. */
 @media print {
+  .book-page {
+    margin: 10mm !important;
+  }
   .no-print {
     display: none !important;
   }
