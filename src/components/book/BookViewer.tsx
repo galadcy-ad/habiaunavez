@@ -1,5 +1,6 @@
 import { Lock } from "lucide-react";
 import type { Book } from "@/lib/book-types";
+import { coverTitle } from "@/lib/book-title";
 import { COVER_KEY, coloringKey } from "@/lib/book-client";
 
 interface BookViewerProps {
@@ -57,6 +58,7 @@ export function BookViewer({
   paintingPages,
 }: BookViewerProps) {
   const shown = book.pages.slice(0, visiblePages);
+  const cover = coverTitle(book.titleEs);
   const lockedCount = book.pages.length - shown.length;
 
   return (
@@ -69,9 +71,14 @@ export function BookViewer({
         />
         <div className="cover-scrim absolute inset-x-0 top-0 px-5 pt-6 pb-16 text-center">
           <h2 className="cover-title text-3xl font-bold leading-tight sm:text-4xl">
-            {book.titleEs}
+            {cover.title}
           </h2>
-          <p className="cover-subtitle mt-1.5 text-sm font-semibold italic">{book.titleEn}</p>
+          {cover.subtitle && (
+            <p className="cover-subtitle mt-1.5 text-base font-bold leading-snug">
+              {cover.subtitle}
+            </p>
+          )}
+          <p className="cover-subtitle mt-1 text-xs font-semibold italic">{book.titleEn}</p>
         </div>
       </article>
 

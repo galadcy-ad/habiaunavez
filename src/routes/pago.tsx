@@ -4,13 +4,9 @@ import { Gift, Lock, Sparkles } from "lucide-react";
 import { WhatsAppFloat } from "@/components/book/WhatsAppFloat";
 import { BrandHeader } from "@/components/funnel/BrandHeader";
 import { LegalFooter } from "@/components/legal/LegalPage";
-import {
-  fetchOrderById,
-  getBetaCode,
-  getSavedOrderId,
-  getSavedOrderName,
-} from "@/lib/book-client";
+import { fetchOrderById, getBetaCode, getSavedOrderId, getSavedOrderName } from "@/lib/book-client";
 import type { OrderView } from "@/lib/book-types";
+import { coverTitle } from "@/lib/book-title";
 import { buildCheckoutUrl, HOTMART_OFFERS, offerKey } from "@/lib/checkout-config";
 import {
   bonusTitle,
@@ -56,34 +52,20 @@ function loadWidget(): Promise<CheckoutElements> {
   });
 }
 
-/** Separa el título en el nombre del niño (grande) y el resto de la aventura (pequeño). */
-function splitTitle(title: string, name: string): { lead: string; rest: string } {
-  const clean = title.trim();
-  const child = name.trim();
-  if (child && clean.toLowerCase().startsWith(child.toLowerCase()))
-    return { lead: clean.slice(0, child.length), rest: clean.slice(child.length).trim() };
-  const cut = clean.indexOf(" y ");
-  return cut > 0
-    ? { lead: clean.slice(0, cut), rest: clean.slice(cut + 1) }
-    : { lead: clean, rest: "" };
-}
-
-/** Portada básica del checkout: nombre del niño y título del libro, sin ilustración. */
-function BasicCover({ title, name }: { title: string; name: string }) {
-  const { lead, rest } = splitTitle(title, name);
+/** Portada básica del checkout: "{Nombre} y su gran aventura", sin ilustración. */
+function BasicCover({ title }: { title: string }) {
+  const { name } = coverTitle(title);
   return (
     <div
       className="basic-cover mt-4 flex aspect-[3/4] w-52 flex-col items-center justify-center rounded-r-2xl rounded-l-md px-5 text-center shadow-xl sm:w-60"
       role="img"
-      aria-label={`Portada del libro: ${title}`}
+      aria-label={`Portada del libro: ${name} y su gran aventura`}
     >
       <Sparkles className="h-7 w-7 text-cta" />
-      <p className="mt-3 text-3xl font-bold leading-tight text-primary">{lead}</p>
-      {rest && (
-        <p className="mt-2 text-xs font-bold uppercase leading-snug tracking-widest text-primary/80">
-          {rest}
-        </p>
-      )}
+      <p className="mt-3 text-3xl font-bold leading-tight text-primary">{name}</p>
+      <p className="mt-2 text-xs font-bold uppercase leading-snug tracking-widest text-primary/80">
+        y su gran aventura
+      </p>
     </div>
   );
 }
@@ -95,7 +77,11 @@ function KidsStrip() {
       {SOCIAL_GALLERY.slice(0, 3).map((item) => (
         <figure key={item.caption}>
           <div className="aspect-[5/6] overflow-hidden rounded-2xl border border-border/60 shadow-sm">
-            <img src={item.image} alt="Niño feliz con su cuento" className="h-full w-full object-cover" />
+            <img
+              src={item.image}
+              alt="Niño feliz con su cuento"
+              className="h-full w-full object-cover"
+            />
           </div>
           <figcaption className="mt-1 text-[11px] text-muted-foreground">Ilustrativa</figcaption>
         </figure>
@@ -111,12 +97,10 @@ function Payment() {
   const [missing, setMissing] = useState(false);
   const [widgetFailed, setWidgetFailed] = useState(false);
   const [widgetReady, setWidgetReady] = useState(false);
-  const [testMode, setTestMode] = useState(false);
   const formRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setName(getSavedOrderName());
-    setTestMode(Boolean(getBetaCode()));
     const id = new URLSearchParams(window.location.search).get("pedido") || getSavedOrderId();
     if (!id) return setMissing(true);
     fetchOrderById(id)
@@ -196,7 +180,7 @@ function Payment() {
           <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             ¡El libro de {displayName} está listo!
           </p>
-          <BasicCover title={order.book.titleEs} name={name} />
+          <BasicCover title={order.book.titleEs} />
           <div className="mt-4 w-full rounded-2xl border-2 border-dashed border-primary/45 bg-primary/10 p-4 text-left">
             <p className="text-center text-sm font-bold text-foreground">
               Está listo el libro personalizado para {displayName} y, adicional, ganaste estos
@@ -257,14 +241,6 @@ function Payment() {
             <Lock className="h-3.5 w-3.5 text-cta" /> Pago seguro con Hotmart. Al confirmar tu pago,
             tu libro se termina de crear y lo podrás descargar en PDF.
           </p>
-          {testMode && (
-            <a
-              href="/mi-libro?estado=aprobado"
-              className="mt-3 text-xs font-semibold text-muted-foreground underline"
-            >
-              Modo de pruebas: abrir el libro sin pagar
-            </a>
-          )}
           {!widgetFailed && (
             <a href={directUrl} className="mt-3 text-xs text-muted-foreground underline">
               ¿No ves el formulario de pago? Ábrelo aquí
