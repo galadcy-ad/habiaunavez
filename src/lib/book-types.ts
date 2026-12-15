@@ -116,6 +116,8 @@ export interface OrderSummary {
   /** Hasta cuándo queda reservado un pedido sin pagar (ISO). */
   expiresAt: string;
   phone: string;
+  /** Lo que la persona escribió sobre el niño en el quiz. */
+  personality: string;
   /** Costo del cuento (Claude) y de las imágenes (Gemini, estimado) en USD. */
   costClaudeUsd: number;
   costGeminiUsd: number;

@@ -403,6 +403,7 @@ export async function listOrders(limit = 300): Promise<OrderSummary[]> {
       transaction: order.transaction ?? "",
       expiresAt: holdExpiry(order),
       phone: order.phone || order.buyerPhone || "",
+      personality: order.request.personality ?? "",
       costClaudeUsd: costs.claudeUsd,
       costGeminiUsd: costs.geminiUsd,
     };

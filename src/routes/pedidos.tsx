@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, BookOpen, RefreshCw } from "lucide-react";
+import { ArrowLeft, BookOpen, MessageCircle, RefreshCw } from "lucide-react";
 import { BookViewer } from "@/components/book/BookViewer";
 import { BrandHeader } from "@/components/funnel/BrandHeader";
 import {
@@ -13,6 +13,7 @@ import {
 } from "@/lib/book-client";
 import type { OrderSummary, OrderView } from "@/lib/book-types";
 import { orderPriceUsd } from "@/lib/checkout-config";
+import { recoveryLink, whatsappNumber } from "@/lib/recovery";
 
 export const Route = createFileRoute("/pedidos")({
   head: () => ({
@@ -259,6 +260,24 @@ function Orders() {
                       ? `Pagado $${orderPriceUsd(order.paidExtras).toFixed(2)}`
                       : "Sin pagar"}
                   </span>
+                  {!order.paid && order.phone && (
+                    <a
+                      href={recoveryLink(order)}
+                      target="_blank"
+                      rel="noreferrer"
+                      title={
+                        whatsappNumber(order.phone)
+                          ? "Abre WhatsApp con el mensaje listo"
+                          : "El número no tiene código de país: elige el contacto en WhatsApp"
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-cta px-3.5 py-2 text-sm font-semibold text-cta-foreground"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                      {whatsappNumber(order.phone)
+                        ? "Recuperar por WhatsApp"
+                        : "Recuperar (sin código de país)"}
+                    </a>
+                  )}
                   <button
                     type="button"
                     onClick={() => void openBook(order.orderId, order.paid)}
