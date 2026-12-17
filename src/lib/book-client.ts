@@ -9,7 +9,7 @@ import {
   type StoryRequest,
 } from "./book-types";
 import { COLORING_EXTRA_ID } from "./checkout-config";
-import type { FunnelState } from "./funnel-data";
+import { QUIZ_EXTRAS_ENABLED, type FunnelState } from "./funnel-data";
 
 const BETA_CODE_KEY = "habia_una_vez_beta_code";
 
@@ -78,7 +78,10 @@ export function toStoryRequest(state: FunnelState): StoryRequest {
     theme: state.theme,
     personality: state.personality,
     dedicationFrom: state.dedicationFrom,
-    extraCharacters: state.step11Extras.includes("extras-chars") ? state.extraCharacters : [],
+    extraCharacters:
+      QUIZ_EXTRAS_ENABLED && state.step11Extras.includes("extras-chars")
+        ? state.extraCharacters
+        : [],
   };
 }
 
@@ -101,7 +104,7 @@ export async function createOrder(state: FunnelState): Promise<OrderView> {
   const body: CreateOrderRequest = {
     email: state.email,
     phone: state.phone,
-    extras: state.step11Extras,
+    extras: QUIZ_EXTRAS_ENABLED ? state.step11Extras : [],
     story: toStoryRequest(state),
   };
   const order = await postJson<OrderView>("/api/story", body);

@@ -222,6 +222,14 @@ export const THEME_OPTIONS = [
  */
 export const SHOW_SOCIAL_PROOF = true;
 
+/**
+ * Los extras ya no se eligen en el quiz: todos llegan al pago con el precio del libro
+ * y la versión para colorear se ofrece ahí como casilla opcional.
+ */
+export const QUIZ_EXTRAS_ENABLED = false;
+/** Extra que se ofrece como casilla opcional en la página de pago. */
+export const CHECKOUT_EXTRA_ID = "colorir";
+
 export const STEP11_EXTRAS = [
   {
     id: "colorir",

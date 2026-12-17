@@ -146,7 +146,7 @@ export function BuildingScreen({
         Creando el libro <span className="text-primary">de {displayName}</span>
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Estamos creando una historia única. Tarda menos de un minuto, no cierres esta
+        Estamos creando una historia única y su portada. Tarda menos de un minuto, no cierres esta
         pantalla.
       </p>
       {!status.error && (

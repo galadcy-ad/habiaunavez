@@ -3,7 +3,9 @@ import type { OrderSummary } from "./book-types";
 const SITE = "https://habiaunavez.myri3.com";
 
 /** Mensaje de recuperación para quien creó su libro y no pagó, con sus propias palabras. */
-export function recoveryMessage(order: OrderSummary): string {
+export function recoveryMessage(
+  order: Pick<OrderSummary, "orderId" | "childName" | "title" | "personality">,
+): string {
   const name = order.childName.trim() || "tu peque";
   const words = order.personality.replace(/\s+/g, " ").trim().slice(0, 220);
   const link = `${SITE}/pago?pedido=${order.orderId}`;

@@ -9,6 +9,7 @@ import {
   CHECKOUT_BONUSES,
   formatUsd,
   PRICING,
+  QUIZ_EXTRAS_ENABLED,
   STEP11_EXTRAS,
   type FunnelScreen,
   type FunnelState,
@@ -35,7 +36,10 @@ export function UpsellStep({ screen, state, onUpdate, onNavigate }: UpsellStepPr
   // Solo se ofrecen los extras que ya tienen oferta en Hotmart (en beta, todos).
   const [beta, setBeta] = useState(false);
   useEffect(() => setBeta(getBetaCode().length > 0), []);
-  const extras = STEP11_EXTRAS.filter((extra) => beta || isExtraAvailable(extra.id));
+  const extras = QUIZ_EXTRAS_ENABLED
+    ? STEP11_EXTRAS.filter((extra) => beta || isExtraAvailable(extra.id))
+    : [];
+  const chosen = QUIZ_EXTRAS_ENABLED ? state.step11Extras : [];
 
   useEffect(() => {
     if (screen !== "step-11" || state.discountActivated) return;
@@ -106,13 +110,21 @@ export function UpsellStep({ screen, state, onUpdate, onNavigate }: UpsellStepPr
     );
   }
 
-  const totals = calculateOrderTotals(state.discountActivated, state.step11Extras, []);
+  const totals = calculateOrderTotals(state.discountActivated, chosen, []);
 
   return (
     <div className="animate-step-in flex flex-col items-center">
       <BrandHeader stepNumber={12} compact />
       <h1 className="mt-4 text-center text-2xl sm:text-3xl font-bold leading-snug text-foreground">
-        Haz el regalo <span className="text-primary">de {displayName}</span> aún más completo
+        {extras.length > 0 ? (
+          <>
+            Haz el regalo <span className="text-primary">de {displayName}</span> aún más completo
+          </>
+        ) : (
+          <>
+            Revisa el regalo <span className="text-primary">de {displayName}</span>
+          </>
+        )}
       </h1>
       <p className="mt-2 text-center text-sm text-muted-foreground">
         {extras.length > 0
@@ -147,7 +159,7 @@ export function UpsellStep({ screen, state, onUpdate, onNavigate }: UpsellStepPr
 
       <div className="mt-3 w-full space-y-3.5">
         {extras.map((extra) => {
-          const checked = state.step11Extras.includes(extra.id);
+          const checked = chosen.includes(extra.id);
           const iconSrc = EXTRA_ICONS[extra.id];
           return (
             <div
@@ -218,7 +230,7 @@ export function UpsellStep({ screen, state, onUpdate, onNavigate }: UpsellStepPr
         )}
         {totals.step11Usd > 0 && (
           <div className="flex items-center justify-between text-muted-foreground">
-            <span>Extras seleccionados ({state.step11Extras.length})</span>
+            <span>Extras seleccionados ({chosen.length})</span>
             <span className="font-semibold text-foreground">+{formatUsd(totals.step11Usd)}</span>
           </div>
         )}
@@ -235,7 +247,7 @@ export function UpsellStep({ screen, state, onUpdate, onNavigate }: UpsellStepPr
             setShowDiscountModal(true);
             return;
           }
-          onNavigate(state.step11Extras.includes("extras-chars") ? "extra-chars" : "loading");
+          onNavigate(chosen.includes("extras-chars") ? "extra-chars" : "loading");
         }}
         className="cta-3d mt-5 w-full rounded-2xl py-4 px-6 text-base font-bold uppercase tracking-wide cursor-pointer"
       >

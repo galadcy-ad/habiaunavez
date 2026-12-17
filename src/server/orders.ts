@@ -10,6 +10,7 @@ import {
   type StoryRequest,
 } from "@/lib/book-types";
 import { COLORING_EXTRA_ID } from "@/lib/checkout-config";
+import { notifyRecovery } from "./recovery-hook";
 import { sendToSheet, updateSheetRow } from "./sheets";
 import { sumCosts, writePages, type StoryCost } from "./story";
 import { getHash, getJson, increment, listKeys, pushUnique, setHashField, setJson } from "./store";
@@ -105,6 +106,7 @@ export async function createOrder(
   await setJson(orderKey(order.id), order);
   if (order.email) await pushUnique(emailKey(order.email), order.id);
   await sendToSheet("Libros creados", order, orderCosts(order, 0));
+  await notifyRecovery("libro_creado", order);
   return order;
 }
 
@@ -165,6 +167,7 @@ async function markPaid(order: Order, payment: PendingPayment): Promise<void> {
     await sendToSheet("Compras", paidOrder, costs);
     // Completa el correo y el teléfono en la fila de "Libros creados".
     await updateSheetRow(paidOrder, costs, ["Libros creados"], true);
+    await notifyRecovery("libro_pagado", paidOrder);
   }
 }
 

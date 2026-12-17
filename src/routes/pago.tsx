@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Gift, Lock, Sparkles } from "lucide-react";
+import { Check, Gift, Lock, Sparkles } from "lucide-react";
 import { WhatsAppFloat } from "@/components/book/WhatsAppFloat";
 import { BrandHeader } from "@/components/funnel/BrandHeader";
 import { LegalFooter } from "@/components/legal/LegalPage";
-import { fetchOrderById, getBetaCode, getSavedOrderId, getSavedOrderName } from "@/lib/book-client";
+import {
+  COVER_KEY,
+  fetchOrderById,
+  getBetaCode,
+  getSavedOrderId,
+  getSavedOrderName,
+} from "@/lib/book-client";
 import type { OrderView } from "@/lib/book-types";
 import { coverTitle } from "@/lib/book-title";
 import { buildCheckoutUrl, HOTMART_OFFERS, offerKey } from "@/lib/checkout-config";
@@ -12,9 +18,11 @@ import {
   bonusTitle,
   calculateOrderTotals,
   CHECKOUT_BONUSES,
+  CHECKOUT_EXTRA_ID,
   formatUsd,
   PRICING,
   SOCIAL_GALLERY,
+  STEP11_EXTRAS,
 } from "@/lib/funnel-data";
 import { trackPixelOnce } from "@/lib/pixel";
 
@@ -52,7 +60,27 @@ function loadWidget(): Promise<CheckoutElements> {
   });
 }
 
-/** Portada básica del checkout: "{Nombre} y su gran aventura", sin ilustración. */
+/** Portada real del libro, ilustrada para este pedido, con el título encima. */
+function RealCover({ src, title }: { src: string; title: string }) {
+  const cover = coverTitle(title);
+  return (
+    <div className="relative mt-4 w-64 overflow-hidden rounded-2xl border-4 border-card shadow-xl sm:w-72">
+      <img
+        src={src}
+        alt={`Portada del libro: ${cover.title}`}
+        className="aspect-[3/4] w-full object-cover"
+      />
+      <div className="cover-scrim absolute inset-x-0 top-0 px-4 pt-4 pb-12 text-center">
+        <p className="cover-title text-2xl font-bold leading-tight">{cover.title}</p>
+        {cover.subtitle && (
+          <p className="cover-subtitle mt-1 text-sm font-bold leading-snug">{cover.subtitle}</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Portada de respaldo si la ilustración no llegó: "{Nombre} y su gran aventura". */
 function BasicCover({ title }: { title: string }) {
   const { name } = coverTitle(title);
   return (
@@ -97,7 +125,14 @@ function Payment() {
   const [missing, setMissing] = useState(false);
   const [widgetFailed, setWidgetFailed] = useState(false);
   const [widgetReady, setWidgetReady] = useState(false);
+  // Extra opcional (versión para colorear): sin marcar, todos pagan solo el libro.
+  const [withExtra, setWithExtra] = useState(false);
   const formRef = useRef<HTMLDivElement>(null);
+  const extra = STEP11_EXTRAS.find((item) => item.id === CHECKOUT_EXTRA_ID);
+  const extraOffered = Boolean(extra && HOTMART_OFFERS[CHECKOUT_EXTRA_ID]);
+  const chosen = withExtra && extraOffered ? [CHECKOUT_EXTRA_ID] : [];
+  const offer = HOTMART_OFFERS[offerKey(chosen)] ?? HOTMART_OFFERS[""];
+  const totalUsd = calculateOrderTotals(true, chosen, []).totalUsd;
 
   useEffect(() => {
     setName(getSavedOrderName());
@@ -112,7 +147,7 @@ function Payment() {
           return;
         }
         setOrder(found);
-        const { totalUsd } = calculateOrderTotals(true, found.extras, []);
+        const { totalUsd } = calculateOrderTotals(true, [], []);
         trackPixelOnce(`view_${found.orderId}`, "ViewContent", {
           content_name: "Portada del libro",
           value: totalUsd,
@@ -130,7 +165,9 @@ function Payment() {
   useEffect(() => {
     if (!order || !formRef.current) return;
     const target = formRef.current;
-    const offer = HOTMART_OFFERS[offerKey(order.extras)] ?? HOTMART_OFFERS[""];
+    // Al marcar o quitar el extra se vuelve a montar el formulario con la otra oferta.
+    target.replaceChildren();
+    setWidgetReady(false);
     const prefilledInfo: Record<string, string> = { sck: order.orderId };
     if (order.email) prefilledInfo["email"] = order.email;
     let cancelled = false;
@@ -153,10 +190,11 @@ function Payment() {
     return () => {
       cancelled = true;
     };
-  }, [order]);
+  }, [order, offer]);
 
   const displayName = name || "tu pequeño";
-  const directUrl = order ? buildCheckoutUrl(order.orderId, order.email, order.extras) : "";
+  const cover = order?.images[COVER_KEY];
+  const directUrl = order ? buildCheckoutUrl(order.orderId, order.email, chosen) : "";
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-xl flex-col items-center px-4 py-6 text-center">
@@ -180,7 +218,11 @@ function Payment() {
           <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             ¡El libro de {displayName} está listo!
           </p>
-          <BasicCover title={order.book.titleEs} />
+          {cover ? (
+            <RealCover src={cover} title={order.book.titleEs} />
+          ) : (
+            <BasicCover title={order.book.titleEs} />
+          )}
           <div className="mt-4 w-full rounded-2xl border-2 border-dashed border-primary/45 bg-primary/10 p-4 text-left">
             <p className="text-center text-sm font-bold text-foreground">
               Está listo el libro personalizado para {displayName} y, adicional, ganaste estos
@@ -212,14 +254,43 @@ function Payment() {
                 {formatUsd(PRICING.regularUsd)}
               </span>{" "}
               por solo{" "}
-              <span className="text-2xl font-extrabold text-cta">
-                {formatUsd(calculateOrderTotals(true, order.extras, []).totalUsd)}
-              </span>
+              <span className="text-2xl font-extrabold text-cta">{formatUsd(totalUsd)}</span>
             </p>
             <p className="mt-2 text-sm font-semibold text-foreground">
               Completa tus datos para hacer feliz a {displayName} con su librito.
             </p>
           </div>
+
+          {extra && extraOffered && (
+            <label
+              className={`mt-4 flex w-full cursor-pointer items-start gap-3 rounded-2xl border-2 border-dashed p-4 text-left transition-colors ${
+                withExtra ? "border-cta bg-accent" : "border-border bg-card"
+              }`}
+            >
+              <input
+                type="checkbox"
+                className="sr-only"
+                checked={withExtra}
+                onChange={(event) => setWithExtra(event.target.checked)}
+              />
+              <span
+                className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 ${
+                  withExtra ? "border-cta bg-cta text-cta-foreground" : "border-input bg-card"
+                }`}
+              >
+                {withExtra && <Check className="h-4 w-4 stroke-[3]" />}
+              </span>
+              <span className="text-sm text-foreground">
+                <span className="font-bold">
+                  Sí, agrega la versión para colorear por solo +{formatUsd(extra.priceUsd)}
+                </span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">
+                  Opcional. Las mismas escenas del libro de {displayName} en trazos para imprimir y
+                  pintar.
+                </span>
+              </span>
+            </label>
+          )}
 
           <KidsStrip />
 
