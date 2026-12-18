@@ -7,16 +7,12 @@ export function recoveryMessage(
   order: Pick<OrderSummary, "orderId" | "childName" | "title" | "personality">,
 ): string {
   const name = order.childName.trim() || "tu peque";
-  const words = order.personality.replace(/\s+/g, " ").trim().slice(0, 220);
   const link = `${SITE}/pago?pedido=${order.orderId}`;
   return [
-    `Hola, soy Angelo de Había una vez 👋 Creaste el cuento «${order.title}».`,
-    words
-      ? `Me quedé con lo que nos contaste de ${name}: "${words}". Todo eso ya está guardado para su historia.`
-      : `Ya está guardado con el nombre de ${name} y tu dedicatoria.`,
-    `Solo falta un paso para que lo reciba: ${link}`,
-    "Es un libro digital en PDF, llega al momento y lo puedes imprimir. ¿Te ayudo con algo?",
-  ].join(" ");
+    `¡Hola! 🎄 El libro «${order.title}» ya está listo y reservado para ${name}.`,
+    `Imagina su carita cuando vea su nombre en la portada 🥹`,
+    `La reserva vence pronto, termínalo aquí: ${link}`,
+  ].join("\n");
 }
 
 /**

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Check, Gift, Lock, Sparkles } from "lucide-react";
+import { Check, Clock, Gift, Lock, Sparkles } from "lucide-react";
 import { WhatsAppFloat } from "@/components/book/WhatsAppFloat";
 import { BrandHeader } from "@/components/funnel/BrandHeader";
 import { LegalFooter } from "@/components/legal/LegalPage";
@@ -76,6 +76,36 @@ function RealCover({ src, title }: { src: string; title: string }) {
           <p className="cover-subtitle mt-1 text-sm font-bold leading-snug">{cover.subtitle}</p>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Cuenta regresiva real de la reserva del libro (la misma que aplica el servidor). */
+function HoldTimer({ expiresAt }: { expiresAt: string }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const left = Math.max(0, new Date(expiresAt).getTime() - now);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const h = Math.floor(left / 3600_000);
+  const m = Math.floor((left % 3600_000) / 60_000);
+  const sec = Math.floor((left % 60_000) / 1000);
+  return (
+    <div className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground shadow-sm">
+      <Clock className="h-4 w-4 shrink-0" />
+      {left > 0 ? (
+        <span>
+          Libro reservado por{" "}
+          <span className="tabular-nums">
+            {h > 0 ? `${h}:` : ""}
+            {pad(m)}:{pad(sec)}
+          </span>
+        </span>
+      ) : (
+        <span>La reserva venció: escríbenos por WhatsApp y te damos más tiempo</span>
+      )}
     </div>
   );
 }
@@ -223,6 +253,7 @@ function Payment() {
           ) : (
             <BasicCover title={order.book.titleEs} />
           )}
+          {order.expiresAt && <HoldTimer expiresAt={order.expiresAt} />}
           <div className="mt-4 w-full rounded-2xl border-2 border-dashed border-primary/45 bg-primary/10 p-4 text-left">
             <p className="text-center text-sm font-bold text-foreground">
               Está listo el libro personalizado para {displayName} y, adicional, ganaste estos
@@ -246,7 +277,10 @@ function Payment() {
 
           <div className="mt-4 w-full rounded-2xl border-2 border-cta/35 bg-card p-4 shadow-sm">
             <p className="text-sm text-muted-foreground">
-              Libro completo de 15 páginas, ilustrado, en español e inglés y en PDF
+              Libro completo de 15 páginas, ilustrado, en español e inglés
+            </p>
+            <p className="mt-1 text-sm font-bold text-foreground">
+              Libro digital en PDF: lo recibes en minutos y lo imprimes en casa
             </p>
             <p className="mt-1 text-base font-semibold text-foreground">
               De{" "}
