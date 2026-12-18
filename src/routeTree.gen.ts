@@ -29,6 +29,7 @@ import { Route as ApiStoryFinishRouteImport } from './routes/api/story-finish'
 import { Route as ApiAdminMetaRouteImport } from './routes/api/admin/meta'
 import { Route as ApiAdminOrdersRouteImport } from './routes/api/admin/orders'
 import { Route as ApiAdminSheetTestRouteImport } from './routes/api/admin/sheet-test'
+import { Route as ApiAdminVideoRouteImport } from './routes/api/admin/video'
 import { Route as ApiHotmartWebhookRouteImport } from './routes/api/hotmart/webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -131,6 +132,11 @@ const ApiAdminSheetTestRoute = ApiAdminSheetTestRouteImport.update({
   path: '/api/admin/sheet-test',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminVideoRoute = ApiAdminVideoRouteImport.update({
+  id: '/api/admin/video',
+  path: '/api/admin/video',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiHotmartWebhookRoute = ApiHotmartWebhookRouteImport.update({
   id: '/api/hotmart/webhook',
   path: '/api/hotmart/webhook',
@@ -158,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/meta': typeof ApiAdminMetaRoute
   '/api/admin/orders': typeof ApiAdminOrdersRoute
   '/api/admin/sheet-test': typeof ApiAdminSheetTestRoute
+  '/api/admin/video': typeof ApiAdminVideoRoute
   '/api/hotmart/webhook': typeof ApiHotmartWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -181,6 +188,7 @@ export interface FileRoutesByTo {
   '/api/admin/meta': typeof ApiAdminMetaRoute
   '/api/admin/orders': typeof ApiAdminOrdersRoute
   '/api/admin/sheet-test': typeof ApiAdminSheetTestRoute
+  '/api/admin/video': typeof ApiAdminVideoRoute
   '/api/hotmart/webhook': typeof ApiHotmartWebhookRoute
 }
 export interface FileRoutesById {
@@ -205,6 +213,7 @@ export interface FileRoutesById {
   '/api/admin/meta': typeof ApiAdminMetaRoute
   '/api/admin/orders': typeof ApiAdminOrdersRoute
   '/api/admin/sheet-test': typeof ApiAdminSheetTestRoute
+  '/api/admin/video': typeof ApiAdminVideoRoute
   '/api/hotmart/webhook': typeof ApiHotmartWebhookRoute
 }
 export interface FileRouteTypes {
@@ -230,6 +239,7 @@ export interface FileRouteTypes {
     | '/api/admin/meta'
     | '/api/admin/orders'
     | '/api/admin/sheet-test'
+    | '/api/admin/video'
     | '/api/hotmart/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -253,6 +263,7 @@ export interface FileRouteTypes {
     | '/api/admin/meta'
     | '/api/admin/orders'
     | '/api/admin/sheet-test'
+    | '/api/admin/video'
     | '/api/hotmart/webhook'
   id:
     | '__root__'
@@ -276,6 +287,7 @@ export interface FileRouteTypes {
     | '/api/admin/meta'
     | '/api/admin/orders'
     | '/api/admin/sheet-test'
+    | '/api/admin/video'
     | '/api/hotmart/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -300,6 +312,7 @@ export interface RootRouteChildren {
   ApiAdminMetaRoute: typeof ApiAdminMetaRoute
   ApiAdminOrdersRoute: typeof ApiAdminOrdersRoute
   ApiAdminSheetTestRoute: typeof ApiAdminSheetTestRoute
+  ApiAdminVideoRoute: typeof ApiAdminVideoRoute
   ApiHotmartWebhookRoute: typeof ApiHotmartWebhookRoute
 }
 
@@ -445,6 +458,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminSheetTestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/video': {
+      id: '/api/admin/video'
+      path: '/api/admin/video'
+      fullPath: '/api/admin/video'
+      preLoaderRoute: typeof ApiAdminVideoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/hotmart/webhook': {
       id: '/api/hotmart/webhook'
       path: '/api/hotmart/webhook'
@@ -476,6 +496,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminMetaRoute: ApiAdminMetaRoute,
   ApiAdminOrdersRoute: ApiAdminOrdersRoute,
   ApiAdminSheetTestRoute: ApiAdminSheetTestRoute,
+  ApiAdminVideoRoute: ApiAdminVideoRoute,
   ApiHotmartWebhookRoute: ApiHotmartWebhookRoute,
 }
 export const routeTree = rootRouteImport
