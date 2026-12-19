@@ -13,8 +13,8 @@ export const SECOND_BOOK_EXTRA_ID = "segundo-libro";
  * Cada compra de uno de ellos suma su extra al pedido del libro.
  */
 export const HOTMART_ADDON_PRODUCTS: Record<string, string> = {
-  "9333246": COLORING_EXTRA_ID, // Versión para colorear, US$3,90
-  "9333281": SECOND_BOOK_EXTRA_ID, // Segundo libro personalizado, US$3,97
+  "9333339": COLORING_EXTRA_ID, // Versión para colorear, US$3,90
+  "9333358": SECOND_BOOK_EXTRA_ID, // Segundo libro personalizado, US$3,97
 };
 export const CHARACTERS_EXTRA_ID = "extras-chars";
 
