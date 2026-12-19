@@ -94,7 +94,9 @@ function MyBook() {
 
   // Al entrar: si este navegador hizo el quiz, se busca ese pedido directamente.
   useEffect(() => {
-    const savedId = getSavedOrderId();
+    // El enlace que se envía por WhatsApp trae el pedido: /mi-libro?pedido=ID
+    const linkId = new URLSearchParams(window.location.search).get("pedido") ?? "";
+    const savedId = /^[a-f0-9]{24}$/.test(linkId) ? linkId : getSavedOrderId();
     if (!savedId) {
       setView({ kind: "email", notice: "" });
       return;
