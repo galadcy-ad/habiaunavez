@@ -1,6 +1,8 @@
 import { timingSafeEqual } from "node:crypto";
 import { createFileRoute } from "@tanstack/react-router";
+import { waitUntil } from "@vercel/functions";
 import { extrasForOffer } from "@/lib/checkout-config";
+import { completeBook } from "@/server/book-images";
 import { normalizePhone, recordPayment, revokePayment } from "@/server/orders";
 
 const APPROVED_EVENTS = new Set(["PURCHASE_APPROVED", "PURCHASE_COMPLETE"]);
@@ -69,7 +71,10 @@ export const Route = createFileRoute("/api/hotmart/webhook")({
               paidExtras: extrasForOffer(offerCode),
               ...(buyerPhone ? { buyerPhone } : {}),
             });
-            return Response.json({ ok: true, result });
+            // El libro se termina en el servidor apenas se aprueba el pago: no depende
+            // de que el comprador vuelva a la página (PSE, Pix o cerrar la pestaña).
+            if (result.orderId) waitUntil(completeBook(result.orderId));
+            return Response.json({ ok: true, result: result.status });
           }
           if (REVOKED_EVENTS.has(event)) {
             await revokePayment(transaction, buyerEmail);

@@ -179,7 +179,7 @@ export async function recordPayment(
   orderId: string | undefined,
   buyerEmail: string,
   payment: PendingPayment,
-): Promise<"matched" | "pending"> {
+): Promise<{ status: "matched" | "pending"; orderId?: string }> {
   let order = orderId ? await getOrder(orderId) : null;
   if (!order && buyerEmail) {
     const ids = (await getJson<string[]>(emailKey(buyerEmail))) ?? [];
@@ -194,12 +194,12 @@ export async function recordPayment(
   if (!order) {
     // El pago llegó antes que el pedido o con otro correo: se aplica al consultar.
     if (buyerEmail) await setJson(pendingKey(buyerEmail), { ...payment, buyerEmail });
-    return "pending";
+    return { status: "pending" };
   }
   await markPaid(order, { ...payment, buyerEmail });
   // El comprador puede haber pagado con un correo distinto al del quiz.
   if (buyerEmail) await pushUnique(emailKey(buyerEmail), order.id);
-  return "matched";
+  return { status: "matched", orderId: order.id };
 }
 
 /** Anula el acceso tras un reembolso o contracargo. */
