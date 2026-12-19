@@ -5,6 +5,17 @@
 export const HOTMART_CHECKOUT_URL = "https://pay.hotmart.com/J108816268A";
 
 export const COLORING_EXTRA_ID = "colorir";
+/** Upsell: derecho a crear un segundo libro para otro niño. */
+export const SECOND_BOOK_EXTRA_ID = "segundo-libro";
+
+/**
+ * Productos de Hotmart que se venden como order bump o upsell del libro.
+ * Cada compra de uno de ellos suma su extra al pedido del libro.
+ */
+export const HOTMART_ADDON_PRODUCTS: Record<string, string> = {
+  "9333246": COLORING_EXTRA_ID, // Versión para colorear, US$3,90
+  "9333281": SECOND_BOOK_EXTRA_ID, // Segundo libro personalizado, US$3,97
+};
 export const CHARACTERS_EXTRA_ID = "extras-chars";
 
 /**

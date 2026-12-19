@@ -150,16 +150,21 @@ export async function reportImageCost(order: Order): Promise<void> {
 }
 
 async function markPaid(order: Order, payment: PendingPayment): Promise<void> {
+  // Un order bump puede llegar antes o después que el libro: los extras se suman.
+  const addons = payment.buyerEmail
+    ? ((await getJson<string[]>(addonKey(payment.buyerEmail))) ?? [])
+    : [];
   const paidOrder: Order = {
     ...order,
     paid: true,
-    paidExtras: payment.paidExtras,
+    paidExtras: [...new Set([...order.paidExtras, ...payment.paidExtras, ...addons])],
     transaction: payment.transaction,
     ...(payment.buyerPhone ? { buyerPhone: payment.buyerPhone } : {}),
     // El correo ya no se pide en el quiz: se toma el del checkout.
     ...(!order.email && payment.buyerEmail ? { email: normalizeEmail(payment.buyerEmail) } : {}),
   };
   await setJson(orderKey(order.id), paidOrder);
+  if (addons.length && payment.buyerEmail) await setJson(addonKey(payment.buyerEmail), []);
   // Hotmart puede repetir el aviso: la compra se anota en la hoja una sola vez.
   if (!order.paid) {
     const images = Object.keys(await getOrderImages(order.id)).length;
@@ -200,6 +205,44 @@ export async function recordPayment(
   // El comprador puede haber pagado con un correo distinto al del quiz.
   if (buyerEmail) await pushUnique(emailKey(buyerEmail), order.id);
   return { status: "matched", orderId: order.id };
+}
+
+function addonKey(email: string): string {
+  return `addon:${normalizeEmail(email)}`;
+}
+
+/**
+ * Registra la compra de un producto complementario (order bump o upsell) y lo suma
+ * al pedido del libro. Si el libro aún no está pagado, queda guardado por correo.
+ */
+export async function recordAddon(
+  orderId: string | undefined,
+  buyerEmail: string,
+  extraId: string,
+): Promise<string | undefined> {
+  let order = orderId ? await getOrder(orderId) : null;
+  if (!order && buyerEmail) {
+    const ids = (await getJson<string[]>(emailKey(buyerEmail))) ?? [];
+    for (const id of [...ids].reverse()) {
+      const candidate = await getOrder(id);
+      if (candidate?.paid) {
+        order = candidate;
+        break;
+      }
+    }
+  }
+  if (!order) {
+    if (buyerEmail) await pushUnique(addonKey(buyerEmail), extraId);
+    return undefined;
+  }
+  if (!order.paidExtras.includes(extraId)) {
+    const latest = (await getOrder(order.id)) ?? order;
+    await setJson(orderKey(order.id), {
+      ...latest,
+      paidExtras: [...new Set([...latest.paidExtras, extraId])],
+    } satisfies Order);
+  }
+  return order.paid ? order.id : undefined;
 }
 
 /** Anula el acceso tras un reembolso o contracargo. */

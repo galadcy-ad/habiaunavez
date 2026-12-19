@@ -1,9 +1,9 @@
 import { timingSafeEqual } from "node:crypto";
 import { createFileRoute } from "@tanstack/react-router";
 import { waitUntil } from "@vercel/functions";
-import { extrasForOffer } from "@/lib/checkout-config";
+import { extrasForOffer, HOTMART_ADDON_PRODUCTS } from "@/lib/checkout-config";
 import { completeBook } from "@/server/book-images";
-import { normalizePhone, recordPayment, revokePayment } from "@/server/orders";
+import { normalizePhone, recordAddon, recordPayment, revokePayment } from "@/server/orders";
 
 const APPROVED_EVENTS = new Set(["PURCHASE_APPROVED", "PURCHASE_COMPLETE"]);
 const REVOKED_EVENTS = new Set(["PURCHASE_REFUNDED", "PURCHASE_CHARGEBACK"]);
@@ -58,11 +58,22 @@ export const Route = createFileRoute("/api/hotmart/webhook")({
         const productId = asString(asObject(data["product"])["id"]);
 
         const expectedProduct = process.env["HOTMART_PRODUCT_ID"];
-        if (expectedProduct && productId && productId !== expectedProduct) {
+        const addonExtra = HOTMART_ADDON_PRODUCTS[productId];
+        if (expectedProduct && productId && productId !== expectedProduct && !addonExtra) {
           return Response.json({ ok: true, ignored: "other_product" });
         }
 
         try {
+          if (APPROVED_EVENTS.has(event) && addonExtra) {
+            const orderId = asString(asObject(purchase["origin"])["sck"]) || undefined;
+            const paidOrderId = await recordAddon(orderId, buyerEmail, addonExtra);
+            // Con el libro ya pagado, se crean las páginas para colorear en el servidor.
+            if (paidOrderId) waitUntil(completeBook(paidOrderId));
+            return Response.json({
+              ok: true,
+              result: paidOrderId ? "addon_matched" : "addon_pending",
+            });
+          }
           if (APPROVED_EVENTS.has(event)) {
             const orderId = asString(asObject(purchase["origin"])["sck"]) || undefined;
             const offerCode = asString(asObject(purchase["offer"])["code"]) || undefined;
