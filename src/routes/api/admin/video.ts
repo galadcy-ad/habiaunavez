@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { hasBetaAccess } from "@/server/access";
-import { createFrame, pollVideo, startVideo } from "@/server/video";
+import { createFrame, createSpeech, pollVideo, startVideo } from "@/server/video";
 
 /** Videos para anuncios con Veo (uso interno, exige el código de acceso). */
 export const Route = createFileRoute("/api/admin/video")({
@@ -26,11 +26,24 @@ export const Route = createFileRoute("/api/admin/video")({
               ...(str("model") ? { model: str("model") } : {}),
               ...(str("location") ? { location: str("location") } : {}),
               ...(str("personGeneration") ? { personGeneration: str("personGeneration") } : {}),
+              ...(str("aspectRatio") ? { aspectRatio: str("aspectRatio") } : {}),
+              ...(typeof body["generateAudio"] === "boolean"
+                ? { generateAudio: body["generateAudio"] as boolean }
+                : {}),
               ...(typeof body["durationSeconds"] === "number"
                 ? { durationSeconds: body["durationSeconds"] as number }
                 : {}),
             });
             return Response.json({ operation });
+          }
+          if (body["action"] === "speech") {
+            const url = await createSpeech({
+              text: str("text"),
+              ...(str("voice") ? { voice: str("voice") } : {}),
+              ...(str("languageCode") ? { languageCode: str("languageCode") } : {}),
+              ...(str("model") ? { model: str("model") } : {}),
+            });
+            return Response.json({ url });
           }
           if (body["action"] === "poll") {
             return Response.json(

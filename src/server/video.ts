@@ -77,6 +77,8 @@ export interface VideoStart {
   location?: string;
   durationSeconds?: number;
   personGeneration?: string;
+  aspectRatio?: string;
+  generateAudio?: boolean;
 }
 
 /** Inicia un video de Veo. Devuelve el nombre de la operación para consultarla después. */
@@ -91,9 +93,9 @@ export async function startVideo(req: VideoStart): Promise<string> {
     {
       instances: [instance],
       parameters: {
-        aspectRatio: "9:16",
+        aspectRatio: req.aspectRatio || "9:16",
         durationSeconds: req.durationSeconds ?? 8,
-        generateAudio: true,
+        generateAudio: req.generateAudio ?? true,
         sampleCount: 1,
         personGeneration: req.personGeneration || "allow_all",
       },
@@ -132,4 +134,61 @@ export async function pollVideo(
     token,
   });
   return { done: true, url: blob.url };
+}
+
+/** Envuelve PCM de 16 bits mono en un WAV. */
+function pcmToWav(pcm: Buffer, sampleRate: number): Buffer {
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0);
+  header.writeUInt32LE(36 + pcm.length, 4);
+  header.write("WAVE", 8);
+  header.write("fmt ", 12);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(sampleRate * 2, 28);
+  header.writeUInt16LE(2, 32);
+  header.writeUInt16LE(16, 34);
+  header.write("data", 36);
+  header.writeUInt32LE(pcm.length, 40);
+  return Buffer.concat([header, pcm]);
+}
+
+export interface SpeechRequest {
+  text: string;
+  voice?: string;
+  languageCode?: string;
+  model?: string;
+}
+
+/** Narración con Gemini TTS en Vertex. Devuelve la URL del WAV en Blob. */
+export async function createSpeech(req: SpeechRequest): Promise<string> {
+  const { apiKey, project } = vertexConfig();
+  const model = req.model || "gemini-2.5-flash-tts";
+  const url = `https://aiplatform.googleapis.com/v1beta1/projects/${encodeURIComponent(project)}/locations/global/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const json = await callJson(url, {
+    contents: [{ role: "user", parts: [{ text: req.text }] }],
+    generationConfig: {
+      responseModalities: ["AUDIO"],
+      speechConfig: {
+        languageCode: req.languageCode || "es-419",
+        voiceConfig: { prebuiltVoiceConfig: { voiceName: req.voice || "Aoede" } },
+      },
+    },
+  });
+  const found = JSON.stringify(json).match(/"mimeType":"(audio\/[^"]+)","data":"([^"]{100,})"/);
+  if (!found?.[1] || !found[2])
+    throw new Error(`audio_missing: ${JSON.stringify(json).slice(0, 400)}`);
+  const rate = Number(/rate=(\d+)/.exec(found[1])?.[1] ?? 24000);
+  const wav = pcmToWav(Buffer.from(found[2], "base64"), rate);
+  const token = process.env["BLOB_READ_WRITE_TOKEN"];
+  if (!token) throw new Error("blob_missing");
+  const blob = await put(`videos/voz-${Date.now()}.wav`, wav, {
+    access: "public",
+    addRandomSuffix: true,
+    contentType: "audio/wav",
+    token,
+  });
+  return blob.url;
 }
