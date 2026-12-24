@@ -7,6 +7,7 @@ import {
   type ImageResponse,
   type OrderView,
   type StoryRequest,
+  type VideoStatus,
 } from "./book-types";
 import { COLORING_EXTRA_ID } from "./checkout-config";
 import { QUIZ_EXTRAS_ENABLED, type FunnelState } from "./funnel-data";
@@ -262,4 +263,14 @@ export async function extendOrderHold(orderId: string): Promise<OrderSummary[]> 
 /** Página de pruebas: manda una fila de ejemplo a Google Sheets. */
 export function testSheet(): Promise<{ ok: boolean; detail: string }> {
   return postJson<{ ok: boolean; detail: string }>("/api/admin/sheet-test", {});
+}
+
+/** Avance del video del cuento. Si está pagado y sin empezar, lo pone en marcha. */
+export function fetchVideoStatus(orderId: string): Promise<VideoStatus> {
+  return postJson<VideoStatus>("/api/video", { orderId });
+}
+
+/** Recuerda que la oferta del video ya se mostró para este pedido, para no repetirla sola. */
+export function videoOfferSeenKey(orderId: string): string {
+  return `habia_una_vez_video_oferta_${orderId}`;
 }

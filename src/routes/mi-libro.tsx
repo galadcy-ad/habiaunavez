@@ -12,10 +12,11 @@ import {
   generateImages,
   getSavedOrderId,
   getSavedOrderName,
+  videoOfferSeenKey,
 } from "@/lib/book-client";
 import { BOOK_PAGES, HOLD_HOURS, type OrderView } from "@/lib/book-types";
 import { bonusTitle, CHECKOUT_BONUSES } from "@/lib/funnel-data";
-import { orderPriceUsd } from "@/lib/checkout-config";
+import { orderPriceUsd, VIDEO_OFFER_CODE } from "@/lib/checkout-config";
 import { trackPixel, trackPixelOnce } from "@/lib/pixel";
 import { WhatsAppButton } from "@/components/book/WhatsAppButton";
 import { WhatsAppFloat } from "@/components/book/WhatsAppFloat";
@@ -62,6 +63,25 @@ function MyBook() {
   /** Termina de ilustrar un libro pagado y lo muestra. */
   const openBook = useCallback(async (order: OrderView) => {
     if (runningRef.current) return;
+    // Recién aprobada la compra: antes del libro se ofrece una vez el video del cuento.
+    // El libro se sigue creando en el servidor mientras tanto.
+    const justBought =
+      new URLSearchParams(window.location.search).get("estado") === "aprobado" &&
+      getBetaCode().length === 0;
+    if (
+      justBought &&
+      VIDEO_OFFER_CODE &&
+      order.paid &&
+      !order.video &&
+      !window.localStorage.getItem(videoOfferSeenKey(order.orderId))
+    ) {
+      trackPixelOnce(`purchase_${order.orderId}`, "Purchase", {
+        value: orderPriceUsd(order.extras),
+        currency: "USD",
+      });
+      window.location.replace(`/video?pedido=${encodeURIComponent(order.orderId)}`);
+      return;
+    }
     runningRef.current = true;
     // Compra real (no acceso beta): se mide una sola vez por pedido.
     if (order.paid && getBetaCode().length === 0) {
@@ -149,6 +169,17 @@ function MyBook() {
           coloring={view.order.coloring}
           onStartNew={() => window.location.assign("/")}
         />
+        {(view.order.video || VIDEO_OFFER_CODE) && (
+          <a
+            href={`/video?pedido=${encodeURIComponent(view.order.orderId)}`}
+            className="mt-6 block w-full rounded-2xl border-2 border-cta/35 bg-card p-4 text-center text-sm font-bold text-foreground shadow-sm print:hidden"
+          >
+            🎬{" "}
+            {view.order.video
+              ? "Ver el video de este cuento"
+              : "Convierte este cuento en un video animado y narrado"}
+          </a>
+        )}
         <BonusCard title={view.order.book.titleEs} childName={childName} />
       </Shell>
     );

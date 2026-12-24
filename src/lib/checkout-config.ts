@@ -12,6 +12,16 @@ export const SECOND_BOOK_EXTRA_ID = "segundo-libro";
  * Productos de Hotmart que se venden como order bump o upsell del libro.
  * Cada compra de uno de ellos suma su extra al pedido del libro.
  */
+/** Upsell: video animado y narrado del cuento. */
+export const VIDEO_EXTRA_ID = "video";
+export const VIDEO_PRICE_USD = 19.99;
+/**
+ * Oferta de Hotmart del video (código de oferta y enlace del producto). Mientras
+ * el código esté vacío, la oferta del video no se muestra a nadie.
+ */
+export const VIDEO_OFFER_CODE = "";
+export const VIDEO_CHECKOUT_URL = "";
+
 export const HOTMART_ADDON_PRODUCTS: Record<string, string> = {
   "9333339": COLORING_EXTRA_ID, // Versión para colorear, US$3,90
   "9333358": SECOND_BOOK_EXTRA_ID, // Segundo libro personalizado, US$3,97

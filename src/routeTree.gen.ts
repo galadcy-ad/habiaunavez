@@ -20,12 +20,14 @@ import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as Pruebas_solo_pruebasRouteImport } from './routes/pruebas_solo_pruebas'
 import { Route as ReembolsosRouteImport } from './routes/reembolsos'
 import { Route as TerminosRouteImport } from './routes/terminos'
+import { Route as VideoRouteImport } from './routes/video'
 import { Route as ApiBookImageRouteImport } from './routes/api/book-image'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiImageRouteImport } from './routes/api/image'
 import { Route as ApiMyBookRouteImport } from './routes/api/my-book'
 import { Route as ApiStoryRouteImport } from './routes/api/story'
 import { Route as ApiStoryFinishRouteImport } from './routes/api/story-finish'
+import { Route as ApiVideoRouteImport } from './routes/api/video'
 import { Route as ApiAdminMetaRouteImport } from './routes/api/admin/meta'
 import { Route as ApiAdminOrdersRouteImport } from './routes/api/admin/orders'
 import { Route as ApiAdminSheetTestRouteImport } from './routes/api/admin/sheet-test'
@@ -87,6 +89,11 @@ const TerminosRoute = TerminosRouteImport.update({
   path: '/terminos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VideoRoute = VideoRouteImport.update({
+  id: '/video',
+  path: '/video',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiBookImageRoute = ApiBookImageRouteImport.update({
   id: '/api/book-image',
   path: '/api/book-image',
@@ -115,6 +122,11 @@ const ApiStoryRoute = ApiStoryRouteImport.update({
 const ApiStoryFinishRoute = ApiStoryFinishRouteImport.update({
   id: '/api/story-finish',
   path: '/api/story-finish',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiVideoRoute = ApiVideoRouteImport.update({
+  id: '/api/video',
+  path: '/api/video',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAdminMetaRoute = ApiAdminMetaRouteImport.update({
@@ -155,12 +167,14 @@ export interface FileRoutesByFullPath {
   '/pruebas_solo_pruebas': typeof Pruebas_solo_pruebasRoute
   '/reembolsos': typeof ReembolsosRoute
   '/terminos': typeof TerminosRoute
+  '/video': typeof VideoRoute
   '/api/book-image': typeof ApiBookImageRoute
   '/api/health': typeof ApiHealthRoute
   '/api/image': typeof ApiImageRoute
   '/api/my-book': typeof ApiMyBookRoute
   '/api/story': typeof ApiStoryRoute
   '/api/story-finish': typeof ApiStoryFinishRoute
+  '/api/video': typeof ApiVideoRoute
   '/api/admin/meta': typeof ApiAdminMetaRoute
   '/api/admin/orders': typeof ApiAdminOrdersRoute
   '/api/admin/sheet-test': typeof ApiAdminSheetTestRoute
@@ -179,12 +193,14 @@ export interface FileRoutesByTo {
   '/pruebas_solo_pruebas': typeof Pruebas_solo_pruebasRoute
   '/reembolsos': typeof ReembolsosRoute
   '/terminos': typeof TerminosRoute
+  '/video': typeof VideoRoute
   '/api/book-image': typeof ApiBookImageRoute
   '/api/health': typeof ApiHealthRoute
   '/api/image': typeof ApiImageRoute
   '/api/my-book': typeof ApiMyBookRoute
   '/api/story': typeof ApiStoryRoute
   '/api/story-finish': typeof ApiStoryFinishRoute
+  '/api/video': typeof ApiVideoRoute
   '/api/admin/meta': typeof ApiAdminMetaRoute
   '/api/admin/orders': typeof ApiAdminOrdersRoute
   '/api/admin/sheet-test': typeof ApiAdminSheetTestRoute
@@ -204,12 +220,14 @@ export interface FileRoutesById {
   '/pruebas_solo_pruebas': typeof Pruebas_solo_pruebasRoute
   '/reembolsos': typeof ReembolsosRoute
   '/terminos': typeof TerminosRoute
+  '/video': typeof VideoRoute
   '/api/book-image': typeof ApiBookImageRoute
   '/api/health': typeof ApiHealthRoute
   '/api/image': typeof ApiImageRoute
   '/api/my-book': typeof ApiMyBookRoute
   '/api/story': typeof ApiStoryRoute
   '/api/story-finish': typeof ApiStoryFinishRoute
+  '/api/video': typeof ApiVideoRoute
   '/api/admin/meta': typeof ApiAdminMetaRoute
   '/api/admin/orders': typeof ApiAdminOrdersRoute
   '/api/admin/sheet-test': typeof ApiAdminSheetTestRoute
@@ -230,12 +248,14 @@ export interface FileRouteTypes {
     | '/pruebas_solo_pruebas'
     | '/reembolsos'
     | '/terminos'
+    | '/video'
     | '/api/book-image'
     | '/api/health'
     | '/api/image'
     | '/api/my-book'
     | '/api/story'
     | '/api/story-finish'
+    | '/api/video'
     | '/api/admin/meta'
     | '/api/admin/orders'
     | '/api/admin/sheet-test'
@@ -254,12 +274,14 @@ export interface FileRouteTypes {
     | '/pruebas_solo_pruebas'
     | '/reembolsos'
     | '/terminos'
+    | '/video'
     | '/api/book-image'
     | '/api/health'
     | '/api/image'
     | '/api/my-book'
     | '/api/story'
     | '/api/story-finish'
+    | '/api/video'
     | '/api/admin/meta'
     | '/api/admin/orders'
     | '/api/admin/sheet-test'
@@ -278,12 +300,14 @@ export interface FileRouteTypes {
     | '/pruebas_solo_pruebas'
     | '/reembolsos'
     | '/terminos'
+    | '/video'
     | '/api/book-image'
     | '/api/health'
     | '/api/image'
     | '/api/my-book'
     | '/api/story'
     | '/api/story-finish'
+    | '/api/video'
     | '/api/admin/meta'
     | '/api/admin/orders'
     | '/api/admin/sheet-test'
@@ -303,12 +327,14 @@ export interface RootRouteChildren {
   Pruebas_solo_pruebasRoute: typeof Pruebas_solo_pruebasRoute
   ReembolsosRoute: typeof ReembolsosRoute
   TerminosRoute: typeof TerminosRoute
+  VideoRoute: typeof VideoRoute
   ApiBookImageRoute: typeof ApiBookImageRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiImageRoute: typeof ApiImageRoute
   ApiMyBookRoute: typeof ApiMyBookRoute
   ApiStoryRoute: typeof ApiStoryRoute
   ApiStoryFinishRoute: typeof ApiStoryFinishRoute
+  ApiVideoRoute: typeof ApiVideoRoute
   ApiAdminMetaRoute: typeof ApiAdminMetaRoute
   ApiAdminOrdersRoute: typeof ApiAdminOrdersRoute
   ApiAdminSheetTestRoute: typeof ApiAdminSheetTestRoute
@@ -395,6 +421,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TerminosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/video': {
+      id: '/video'
+      path: '/video'
+      fullPath: '/video'
+      preLoaderRoute: typeof VideoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/book-image': {
       id: '/api/book-image'
       path: '/api/book-image'
@@ -435,6 +468,13 @@ declare module '@tanstack/react-router' {
       path: '/api/story-finish'
       fullPath: '/api/story-finish'
       preLoaderRoute: typeof ApiStoryFinishRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/video': {
+      id: '/api/video'
+      path: '/api/video'
+      fullPath: '/api/video'
+      preLoaderRoute: typeof ApiVideoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/admin/meta': {
@@ -487,12 +527,14 @@ const rootRouteChildren: RootRouteChildren = {
   Pruebas_solo_pruebasRoute: Pruebas_solo_pruebasRoute,
   ReembolsosRoute: ReembolsosRoute,
   TerminosRoute: TerminosRoute,
+  VideoRoute: VideoRoute,
   ApiBookImageRoute: ApiBookImageRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiImageRoute: ApiImageRoute,
   ApiMyBookRoute: ApiMyBookRoute,
   ApiStoryRoute: ApiStoryRoute,
   ApiStoryFinishRoute: ApiStoryFinishRoute,
+  ApiVideoRoute: ApiVideoRoute,
   ApiAdminMetaRoute: ApiAdminMetaRoute,
   ApiAdminOrdersRoute: ApiAdminOrdersRoute,
   ApiAdminSheetTestRoute: ApiAdminSheetTestRoute,

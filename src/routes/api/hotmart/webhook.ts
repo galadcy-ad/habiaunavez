@@ -1,8 +1,9 @@
 import { timingSafeEqual } from "node:crypto";
 import { createFileRoute } from "@tanstack/react-router";
 import { waitUntil } from "@vercel/functions";
-import { extrasForOffer, HOTMART_ADDON_PRODUCTS } from "@/lib/checkout-config";
+import { extrasForOffer, HOTMART_ADDON_PRODUCTS, VIDEO_EXTRA_ID } from "@/lib/checkout-config";
 import { completeBook } from "@/server/book-images";
+import { kickVideo, queueVideo } from "@/server/book-video";
 import { normalizePhone, recordAddon, recordPayment, revokePayment } from "@/server/orders";
 
 const APPROVED_EVENTS = new Set(["PURCHASE_APPROVED", "PURCHASE_COMPLETE"]);
@@ -68,7 +69,12 @@ export const Route = createFileRoute("/api/hotmart/webhook")({
             const orderId = asString(asObject(purchase["origin"])["sck"]) || undefined;
             const paidOrderId = await recordAddon(orderId, buyerEmail, addonExtra);
             // Con el libro ya pagado, se crean las páginas para colorear en el servidor.
-            if (paidOrderId) waitUntil(completeBook(paidOrderId));
+            if (paidOrderId && addonExtra === VIDEO_EXTRA_ID) {
+              // El video se arma por pasos en llamadas propias del servidor.
+              await queueVideo(paidOrderId);
+              const origin = new URL(request.url).origin;
+              waitUntil(completeBook(paidOrderId).then(() => kickVideo(paidOrderId, origin)));
+            } else if (paidOrderId) waitUntil(completeBook(paidOrderId));
             return Response.json({
               ok: true,
               result: paidOrderId ? "addon_matched" : "addon_pending",

@@ -9,7 +9,7 @@ import {
   type OrderView,
   type StoryRequest,
 } from "@/lib/book-types";
-import { COLORING_EXTRA_ID } from "@/lib/checkout-config";
+import { COLORING_EXTRA_ID, VIDEO_EXTRA_ID } from "@/lib/checkout-config";
 import { notifyRecovery } from "./recovery-hook";
 import { sendToSheet, updateSheetRow } from "./sheets";
 import { sumCosts, writePages, type StoryCost } from "./story";
@@ -416,6 +416,7 @@ export async function toOrderView(order: Order, beta: boolean): Promise<OrderVie
     coloring: access.coloring,
     book: publicBook(book),
     images: visible,
+    ...(order.paid && order.paidExtras.includes(VIDEO_EXTRA_ID) ? { video: true } : {}),
     ...(access.paid ? {} : { expiresAt: holdExpiry(order) }),
   };
 }

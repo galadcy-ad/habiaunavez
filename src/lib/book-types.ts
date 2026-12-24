@@ -86,6 +86,8 @@ export interface OrderView {
   coloring: boolean;
   book: Book;
   images: Record<string, string>;
+  /** true si el video del cuento está pagado. */
+  video?: boolean;
   /** Solo en pedidos sin pagar: hasta cuándo queda reservado el libro (ISO). */
   expiresAt?: string;
   /** true si la reserva venció: el libro no se muestra hasta que se pague o se dé más tiempo. */
@@ -121,4 +123,12 @@ export interface OrderSummary {
   /** Costo del cuento (Claude) y de las imágenes (Gemini, estimado) en USD. */
   costClaudeUsd: number;
   costGeminiUsd: number;
+}
+
+/** Estado del video del cuento para el navegador. */
+export interface VideoStatus {
+  state: "none" | "working" | "done" | "error";
+  /** Avance de 0 a 100. */
+  progress: number;
+  url?: string;
 }

@@ -375,3 +375,16 @@
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* Portada que se acerca despacio en la página del video del cuento. */
+@keyframes video-cover-zoom {
+  from {
+    transform: translateX(-50%) scale(1);
+  }
+  to {
+    transform: translateX(-50%) scale(1.12);
+  }
+}
+.video-cover-zoom {
+  animation: video-cover-zoom 9s ease-in-out infinite alternate;
+}
