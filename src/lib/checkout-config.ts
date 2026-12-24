@@ -25,6 +25,7 @@ export const VIDEO_CHECKOUT_URL = "";
 export const HOTMART_ADDON_PRODUCTS: Record<string, string> = {
   "9333339": COLORING_EXTRA_ID, // Versión para colorear, US$3,90
   "9333358": SECOND_BOOK_EXTRA_ID, // Segundo libro personalizado, US$3,97
+  "9403462": VIDEO_EXTRA_ID, // Video del cuento personalizado, US$19,99
 };
 export const CHARACTERS_EXTRA_ID = "extras-chars";
 
