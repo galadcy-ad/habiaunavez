@@ -19,8 +19,8 @@ export const VIDEO_PRICE_USD = 19.99;
  * Oferta de Hotmart del video (código de oferta y enlace del producto). Mientras
  * el código esté vacío, la oferta del video no se muestra a nadie.
  */
-export const VIDEO_OFFER_CODE = "";
-export const VIDEO_CHECKOUT_URL = "";
+export const VIDEO_OFFER_CODE = "vu3euhtl";
+export const VIDEO_CHECKOUT_URL = "https://pay.hotmart.com/I109162352X";
 
 export const HOTMART_ADDON_PRODUCTS: Record<string, string> = {
   "9333339": COLORING_EXTRA_ID, // Versión para colorear, US$3,90
