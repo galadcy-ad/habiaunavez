@@ -285,7 +285,7 @@ function VideoOffer({ order, name }: { order: OrderView; name: string }) {
           <span className="text-2xl font-extrabold text-cta">{formatUsd(VIDEO_PRICE_USD)}</span>
         </p>
         <p className="mt-1 text-xs font-semibold text-muted-foreground">
-          Solo se ofrece aquí, junto a tu compra del libro.
+          Sin mensualidades. Es tuyo para siempre.
         </p>
       </div>
       {available ? (

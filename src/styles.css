@@ -379,10 +379,10 @@
 /* Portada que se acerca despacio en la página del video del cuento. */
 @keyframes video-cover-zoom {
   from {
-    transform: translateX(-50%) scale(1);
+    transform: scale(1);
   }
   to {
-    transform: translateX(-50%) scale(1.12);
+    transform: scale(1.12);
   }
 }
 .video-cover-zoom {
