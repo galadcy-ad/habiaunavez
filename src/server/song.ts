@@ -34,7 +34,7 @@ export async function writeLyrics(order: Order, style: SongStyle): Promise<strin
   const client = new Anthropic();
   const response = await client.messages.create({
     model: process.env["STORY_MODEL"] || "claude-sonnet-5-5",
-    max_tokens: 1200,
+    max_tokens: 6000,
     messages: [
       {
         role: "user",
@@ -48,10 +48,13 @@ export async function writeLyrics(order: Order, style: SongStyle): Promise<strin
       },
     ],
   });
-  return response.content
+  const lyrics = response.content
     .map((block) => (block.type === "text" ? block.text : ""))
     .join("")
     .trim();
+  if (!lyrics)
+    throw new Error(`lyrics_empty (${response.stop_reason}, páginas ${order.book.pages.length})`);
+  return lyrics;
 }
 
 interface AudioFound {
