@@ -345,7 +345,7 @@ function Payment() {
               src={directUrl}
               title="Pago seguro con Hotmart"
               allow="payment"
-              className="mt-4 h-[1750px] w-full rounded-2xl border border-border bg-card"
+              className="mt-4 h-[2200px] w-full rounded-2xl border border-border bg-card"
             />
           ) : (
             <>
