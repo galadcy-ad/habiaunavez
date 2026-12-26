@@ -73,6 +73,12 @@ function findAudio(value: unknown): AudioFound | null {
     const mime = typeof record["mime_type"] === "string" ? record["mime_type"] : "audio/mpeg";
     return { data: record["data"], mimeType: mime };
   }
+  const inline = (record["inlineData"] ?? record["inline_data"]) as
+    Record<string, unknown> | undefined;
+  if (inline && typeof inline["data"] === "string") {
+    const mime = String(inline["mimeType"] ?? inline["mime_type"] ?? "");
+    if (mime.startsWith("audio/")) return { data: inline["data"], mimeType: mime };
+  }
   for (const child of Object.values(record)) {
     const found = findAudio(child);
     if (found) return found;
@@ -95,9 +101,6 @@ export async function generateSong(
     `Sing exactly these lyrics:\n\n${lyrics}`;
   // Por Vertex se usan los créditos de Google Cloud; si no hay clave de Vertex, la de Gemini.
   const project = process.env["VERTEX_PROJECT"] || "766356194201";
-  const url = vertexKey
-    ? `https://aiplatform.googleapis.com/v1/projects/${encodeURIComponent(project)}/locations/global/interactions?key=${encodeURIComponent(vertexKey)}`
-    : "https://generativelanguage.googleapis.com/v1beta/interactions";
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (!vertexKey && geminiKey) headers["x-goog-api-key"] = geminiKey;
   const models = process.env["SONG_MODEL"]
@@ -107,15 +110,24 @@ export async function generateSong(
   let model = "";
   let detail = "";
   for (const candidate of models) {
-    const response = await fetch(url, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
-        model: candidate,
-        store: false,
-        input: [{ type: "user_input", content: [{ type: "text", text }] }],
-      }),
-    });
+    // Vertex con clave de API solo admite generateContent.
+    const response = vertexKey
+      ? await fetch(
+          `https://aiplatform.googleapis.com/v1/projects/${encodeURIComponent(project)}/locations/global/publishers/google/models/${encodeURIComponent(candidate)}:generateContent?key=${encodeURIComponent(vertexKey)}`,
+          {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              contents: [{ role: "user", parts: [{ text }] }],
+              generationConfig: { responseModalities: ["AUDIO", "TEXT"] },
+            }),
+          },
+        )
+      : await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ model: candidate, input: text }),
+        });
     const raw = await response.text();
     if (!response.ok) {
       detail = `song_api_${response.status} (${candidate}): ${raw.slice(0, 300)}`;
