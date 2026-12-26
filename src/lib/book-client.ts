@@ -7,6 +7,7 @@ import {
   type ImageResponse,
   type OrderView,
   type StoryRequest,
+  type SongsStatus,
   type VideoStatus,
 } from "./book-types";
 import { COLORING_EXTRA_ID } from "./checkout-config";
@@ -268,6 +269,11 @@ export function testSheet(): Promise<{ ok: boolean; detail: string }> {
 /** Avance del video del cuento. Si está pagado y sin empezar, lo pone en marcha. */
 export function fetchVideoStatus(orderId: string): Promise<VideoStatus> {
   return postJson<VideoStatus>("/api/video", { orderId });
+}
+
+/** Canciones del cuento. Si están pagadas y sin empezar, las pone en marcha. */
+export function fetchSongsStatus(orderId: string): Promise<SongsStatus> {
+  return postJson<SongsStatus>("/api/song", { orderId });
 }
 
 /** Recuerda que la oferta del video ya se mostró para este pedido, para no repetirla sola. */

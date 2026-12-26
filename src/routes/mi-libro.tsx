@@ -18,6 +18,7 @@ import { BOOK_PAGES, HOLD_HOURS, type OrderView } from "@/lib/book-types";
 import { bonusTitle, CHECKOUT_BONUSES } from "@/lib/funnel-data";
 import { orderPriceUsd, VIDEO_OFFER_CODE } from "@/lib/checkout-config";
 import { trackPixel, trackPixelOnce } from "@/lib/pixel";
+import { SongsCard } from "@/components/book/SongsCard";
 import { WhatsAppButton } from "@/components/book/WhatsAppButton";
 import { WhatsAppFloat } from "@/components/book/WhatsAppFloat";
 import { timeLeft, WHATSAPP_DISPLAY } from "@/lib/contact";
@@ -173,6 +174,7 @@ function MyBook() {
           coloring={view.order.coloring}
           onStartNew={() => window.location.assign("/")}
         />
+        {view.order.songs && <SongsCard orderId={view.order.orderId} childName={childName} />}
         {(view.order.video || VIDEO_OFFER_CODE) && (
           <a
             href={`/video?pedido=${encodeURIComponent(view.order.orderId)}`}

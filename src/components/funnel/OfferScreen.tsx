@@ -145,38 +145,42 @@ export function OfferScreen({ state, onProceedToCheckout }: OfferScreenProps) {
       </p>
 
       {SHOW_SOCIAL_PROOF && (
-      <section className="mt-8 w-full text-left">
-        <h2 className="text-xl font-bold text-center text-foreground">
-          Mira la reacción de quienes ya lo recibieron
-        </h2>
-        <p className="mt-1 text-xs text-center text-muted-foreground">
-          Testimonios reales de familias que sorprendieron a sus pequeños
-        </p>
-        <div className="mt-4 space-y-3">
-          {TESTIMONIALS.map((t) => (
-            <div key={t.name} className="rounded-2xl border border-border bg-card p-4 shadow-xs">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-bold text-foreground">{t.name}</p>
-                  <p className="text-[11px] text-muted-foreground">{t.meta}</p>
+        <section className="mt-8 w-full text-left">
+          <h2 className="text-xl font-bold text-center text-foreground">
+            Mira la reacción de quienes ya lo recibieron
+          </h2>
+          <p className="mt-1 text-xs text-center text-muted-foreground">
+            Testimonios reales de familias que sorprendieron a sus pequeños
+          </p>
+          <div className="mt-4 space-y-3">
+            {TESTIMONIALS.map((t) => (
+              <div key={t.name} className="rounded-2xl border border-border bg-card p-4 shadow-xs">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-bold text-foreground">{t.name}</p>
+                    <p className="text-[11px] text-muted-foreground">{t.meta}</p>
+                  </div>
+                  <div className="flex items-center gap-0.5 text-gold">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star key={i} className="h-3.5 w-3.5 fill-current" />
+                    ))}
+                  </div>
                 </div>
-                <div className="flex items-center gap-0.5 text-gold">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} className="h-3.5 w-3.5 fill-current" />
-                  ))}
-                </div>
+                <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">
+                  &ldquo;{t.text}&rdquo;
+                </p>
               </div>
-              <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">&ldquo;{t.text}&rdquo;</p>
-            </div>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
       )}
 
       <div className="mt-6 w-full rounded-2xl border border-warm-border bg-warm-surface/70 p-4 flex items-center gap-3 text-left">
         <ShieldCheck className="h-8 w-8 shrink-0 text-cta" />
         <p className="text-xs leading-relaxed text-muted-foreground">
-          <strong className="font-semibold text-foreground">Garantía de 7 días y ajustes gratis.</strong>{" "}
+          <strong className="font-semibold text-foreground">
+            Garantía de 7 días y ajustes gratis.
+          </strong>{" "}
           Si deseas cambiar cualquier detalle de la historia o el personaje, lo hacemos sin costo.
         </p>
       </div>

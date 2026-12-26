@@ -1,5 +1,16 @@
 import { useState } from "react";
-import { BookOpen, Check, CreditCard, Lock, Mail, Printer, ShieldCheck, Sparkles, Star, Wallet } from "lucide-react";
+import {
+  BookOpen,
+  Check,
+  CreditCard,
+  Lock,
+  Mail,
+  Printer,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Wallet,
+} from "lucide-react";
 import { toast } from "sonner";
 import { BrandHeader } from "./BrandHeader";
 import {
@@ -131,16 +142,19 @@ export function CheckoutScreen({
               descubrió el verdadero poder de {moralPhrase}…&rdquo;
             </p>
             <div className="pt-2 border-t border-border flex items-center justify-between">
-              <span>Dedicatoria: Con amor, {completedOrder.state.dedicationFrom || completedOrder.buyerName}</span>
+              <span>
+                Dedicatoria: Con amor,{" "}
+                {completedOrder.state.dedicationFrom || completedOrder.buyerName}
+              </span>
               <span className="font-bold text-cta">{formatUsd(completedOrder.totalUsd)}</span>
             </div>
           </div>
         </div>
 
         <div className="mt-5 w-full rounded-2xl bg-warm-surface border border-warm-border p-3.5 text-left text-xs text-muted-foreground">
-          <strong className="font-semibold text-foreground">Modo demostración:</strong> Este checkout es
-          una simulación local sin cobro real. El pedido se guardó en este navegador para que pruebes el
-          flujo completo y &ldquo;Mis pedidos&rdquo;.
+          <strong className="font-semibold text-foreground">Modo demostración:</strong> Este
+          checkout es una simulación local sin cobro real. El pedido se guardó en este navegador
+          para que pruebes el flujo completo y &ldquo;Mis pedidos&rdquo;.
         </div>
 
         <div className="mt-5 flex w-full flex-col sm:flex-row gap-3">
@@ -334,8 +348,8 @@ export function CheckoutScreen({
             </div>
           ) : (
             <p className="rounded-xl bg-muted/50 p-3 text-xs leading-relaxed text-muted-foreground">
-              Al pulsar <strong>Pagar ahora</strong>, se aprobará al instante tu acceso al libro digital
-              de {displayName} y sus bonos incluidos.
+              Al pulsar <strong>Pagar ahora</strong>, se aprobará al instante tu acceso al libro
+              digital de {displayName} y sus bonos incluidos.
             </p>
           )}
 
@@ -391,17 +405,18 @@ export function CheckoutScreen({
       </button>
 
       <div className="mt-6 w-full space-y-2.5 text-left">
-        {SHOW_SOCIAL_PROOF && TESTIMONIALS.map((t) => (
-          <div key={t.name} className="rounded-xl border border-border/70 bg-card/85 p-3.5">
-            <div className="flex items-center gap-1 text-gold">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} className="h-3 w-3 fill-current" />
-              ))}
+        {SHOW_SOCIAL_PROOF &&
+          TESTIMONIALS.map((t) => (
+            <div key={t.name} className="rounded-xl border border-border/70 bg-card/85 p-3.5">
+              <div className="flex items-center gap-1 text-gold">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star key={i} className="h-3 w-3 fill-current" />
+                ))}
+              </div>
+              <p className="mt-1.5 text-xs text-muted-foreground">&ldquo;{t.text}&rdquo;</p>
+              <p className="mt-1 text-[11px] font-bold text-foreground">{t.name}</p>
             </div>
-            <p className="mt-1.5 text-xs text-muted-foreground">&ldquo;{t.text}&rdquo;</p>
-            <p className="mt-1 text-[11px] font-bold text-foreground">{t.name}</p>
-          </div>
-        ))}
+          ))}
       </div>
 
       <div className="mt-5 flex items-center gap-2 text-[11px] text-muted-foreground">

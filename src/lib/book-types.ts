@@ -88,6 +88,8 @@ export interface OrderView {
   images: Record<string, string>;
   /** true si el video del cuento está pagado. */
   video?: boolean;
+  /** true si las canciones del cuento están pagadas. */
+  songs?: boolean;
   /** Solo en pedidos sin pagar: hasta cuándo queda reservado el libro (ISO). */
   expiresAt?: string;
   /** true si la reserva venció: el libro no se muestra hasta que se pague o se dé más tiempo. */
@@ -131,4 +133,15 @@ export interface VideoStatus {
   /** Avance de 0 a 100. */
   progress: number;
   url?: string;
+}
+
+export interface SongItem {
+  style: string;
+  title: string;
+  url: string;
+}
+
+export interface SongsStatus {
+  state: "none" | "working" | "done" | "error";
+  songs: SongItem[];
 }

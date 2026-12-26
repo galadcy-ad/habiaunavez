@@ -32,9 +32,9 @@ function Terms() {
 
       <H2>2. Vista previa y compra</H2>
       <p>
-        Antes de pagar puedes ver gratis la portada de tu cuento. El libro
-        completo se libera al confirmarse el pago. Los extras opcionales (versión para colorear y
-        personajes adicionales) solo se incluyen si los eliges y los pagas.
+        Antes de pagar puedes ver gratis la portada de tu cuento. El libro completo se libera al
+        confirmarse el pago. Los extras opcionales (versión para colorear y personajes adicionales)
+        solo se incluyen si los eliges y los pagas.
       </p>
       <p>
         Los pagos se procesan a través de Hotmart, que actúa como plataforma de pago. Al pagar

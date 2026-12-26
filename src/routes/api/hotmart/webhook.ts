@@ -4,6 +4,7 @@ import { waitUntil } from "@vercel/functions";
 import { extrasForOffer, HOTMART_ADDON_PRODUCTS, VIDEO_EXTRA_ID } from "@/lib/checkout-config";
 import { completeBook } from "@/server/book-images";
 import { kickVideo, queueVideo } from "@/server/book-video";
+import { kickSongs } from "@/server/song";
 import { normalizePhone, recordAddon, recordPayment, revokePayment } from "@/server/orders";
 
 const APPROVED_EVENTS = new Set(["PURCHASE_APPROVED", "PURCHASE_COMPLETE"]);
@@ -74,7 +75,11 @@ export const Route = createFileRoute("/api/hotmart/webhook")({
               await queueVideo(paidOrderId);
               const origin = new URL(request.url).origin;
               waitUntil(completeBook(paidOrderId).then(() => kickVideo(paidOrderId, origin)));
-            } else if (paidOrderId) waitUntil(completeBook(paidOrderId));
+            } else if (paidOrderId) {
+              // Las canciones necesitan el cuento escrito: se piden al terminar el libro.
+              const origin = new URL(request.url).origin;
+              waitUntil(completeBook(paidOrderId).then(() => kickSongs(paidOrderId, origin)));
+            }
             return Response.json({
               ok: true,
               result: paidOrderId ? "addon_matched" : "addon_pending",
@@ -90,7 +95,12 @@ export const Route = createFileRoute("/api/hotmart/webhook")({
             });
             // El libro se termina en el servidor apenas se aprueba el pago: no depende
             // de que el comprador vuelva a la página (PSE, Pix o cerrar la pestaña).
-            if (result.orderId) waitUntil(completeBook(result.orderId));
+            if (result.orderId) {
+              const paidId = result.orderId;
+              const origin = new URL(request.url).origin;
+              // Si el order bump de canciones llegó antes que este aviso, se crean ahora.
+              waitUntil(completeBook(paidId).then(() => kickSongs(paidId, origin)));
+            }
             return Response.json({ ok: true, result: result.status });
           }
           if (REVOKED_EVENTS.has(event)) {

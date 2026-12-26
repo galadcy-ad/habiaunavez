@@ -26,10 +26,14 @@ export const VIDEO_PRICE_USD = 19.99;
 export const VIDEO_OFFER_CODE = "vu3euhtl";
 export const VIDEO_CHECKOUT_URL = "https://pay.hotmart.com/I109162352X";
 
+/** Order bump: dos canciones del cuento (alegre y de cuna). */
+export const SONGS_EXTRA_ID = "canciones";
+
 export const HOTMART_ADDON_PRODUCTS: Record<string, string> = {
   "9333339": COLORING_EXTRA_ID, // Versión para colorear, US$3,90
   "9333358": SECOND_BOOK_EXTRA_ID, // Segundo libro personalizado, US$3,97
   "9403462": VIDEO_EXTRA_ID, // Video del cuento personalizado, US$19,99
+  "9425382": SONGS_EXTRA_ID, // Canciones del cuento, US$4,90
 };
 export const CHARACTERS_EXTRA_ID = "extras-chars";
 

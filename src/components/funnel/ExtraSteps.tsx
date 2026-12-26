@@ -47,7 +47,9 @@ export function ExtraSteps({ screen, state, onUpdate, onNavigate }: ExtraStepsPr
                 <span className="text-3xl" aria-hidden>
                   {theme.emoji}
                 </span>
-                <span className="mt-2 block text-base font-bold text-foreground">{theme.label}</span>
+                <span className="mt-2 block text-base font-bold text-foreground">
+                  {theme.label}
+                </span>
                 <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
                   {theme.desc}
                 </span>
@@ -84,7 +86,8 @@ export function ExtraSteps({ screen, state, onUpdate, onNavigate }: ExtraStepsPr
         ¿Quién acompaña a <span className="text-primary">{displayName}</span> en la historia?
       </h1>
       <p className="mt-2 text-center text-sm text-muted-foreground">
-        Pueden ser hermanos, abuelos, amigos o mascotas. Aparecerán en el cuento y en las ilustraciones.
+        Pueden ser hermanos, abuelos, amigos o mascotas. Aparecerán en el cuento y en las
+        ilustraciones.
       </p>
 
       <div className="mt-5 w-full space-y-4">

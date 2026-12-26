@@ -1,6 +1,10 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { put } from "@vercel/blob";
-import type { Order } from "./orders";
+import { SONGS_EXTRA_ID } from "@/lib/checkout-config";
+import type { SongItem, SongsStatus } from "@/lib/book-types";
+import { stepSignature } from "./book-video";
+import { getOrder, type Order } from "./orders";
+import { getJson, setJson } from "./store";
 
 /** Canción personalizada del cuento: letra a partir de la historia y música cantada. */
 
@@ -10,6 +14,8 @@ function songModel(): string {
 
 export interface SongStyle {
   id: string;
+  /** Nombre que ve el comprador. */
+  title: string;
   /** Descripción musical, en inglés, para el generador. */
   prompt: string;
 }
@@ -17,11 +23,13 @@ export interface SongStyle {
 export const SONG_STYLES: SongStyle[] = [
   {
     id: "alegre",
+    title: "Para cantar y bailar",
     prompt:
       "Joyful children's pop song, bright acoustic guitar, ukulele, hand claps and light percussion, warm female lead vocal with a kids' choir joining the chorus, catchy sing-along melody, 110 bpm",
   },
   {
     id: "cuna",
+    title: "Canción de cuna",
     prompt:
       "Gentle lullaby, soft piano and music box, warm tender female vocal, slow and soothing, dreamy strings, 70 bpm",
   },
@@ -158,4 +166,86 @@ export async function generateSong(
     },
   );
   return { url: blob.url, model };
+}
+
+interface SongsState {
+  status: "working" | "done" | "error";
+  songs: SongItem[];
+  attempts: number;
+  updatedAt: string;
+  error?: string;
+}
+
+const songsKey = (id: string) => `songs:${id}`;
+const MAX_ATTEMPTS = 4;
+
+export function hasSongs(order: Order): boolean {
+  return order.paid && order.paidExtras.includes(SONGS_EXTRA_ID);
+}
+
+export async function songsStatus(id: string): Promise<SongsStatus & { stale: boolean }> {
+  const state = await getJson<SongsState>(songsKey(id));
+  if (!state) return { state: "none", songs: [], stale: false };
+  const age = Date.now() - new Date(state.updatedAt).getTime();
+  return {
+    state: state.status,
+    songs: state.songs,
+    stale: state.status === "working" && age > 240_000 && state.attempts < MAX_ATTEMPTS,
+  };
+}
+
+/** Crea las canciones que falten del pedido. Corre en una llamada propia del servidor. */
+export async function makeSongs(id: string, force = false): Promise<void> {
+  const order = await getOrder(id);
+  if (!order || (!force && !hasSongs(order)) || order.book.pages.length === 0) return;
+  const current = await getJson<SongsState>(songsKey(id));
+  if (current?.status === "done") return;
+  const state: SongsState = {
+    status: "working",
+    songs: current?.songs ?? [],
+    attempts: (current?.attempts ?? 0) + 1,
+    updatedAt: new Date().toISOString(),
+  };
+  await setJson(songsKey(id), state);
+  const missing = SONG_STYLES.filter((style) => !state.songs.some((s) => s.style === style.id));
+  const results = await Promise.allSettled(
+    missing.map(async (style) => {
+      const lyrics = await writeLyrics(order, style);
+      const song = await generateSong(order, style, lyrics);
+      return { style: style.id, title: style.title, url: song.url } satisfies SongItem;
+    }),
+  );
+  let error = "";
+  for (const result of results) {
+    if (result.status === "fulfilled") state.songs.push(result.value);
+    else error = result.reason instanceof Error ? result.reason.message : String(result.reason);
+  }
+  state.songs.sort(
+    (a, b) =>
+      SONG_STYLES.findIndex((s) => s.id === a.style) -
+      SONG_STYLES.findIndex((s) => s.id === b.style),
+  );
+  const complete = state.songs.length === SONG_STYLES.length;
+  state.status = complete ? "done" : state.attempts >= MAX_ATTEMPTS ? "error" : "working";
+  // Si faltó alguna, queda "en proceso" con fecha vieja para que se reintente sola.
+  state.updatedAt = complete
+    ? new Date().toISOString()
+    : new Date(Date.now() - 200_000).toISOString();
+  if (error) state.error = error.slice(0, 300);
+  else delete state.error;
+  await setJson(songsKey(id), state);
+}
+
+/** Llama al propio servidor para crear las canciones en una llamada nueva. */
+export async function kickSongs(id: string, origin: string): Promise<void> {
+  try {
+    await fetch(`${origin}/api/song`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ orderId: id, step: stepSignature(id) }),
+      signal: AbortSignal.timeout(4000),
+    });
+  } catch {
+    // Solo interesa que la llamada salga: el trabajo sigue por su cuenta.
+  }
 }
