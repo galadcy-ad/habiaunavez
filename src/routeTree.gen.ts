@@ -26,6 +26,7 @@ import { Route as ApiBookImageRouteImport } from './routes/api/book-image'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiImageRouteImport } from './routes/api/image'
 import { Route as ApiMyBookRouteImport } from './routes/api/my-book'
+import { Route as ApiSongRouteImport } from './routes/api/song'
 import { Route as ApiStoryRouteImport } from './routes/api/story'
 import { Route as ApiStoryFinishRouteImport } from './routes/api/story-finish'
 import { Route as ApiVideoRouteImport } from './routes/api/video'
@@ -120,6 +121,11 @@ const ApiMyBookRoute = ApiMyBookRouteImport.update({
   path: '/api/my-book',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSongRoute = ApiSongRouteImport.update({
+  id: '/api/song',
+  path: '/api/song',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiStoryRoute = ApiStoryRouteImport.update({
   id: '/api/story',
   path: '/api/story',
@@ -179,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/api/image': typeof ApiImageRoute
   '/api/my-book': typeof ApiMyBookRoute
+  '/api/song': typeof ApiSongRoute
   '/api/story': typeof ApiStoryRoute
   '/api/story-finish': typeof ApiStoryFinishRoute
   '/api/video': typeof ApiVideoRoute
@@ -206,6 +213,7 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/api/image': typeof ApiImageRoute
   '/api/my-book': typeof ApiMyBookRoute
+  '/api/song': typeof ApiSongRoute
   '/api/story': typeof ApiStoryRoute
   '/api/story-finish': typeof ApiStoryFinishRoute
   '/api/video': typeof ApiVideoRoute
@@ -234,6 +242,7 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/api/image': typeof ApiImageRoute
   '/api/my-book': typeof ApiMyBookRoute
+  '/api/song': typeof ApiSongRoute
   '/api/story': typeof ApiStoryRoute
   '/api/story-finish': typeof ApiStoryFinishRoute
   '/api/video': typeof ApiVideoRoute
@@ -263,6 +272,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/image'
     | '/api/my-book'
+    | '/api/song'
     | '/api/story'
     | '/api/story-finish'
     | '/api/video'
@@ -290,6 +300,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/image'
     | '/api/my-book'
+    | '/api/song'
     | '/api/story'
     | '/api/story-finish'
     | '/api/video'
@@ -317,6 +328,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/image'
     | '/api/my-book'
+    | '/api/song'
     | '/api/story'
     | '/api/story-finish'
     | '/api/video'
@@ -345,6 +357,7 @@ export interface RootRouteChildren {
   ApiHealthRoute: typeof ApiHealthRoute
   ApiImageRoute: typeof ApiImageRoute
   ApiMyBookRoute: typeof ApiMyBookRoute
+  ApiSongRoute: typeof ApiSongRoute
   ApiStoryRoute: typeof ApiStoryRoute
   ApiStoryFinishRoute: typeof ApiStoryFinishRoute
   ApiVideoRoute: typeof ApiVideoRoute
@@ -476,6 +489,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMyBookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/song': {
+      id: '/api/song'
+      path: '/api/song'
+      fullPath: '/api/song'
+      preLoaderRoute: typeof ApiSongRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/story': {
       id: '/api/story'
       path: '/api/story'
@@ -553,6 +573,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   ApiImageRoute: ApiImageRoute,
   ApiMyBookRoute: ApiMyBookRoute,
+  ApiSongRoute: ApiSongRoute,
   ApiStoryRoute: ApiStoryRoute,
   ApiStoryFinishRoute: ApiStoryFinishRoute,
   ApiVideoRoute: ApiVideoRoute,
