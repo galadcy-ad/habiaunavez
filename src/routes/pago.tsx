@@ -13,7 +13,12 @@ import {
 } from "@/lib/book-client";
 import type { OrderView } from "@/lib/book-types";
 import { coverTitle } from "@/lib/book-title";
-import { buildCheckoutUrl, HOTMART_OFFERS, offerKey } from "@/lib/checkout-config";
+import {
+  buildCheckoutUrl,
+  CHECKOUT_PAGE_BUMP,
+  HOTMART_OFFERS,
+  offerKey,
+} from "@/lib/checkout-config";
 import {
   bonusTitle,
   calculateOrderTotals,
@@ -160,7 +165,8 @@ function Payment() {
   const [withExtra, setWithExtra] = useState(false);
   const formRef = useRef<HTMLDivElement>(null);
   const extra = STEP11_EXTRAS.find((item) => item.id === CHECKOUT_EXTRA_ID);
-  const extraOffered = Boolean(extra && HOTMART_OFFERS[CHECKOUT_EXTRA_ID]);
+  // La versión para colorear ahora se ofrece como order bump dentro del checkout de Hotmart.
+  const extraOffered = CHECKOUT_PAGE_BUMP && Boolean(extra && HOTMART_OFFERS[CHECKOUT_EXTRA_ID]);
   const chosen = withExtra && extraOffered ? [CHECKOUT_EXTRA_ID] : [];
   const offer = HOTMART_OFFERS[offerKey(chosen)] ?? HOTMART_OFFERS[""];
   const totalUsd = calculateOrderTotals(true, chosen, []).totalUsd;
@@ -210,7 +216,8 @@ function Payment() {
             offer,
             prefilledInfo,
             payment: {
-              onSuccess: () => window.location.assign("/mi-libro?estado=aprobado"),
+              onSuccess: () =>
+                window.location.assign(`/upsell-1a?pedido=${encodeURIComponent(order.orderId)}`),
               onAnalysis: () => window.location.assign("/mi-libro?estado=pendiente"),
             },
           })

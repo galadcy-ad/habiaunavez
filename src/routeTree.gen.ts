@@ -20,6 +20,7 @@ import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as Pruebas_solo_pruebasRouteImport } from './routes/pruebas_solo_pruebas'
 import { Route as ReembolsosRouteImport } from './routes/reembolsos'
 import { Route as TerminosRouteImport } from './routes/terminos'
+import { Route as Upsell1aRouteImport } from './routes/upsell-1a'
 import { Route as VideoRouteImport } from './routes/video'
 import { Route as ApiBookImageRouteImport } from './routes/api/book-image'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
@@ -87,6 +88,11 @@ const ReembolsosRoute = ReembolsosRouteImport.update({
 const TerminosRoute = TerminosRouteImport.update({
   id: '/terminos',
   path: '/terminos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Upsell1aRoute = Upsell1aRouteImport.update({
+  id: '/upsell-1a',
+  path: '/upsell-1a',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VideoRoute = VideoRouteImport.update({
@@ -167,6 +173,7 @@ export interface FileRoutesByFullPath {
   '/pruebas_solo_pruebas': typeof Pruebas_solo_pruebasRoute
   '/reembolsos': typeof ReembolsosRoute
   '/terminos': typeof TerminosRoute
+  '/upsell-1a': typeof Upsell1aRoute
   '/video': typeof VideoRoute
   '/api/book-image': typeof ApiBookImageRoute
   '/api/health': typeof ApiHealthRoute
@@ -193,6 +200,7 @@ export interface FileRoutesByTo {
   '/pruebas_solo_pruebas': typeof Pruebas_solo_pruebasRoute
   '/reembolsos': typeof ReembolsosRoute
   '/terminos': typeof TerminosRoute
+  '/upsell-1a': typeof Upsell1aRoute
   '/video': typeof VideoRoute
   '/api/book-image': typeof ApiBookImageRoute
   '/api/health': typeof ApiHealthRoute
@@ -220,6 +228,7 @@ export interface FileRoutesById {
   '/pruebas_solo_pruebas': typeof Pruebas_solo_pruebasRoute
   '/reembolsos': typeof ReembolsosRoute
   '/terminos': typeof TerminosRoute
+  '/upsell-1a': typeof Upsell1aRoute
   '/video': typeof VideoRoute
   '/api/book-image': typeof ApiBookImageRoute
   '/api/health': typeof ApiHealthRoute
@@ -248,6 +257,7 @@ export interface FileRouteTypes {
     | '/pruebas_solo_pruebas'
     | '/reembolsos'
     | '/terminos'
+    | '/upsell-1a'
     | '/video'
     | '/api/book-image'
     | '/api/health'
@@ -274,6 +284,7 @@ export interface FileRouteTypes {
     | '/pruebas_solo_pruebas'
     | '/reembolsos'
     | '/terminos'
+    | '/upsell-1a'
     | '/video'
     | '/api/book-image'
     | '/api/health'
@@ -300,6 +311,7 @@ export interface FileRouteTypes {
     | '/pruebas_solo_pruebas'
     | '/reembolsos'
     | '/terminos'
+    | '/upsell-1a'
     | '/video'
     | '/api/book-image'
     | '/api/health'
@@ -327,6 +339,7 @@ export interface RootRouteChildren {
   Pruebas_solo_pruebasRoute: typeof Pruebas_solo_pruebasRoute
   ReembolsosRoute: typeof ReembolsosRoute
   TerminosRoute: typeof TerminosRoute
+  Upsell1aRoute: typeof Upsell1aRoute
   VideoRoute: typeof VideoRoute
   ApiBookImageRoute: typeof ApiBookImageRoute
   ApiHealthRoute: typeof ApiHealthRoute
@@ -419,6 +432,13 @@ declare module '@tanstack/react-router' {
       path: '/terminos'
       fullPath: '/terminos'
       preLoaderRoute: typeof TerminosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/upsell-1a': {
+      id: '/upsell-1a'
+      path: '/upsell-1a'
+      fullPath: '/upsell-1a'
+      preLoaderRoute: typeof Upsell1aRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/video': {
@@ -527,6 +547,7 @@ const rootRouteChildren: RootRouteChildren = {
   Pruebas_solo_pruebasRoute: Pruebas_solo_pruebasRoute,
   ReembolsosRoute: ReembolsosRoute,
   TerminosRoute: TerminosRoute,
+  Upsell1aRoute: Upsell1aRoute,
   VideoRoute: VideoRoute,
   ApiBookImageRoute: ApiBookImageRoute,
   ApiHealthRoute: ApiHealthRoute,
