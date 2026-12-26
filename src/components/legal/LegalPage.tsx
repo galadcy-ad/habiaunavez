@@ -5,7 +5,6 @@ import { LEGAL } from "@/lib/legal-info";
 const LINKS = [
   { href: "/terminos", label: "Términos y condiciones" },
   { href: "/privacidad", label: "Privacidad" },
-  { href: "/reembolsos", label: "Reembolsos" },
   { href: "/mi-libro", label: "Abrir mi libro" },
 ] as const;
 
