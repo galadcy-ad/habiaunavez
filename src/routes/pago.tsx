@@ -16,6 +16,7 @@ import { coverTitle } from "@/lib/book-title";
 import {
   buildCheckoutUrl,
   CHECKOUT_PAGE_BUMP,
+  HOTMART_FULL_CHECKOUT,
   HOTMART_OFFERS,
   offerKey,
 } from "@/lib/checkout-config";
@@ -200,6 +201,9 @@ function Payment() {
   }, []);
 
   useEffect(() => {
+    // Con el order bump en Hotmart se usa el checkout completo (el formulario
+    // incrustado de Hotmart no muestra order bumps).
+    if (HOTMART_FULL_CHECKOUT) return;
     if (!order || !formRef.current) return;
     const target = formRef.current;
     // Al marcar o quitar el extra se vuelve a montar el formulario con la otra oferta.
@@ -336,10 +340,21 @@ function Payment() {
 
           <KidsStrip />
 
-          {!widgetFailed && !widgetReady && (
-            <p className="mt-4 text-sm text-muted-foreground">Cargando el pago seguro...</p>
+          {HOTMART_FULL_CHECKOUT ? (
+            <iframe
+              src={directUrl}
+              title="Pago seguro con Hotmart"
+              allow="payment"
+              className="mt-4 h-[1750px] w-full rounded-2xl border border-border bg-card"
+            />
+          ) : (
+            <>
+              {!widgetFailed && !widgetReady && (
+                <p className="mt-4 text-sm text-muted-foreground">Cargando el pago seguro...</p>
+              )}
+              <div ref={formRef} className="mt-4 w-full overflow-hidden rounded-2xl bg-card" />
+            </>
           )}
-          <div ref={formRef} className="mt-4 w-full overflow-hidden rounded-2xl bg-card" />
 
           {widgetFailed && (
             <a

@@ -61,6 +61,10 @@ export function VideoPage({ afterBookPurchase = false }: { afterBookPurchase?: b
   const [status, setStatus] = useState<VideoStatus | null>(null);
   const [justPaid, setJustPaid] = useState(false);
 
+  // Hotmart abre la página de gracias dentro del marco del pago: se pasa a la ventana completa.
+  useEffect(() => {
+    if (window.top && window.top !== window.self) window.top.location.href = window.location.href;
+  }, []);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (!afterBookPurchase && params.get("estado") === "aprobado") setJustPaid(true);

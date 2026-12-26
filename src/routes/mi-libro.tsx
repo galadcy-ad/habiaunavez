@@ -54,6 +54,10 @@ function MyBook() {
   // Hotmart trae aquí al comprador con ?estado=aprobado o ?estado=pendiente.
   const [arrival, setArrival] = useState<"" | "aprobado" | "pendiente">("");
   const [childName, setChildName] = useState("");
+  // Hotmart abre la página de gracias dentro del marco del pago: se pasa a la ventana completa.
+  useEffect(() => {
+    if (window.top && window.top !== window.self) window.top.location.href = window.location.href;
+  }, []);
   useEffect(() => {
     setChildName(getSavedOrderName());
     const estado = new URLSearchParams(window.location.search).get("estado");

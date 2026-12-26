@@ -7,6 +7,8 @@ export const HOTMART_CHECKOUT_URL = "https://pay.hotmart.com/J108816268A";
 export const COLORING_EXTRA_ID = "colorir";
 /** false: la casilla de colorear ya no sale en /pago; es un order bump de Hotmart. */
 export const CHECKOUT_PAGE_BUMP: boolean = false;
+/** true: /pago muestra el checkout completo de Hotmart, que sí incluye el order bump. */
+export const HOTMART_FULL_CHECKOUT: boolean = true;
 /** Upsell: derecho a crear un segundo libro para otro niño. */
 export const SECOND_BOOK_EXTRA_ID = "segundo-libro";
 
