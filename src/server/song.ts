@@ -86,23 +86,49 @@ export async function generateSong(
   style: SongStyle,
   lyrics: string,
 ): Promise<{ url: string; model: string }> {
-  const apiKey = process.env["GEMINI_API_KEY"];
-  if (!apiKey) throw new Error("song_no_key");
-  const model = songModel();
-  const input =
+  const vertexKey = process.env["VERTEX_API_KEY"];
+  const geminiKey = process.env["GEMINI_API_KEY"];
+  if (!vertexKey && !geminiKey) throw new Error("song_no_key");
+  const text =
     `${style.prompt}. Sung in Latin American Spanish with clear, natural pronunciation. ` +
     `Full song of about two minutes. The child's name is "${order.request.childName}". ` +
     `Sing exactly these lyrics:\n\n${lyrics}`;
-  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-    method: "POST",
-    headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
-    body: JSON.stringify({ model, input }),
-  });
-  if (!response.ok) {
-    throw new Error(`song_api_${response.status}: ${(await response.text()).slice(0, 400)}`);
+  // Por Vertex se usan los créditos de Google Cloud; si no hay clave de Vertex, la de Gemini.
+  const project = process.env["VERTEX_PROJECT"] || "766356194201";
+  const url = vertexKey
+    ? `https://aiplatform.googleapis.com/v1/projects/${encodeURIComponent(project)}/locations/global/interactions?key=${encodeURIComponent(vertexKey)}`
+    : "https://generativelanguage.googleapis.com/v1beta/interactions";
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (!vertexKey && geminiKey) headers["x-goog-api-key"] = geminiKey;
+  const models = process.env["SONG_MODEL"]
+    ? [process.env["SONG_MODEL"]]
+    : ["lyria-3.5", "lyria-3-pro-preview"];
+  let audio: AudioFound | null = null;
+  let model = "";
+  let detail = "";
+  for (const candidate of models) {
+    const response = await fetch(url, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        model: candidate,
+        store: false,
+        input: [{ type: "user_input", content: [{ type: "text", text }] }],
+      }),
+    });
+    const raw = await response.text();
+    if (!response.ok) {
+      detail = `song_api_${response.status} (${candidate}): ${raw.slice(0, 300)}`;
+      continue;
+    }
+    audio = findAudio(JSON.parse(raw));
+    if (audio) {
+      model = candidate;
+      break;
+    }
+    detail = `song_missing (${candidate}): ${raw.slice(0, 300)}`;
   }
-  const audio = findAudio(await response.json());
-  if (!audio) throw new Error("song_missing");
+  if (!audio) throw new Error(detail || "song_missing");
   const wav = audio.mimeType.includes("wav");
   const blob = await put(
     `songs/${order.id}-${style.id}.${wav ? "wav" : "mp3"}`,
